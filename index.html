@@ -136,7 +136,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v60</div>
+<button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v62</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -272,7 +272,7 @@ function mk(off, kind, lvl, req) {
 }
 function planRafts() {
   G.castQ = [];
-  for (const side of (G.tier === 2 ? [1] : [-1, 1])) for (let i = 0; i < 2; i++) if (Math.random() < 0.45) G.castQ.push({ t: 3 + Math.random() * (DAY - 20), side });
+  for (const side of (G.tier === 2 ? [1] : [-1, 1])) for (let i = 0; i < 2; i++) if (Math.random() < 0.495) G.castQ.push({ t: 3 + Math.random() * (DAY - 20), side });
 }
 const T1_NAMES = Object.assign({}, NAMES), T1_COSTS = JSON.parse(JSON.stringify(COSTS)), K1 = Object.assign({}, K);
 T1_COSTS.vet = [null, { c: 3, s: 3 }, { c: 4, s: 4 }];
@@ -648,7 +648,10 @@ function spawn(tiny) {
   const left = wantL && wantR ? Math.random() < 0.5 : wantL, rs = 1 + 0.2 * nRel();
   const force = !tiny && G.bigLeft > 0 && (G.queue <= 1 || Math.random() < 0.2);
   if (force) G.bigLeft--;
-  const big = !tiny && (force || (G.day >= 5 && Math.random() < 0.18 + Math.min(0.2, G.day * 0.015)));
+  if (!G.bigN) G.bigN = [0, 0];
+  const bcap = G.day >= 13 ? 99 : G.day >= 10 ? 2 : 1, bi = left ? 0 : 1;
+  const big = !tiny && G.day >= 8 && G.bigN[bi] < bcap && (force || Math.random() < 0.18 + Math.min(0.2, G.day * 0.015));
+  if (big) G.bigN[bi]++;
   const hp = (2 + Math.floor(G.day / 3)) * (big ? 3 : 1) * 0.75 * rs * (G.day <= 5 ? 0.67 : G.day >= 10 ? 1 : 0.67 + 0.33 * (G.day - 5) / 5);
   G.enemies.push({ x: t2 ? (left ? CX - 1500 : CX + 2900) : left ? ADM_X - 40 : DK_X + 40, hp: tiny ? 0.6 * rs : hp, max: tiny ? 0.6 * rs : hp, big, tiny, bounty: force ? 4 : 0, sp: (tiny ? 1.15 : 1) * ((big ? 34 : 48) + Math.min(30, G.day * 3) + Math.random() * 10) * 0.7 * (1 + 0.06 * nRel()),
                    dmg: big ? 1 : tiny ? 0.25 : 0.5, cd: 0.3, anim: Math.random() * 6, flash: 0, lunge: 0, sink: 0 });
@@ -665,6 +668,7 @@ function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || 
 function dawn() {
   if (G.tier === 2) for (const q of sites) if (q.kind === 'floe') q.stock = Math.min(q.max, q.stock + 14);
   snd('dawn'); G.queue = 0; G.tinyQ = 0; G.fog = false; G.green = false; G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
+  if (G.day === 6) for (let i = G.crew + sites.filter(q => q.kind === 'cast').length; i < 8; i++) { const sd = Math.random() < 0.5 ? -1 : 1; sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 }); }
   G.cloudy = Math.random() < 0.5; G.shoot = false;
   G.pink = G.nextPink; G.nextPink = false; G.dayLen = DAY + (G.pink ? 10 : 0);
   let tax = 0;
@@ -1275,7 +1279,7 @@ function update(dt) {
     if (G.t >= G.dayLen) {
       G.nextPink = Math.random() < 0.05;
       G.shoot = Math.random() < 0.2; G.shootT = 6 + Math.random() * (NIGHT - 18); G.shx = 0.1 + Math.random() * 0.5; G.shy = 0.05 + Math.random() * 0.25;
-      G.green = G.day >= 5 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0;
+      G.green = G.day >= 8 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0; G.bigN = [0, 0];
       snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + G.day * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(G.day, 5)] * 1.15 * (1 + 0.12 * nRel()) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (G.day <= 3 ? 1.5 : G.day <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4;
       G.fog = G.day >= 2 && Math.random() < 0.35;
       if (G.tier === 2) { G.fog = false; G.cold = G.day >= 3 && Math.random() < 1 / 3; }
