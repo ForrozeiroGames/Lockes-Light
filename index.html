@@ -98,6 +98,23 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
 #splash .nm { font: 700 22px/1 var(--font-display); letter-spacing: 0.34em; color: var(--bone); margin-top: 10px; padding-left: 0.34em; }
 #splash .nm2 { font: 600 12px/1 var(--font-display); letter-spacing: 0.7em; color: var(--gold); padding-left: 0.7em; }
 @keyframes spl { 0% { opacity: 0; transform: scale(0.96); } 25% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+#encBtn { position: absolute; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 6; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bone); background: rgba(20,26,32,0.8); border: 1px solid var(--line); cursor: pointer; padding: 0; }
+#enc { position: absolute; inset: 0; z-index: 60; background: rgba(6,10,14,0.985); display: flex; padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px)); gap: 12px; color: var(--bone); }
+#enc[hidden] { display: none; }
+#enc .el { width: 32%; max-width: 210px; overflow-y: auto; border-right: 1px solid var(--line); padding-right: 8px; }
+#enc .eg { font: 700 10px/1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 12px 0 6px; }
+#enc .ei { font: 600 13px/1 var(--font-body); padding: 8px 6px; cursor: pointer; color: var(--muted); }
+#enc .ei.on { color: var(--bone); background: rgba(255,255,255,0.08); border-left: 2px solid var(--gold); }
+#enc .ep { flex: 1; overflow-y: auto; padding-right: 36px; }
+#enc h2 { font: 700 20px/1.1 var(--font-display); letter-spacing: 0.05em; margin: 4px 0 8px; color: var(--bone); }
+#enc .eb { font: 500 13px/1.5 var(--font-body); color: var(--bone); margin: 0 0 12px; }
+#enc .et { display: flex; gap: 6px; margin-bottom: 10px; }
+#enc .et button { font: 700 11px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: none; border: 1px solid var(--line); padding: 7px 10px; cursor: pointer; }
+#enc .et button.on { color: #111; background: var(--gold); border-color: var(--gold); }
+#enc .el2 { font: 500 13px/1.5 var(--font-body); color: var(--bone); margin: 0 0 8px; }
+#enc .ec { font: 700 12px/1.4 var(--font-body); color: var(--gold); margin: 0 0 8px; }
+#enc .en { font: 500 12px/1.5 var(--font-body); color: var(--muted); border-left: 2px solid var(--line); padding-left: 8px; margin: 10px 0 0; }
+#enc .ex { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); width: 32px; height: 32px; font-size: 20px; line-height: 1; color: var(--bone); background: none; border: 1px solid var(--line); cursor: pointer; }
 #devSpd { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); top: calc(82px + env(safe-area-inset-top, 0px)); z-index: 6; font: 700 12px/1 var(--font-display); letter-spacing: 0.06em; color: var(--ink); background: rgba(20,26,32,0.8); border: 1px solid var(--line); padding: 7px 10px; cursor: pointer; }
 #devSpd.on { background: var(--gold); color: #111; border-color: var(--gold); }
 #ver { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 4; font: 600 15px/1 var(--font-body); color: rgba(230, 236, 228, 0.7); pointer-events: none; letter-spacing: 0.04em; }
@@ -136,7 +153,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v62</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v67</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -195,8 +212,8 @@ const RELICS = [
   { id: 'banner', n: "Admiral's Banner", t: 'Muskets hit harder and your fleet is tougher.' }];
 const hasR = id => G.relics.includes(id), nRel = () => G.relics.length;
 const DK_COST = [{ c: 6, s: 6 }, { c: 8, s: 8, i: 2 }, { c: 10, s: 8, p: 2, l: 2 }];
-const TR = { tarch: { c: 2, s: 1 }, tmel: { c: 3, s: 2 }, tcan: { c: 5, s: 3, i: 2 } };
-const TR_N = { tarch: 'Musketeer', tmel: 'Swordsman', tcan: 'Cannoneer' };
+const TR = { tarch: { c: 2, s: 1 }, tmel: { c: 3, s: 2 }, tcan: { c: 5, s: 3, i: 2 }, tadm: { c: 10, s: 6, i: 4, b: 3, p: 2 } };
+const TR_N = { tarch: 'Musketeer', tmel: 'Swordsman', tcan: 'Cannoneer', tadm: 'Admiral' };
 const FGROUND = [CX + 335, CX - 765, CX - 1650];
 /* how far the player may row, per lighthouse level */
 const LIM = [null, { l: -400, r: 300 }, { l: -1230, r: 1110 }, { l: -1730, r: 1730 }];
@@ -228,7 +245,7 @@ const COSTS = {
 const HIRE = { fish: { c: 1, d: 1 }, sal: { c: 2 }, farm: { c: 2 }, dive: { c: 3 }, harp: { c: 1, h: 1 }, spin: { c: 2 }, tan: { c: 2 }, shop: { c: 2 }, wall: { c: 1, h: 1 }, smoke: { c: 2 } };
 const NAMES = { tower: 'musket boat', wall: 'net', fish: 'fishing hut', sal: 'salvage hut', farm: 'seaweed farm', dive: 'diver hut',
   harp: 'harpooner hut', wh: 'warehouse', ship: 'sleeping ship', acad: 'academy', yard: 'shipwright', shop: 'workshop',
-  spin: 'spinner', tan: 'tanner', barr: 'barracks', gun: 'gunnery', admiral: 'wreck of the Admiral', dark: 'dark lighthouse', lh: 'lighthouse', shelter: 'light shelter', isle: 'old boat', rowers: 'stranded rowers' };
+  spin: 'spinner', tan: 'tanner', barr: 'admiralty', gun: 'gunnery', admiral: 'wreck of the Admiral', dark: 'dark lighthouse', lh: 'lighthouse', shelter: 'light shelter', isle: 'old boat', rowers: 'stranded rowers' };
 const CAP = { fish: 3, sal: 4, farm: 4, dive: 3 };
 const NEED = { fish: 1, sal: 1, farm: 1, dive: 1, harp: 1, spin: 1, tan: 1, shop: 1, smoke: 1 };
 const BOATS = ['fish', 'sal', 'farm', 'dive', 'harp'];
@@ -324,7 +341,7 @@ function newGame(tier = 1, keep = null) {
   const t2 = tier === 2;
   G = { started: false, over: false, tier, coins: t2 ? 10 : 9, day: 1, phase: 'day', t: 0, hp: 20, maxHp: 20, crew: t2 ? 6 : 4, idle: 0,
         enemies: [], arrows: [], pickups: [], parts: [], texts: [], queue: 0, spawnT: 0, spawnGap: 1, banner: null,
-        hint: !t2, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 460, fx: CX - 460, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
+        hint: !t2, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 760, fx: CX - 760, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
   R = { s: t2 ? 10 : 0, f: t2 ? 6 : 10, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: t2 ? 3 : 1, d: t2 ? 3 : 2, v: 0, t: 0, m: 0 };
   P = { light: false, ship2: false, rowers: false, cannon: false, bigsail: false, carry: null, x: CX - 70, vx: 0, face: 1, inv: 0, bob: 0, cd: 0, aimT: 0 };
   if (keep) Object.assign(P, keep);
@@ -589,7 +606,7 @@ function actsFor(o) {
   if (k === 'sal' && o.lvl > 0) a.q = convertAct(o);
   if (BOATS.includes(k) || WORKERS.includes(k)) a.e = hireAct(o);
   if (k === 'wall') { a.e = guardAct(o); a.q = lampAct(o); }
-  else if (k === 'barr') { a.q = trAct(o, 'tarch'); a.e = trAct(o, 'tmel'); }
+  else if (k === 'barr') { a.q = trAct(o, 'tarch'); a.e = trAct(o, 'tmel'); if (o.lvl >= 3 && !a.space) a.space = trAct(o, 'tadm'); }
   else if (k === 'gun') { a.q = trAct(o, 'tcan'); }
   else if (k === 'ship' && o.lvl > 0) { a.e = recruitAct(); a.q = fleetAct(); }
   else if (k === 'forge') { if (o.lvl > 0 && !G.tech.expl) a.q = act('def', { c: 16, i: 6, b: 4, t: 8, h: 6 }, 5, () => { G.tech.expl = true; spark(o.x, 30, 20, '#ffb040'); banner('Explosive tips', ''); }); }
@@ -831,9 +848,9 @@ function winOld() {
 const troopCap = s => s.kind === 'barr' ? 2 * s.lvl : s.lvl;
 function trAct(s, kind) {
   if (s.lvl < 1) return null;
-  const why = G.idle < 1 ? 'crew' : G.troops.filter(t => t.slot === s).length >= troopCap(s) ? 'full' : '';
-  return act(kind === 'tarch' ? 'hire' : kind === 'tmel' ? 'guard' : 'def', TR[kind], 0, () => {
-    G.crew--; const hp = { tarch: 6, tmel: 12, tcan: 9 }[kind] * (hasR('banner') ? 1.5 : 1);
+  const why = G.idle < 1 ? 'crew' : kind === 'tadm' ? (G.troops.some(t => t.kind === 'tadm') ? 'full' : '') : G.troops.filter(t => t.slot === s && t.kind !== 'tadm').length >= troopCap(s) ? 'full' : '';
+  return act(kind === 'tarch' ? 'hire' : kind === 'tmel' ? 'guard' : kind === 'tadm' ? 'relic' : 'def', TR[kind], 0, () => {
+    G.crew--; const hp = { tarch: 6, tmel: 12, tcan: 9, tadm: 32 }[kind] * (hasR('banner') ? 1.5 : 1);
     G.troops.push({ kind, slot: s, x: s.x, home: s.x, hp, max: hp, cd: 1, face: 1, anim: Math.random() * 6, lunge: 0, ofs: (Math.random() - 0.5) * 90 });
     addText(s.x, sh(s) + 24, TR_N[kind], K.good); snd('bell');
   }, { instant: true, why });
@@ -843,17 +860,21 @@ function toggleCall() {
   if (!G.troops.length) { addText(P.x, 54, 'No fleet yet', K.muted); return; }
   G.call = !G.call; addText(P.x, 54, G.call ? 'Fleet, follow!' : 'Fleet, hold!', K.bone); snd('bell');
 }
+const ADM_AURA = 92;
 function updateTroops(dt) {
-  const bn = hasR('banner');
+  const bn = hasR('banner'), admT = G.troops.find(t => t.kind === 'tadm' && t.hp > 0), others = G.troops.filter(t => t.kind !== 'tadm');
   G.troops.forEach((t, i) => {
-    t.anim += dt; t.cd -= dt * (G.cheat ? 5 : 1); t.lunge = Math.max(0, t.lunge - dt);
-    const rng = t.kind === 'tcan' ? 330 : t.kind === 'tarch' ? 250 : 130, en = nearest(t.x, rng);
-    let tx = G.call ? P.x - P.face * (36 + i * 20) : t.home + t.ofs;
+    const adm = admT && t.kind !== 'tadm' && Math.abs(t.x - admT.x) <= ADM_AURA;
+    if (t.kind !== 'tadm') { if (adm && !t.boost) { t.boost = true; t.max *= 1.33; t.hp *= 1.33; } else if (!adm && t.boost) { t.boost = false; t.max /= 1.33; t.hp = Math.min(t.hp, t.max); } }
+    t.anim += dt; t.cd -= dt * (G.cheat ? 5 : 1) * (adm ? 1.25 : 1); t.lunge = Math.max(0, t.lunge - dt);
+    const rng = t.kind === 'tadm' ? 360 : t.kind === 'tcan' ? 330 : t.kind === 'tarch' ? 250 : 130, en = nearest(t.x, rng);
+    let tx = G.call ? P.x - P.face * (36 + i * 20) : t.kind === 'tadm' && others.length ? others.reduce((a, o) => a + o.x, 0) / others.length : t.home + t.ofs;
     if (t.kind === 'tmel' && en && (G.call || Math.abs(en.x - t.home) < 230)) tx = en.x - Math.sign(en.x - t.x) * 12;
     const dd = tx - t.x; if (Math.abs(dd) > 3) { t.x += Math.sign(dd) * Math.min(Math.abs(dd), 64 * dt); t.face = Math.sign(dd); }
     t.x = Math.max(CX - EDGE + 12, Math.min(CX + EDGE - 12, t.x));
     if (!en) return;
     const dx = en.x - t.x;
+    if (t.kind === 'tadm') return;
     if (t.kind !== 'tmel') t.face = Math.sign(dx) || t.face;
     if (t.kind === 'tarch' && t.cd <= 0) { t.cd = 1.5 * (bn ? 0.8 : 1); G.arrows.push({ x: t.x, y: 14, t: en, dmg: 1 + (bn ? 1 : 0), ang: 0 }); snd('bow', t.x, 90); }
     else if (t.kind === 'tcan' && t.cd <= 0) { t.cd = 3.6; G.arrows.push({ x: t.x, y: 12, t: en, dmg: 4 + (bn ? 1 : 0), ang: 0, ball: true }); snd('thud', t.x, 200); splash(t.x + t.face * 14, 5); }
@@ -989,8 +1010,8 @@ function updateVet(s, dt) {
     v.x = s.x + 14; v.t -= dt;
     if (v.t <= 0 && G.phase === 'day') {
       const ord = sites.filter(q => q.kind === 'ruin' && q.ordered && !q.gone && q.x >= G.front - 6).sort((a, b) => Math.abs(b.x - s.x) - Math.abs(a.x - s.x))[0];
-      const trip = ord ? 2 * Math.abs(ord.x - s.x) / 70 + 8 : 26;
-      if (G.t < DAY - trip - 4) { v.st = 'out'; v.face = -1; v.target = ord || null; v.tx = ord ? ord.x + 34 : Math.max(CX - 880, G.front + 20); v.big = false; }
+      const idleX = G.front - 150, trip = ord ? 2 * Math.abs(ord.x - s.x) / 70 + 8 : 2 * Math.abs(idleX - s.x) / 70 + 6;
+      if (G.t < DAY - trip - 4) { v.st = 'out'; v.face = -1; v.target = ord || null; v.tx = ord ? ord.x + 34 : idleX; v.big = false; }
     }
   } else if (v.st === 'out') {
     v.x -= 70 * dt; v.face = -1;
@@ -1108,9 +1129,10 @@ function finishWork(s, b) {
   if (!q) return;
   if (s.kind === 'sal' || s.kind === 'farm') {
     const n = Math.min(q.stock, haul1() + (G.tech.hooks ? 1 : 0) + (s.lvl >= 3 ? 1 : 0) + (hasR('compass') ? 1 : 0));
+    const wdone = q.kind === 'wreck' ? 1 - q.stock / q.max : 0, wpick = q.kind === 'wreck' && s.kind === 'sal' && Math.random() < 0.15 + (wdone >= 1 / 3 ? 0.05 : 0) + (wdone >= 2 / 3 ? 0.05 : 0);
     q.stock -= n; if (q.temp && q.stock <= 0) q.gone = true;
     if (q.kind === 'wreck' && q.stock <= 0) { q.kind = 'kelp'; q.stock = 0; q.max = 6; q.rg = 0; addText(q.x, 30, 'Seaweed grows here', K.good); }
-    if (n > 0) b.cargo = s.kind === 'sal' ? (q.kind === 'floe' ? Object.assign({ v: n }, Math.random() < 0.4 ? { s: 1 } : {}) : { s: n }) : { w: n };
+    if (n > 0) b.cargo = wpick ? { w: n } : s.kind === 'sal' ? (q.kind === 'floe' ? Object.assign({ v: n }, Math.random() < 0.4 ? { s: 1 } : {}) : { s: n }) : { w: n };
     if (s.kind === 'sal' && Math.random() < 0.25) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
   } else {
     const rolls = 1 + (G.tech.lungs ? 1 : 0) + (s.lvl >= 3 ? 1 : 0), c = {};
@@ -1180,8 +1202,12 @@ function harpBoats(s, dt) {
 function updateHaulers(dt) {
   const wh0 = slotOf('wh'), wh = { kind: 'wh', x: wh0.lvl > 0 ? wh0.x : CX, lvl: Math.max(1, wh0.lvl) };
   const want = Math.max(0, G.idle);
-  while (haulers.length < want) haulers.push({ x: wh.x + 30, st: 'idle', job: null, cargo: null, face: 1, anim: 0 });
-  for (let i = haulers.length - 1; i >= 0 && haulers.length > want; i--) if (haulers[i].st === 'idle') haulers.splice(i, 1);
+  const nded = wh0.lvl > 0 ? wh0.lvl : 0;
+  for (const dd of [false, true]) {
+    const w2 = dd ? nded : want;
+    while (haulers.filter(h => !!h.ded === dd).length < w2) haulers.push({ x: wh.x + 30, st: 'idle', job: null, cargo: null, face: 1, anim: 0, ded: dd });
+    for (let i = haulers.length - 1; i >= 0 && haulers.filter(h => !!h.ded === dd).length > w2; i--) if (!!haulers[i].ded === dd && haulers[i].st === 'idle') haulers.splice(i, 1);
+  }
   jobs = jobs.filter(j => j.kind !== 'supply' || (j.obj.order && j.obj.order.st === 'haul'));
   const flying = (o, k) => jobs.filter(j => j.kind === 'supply' && j.obj === o && j.k === k).length
     + haulers.filter(h => h.job && h.job.kind === 'supply' && h.job.obj === o && h.job.k === k).length;
@@ -1200,9 +1226,9 @@ function updateHaulers(dt) {
     const taken = jobs.some(j => j.slot === s && j.kind === 'collect') || haulers.some(h => h.job && h.job.slot === s && h.job.kind === 'collect');
     if (n >= (G.phase === 'night' ? 1 : th) && !taken) jobs.push({ kind: 'collect', slot: s, from: s.x, to: wh.x });
   }
-  const sp = 63 * (1 + 0.15 * (wh.lvl - 1) + (G.tree.e >= 1 ? 0.2 : 0));
+  const sp0 = 63 * (1 + (G.tree.e >= 1 ? 0.2 : 0));
   for (const h of haulers) {
-    h.anim += dt;
+    h.anim += dt; const sp = sp0 * (h.ded ? 1.25 : 1);
     if (h.st === 'idle') {
       const si = jobs.findIndex(j => j.kind === 'supply'), pick = si >= 0 ? si : jobs.length ? 0 : -1;
       if (pick < 0) {
@@ -1952,6 +1978,9 @@ function drawSites() {
       ctx.fillStyle = K.wood;
       for (let i = -2; i <= 2; i++) ctx.fillRect(i * 9 * k - 1, -8 - (i % 2 ? 3 : 0) - (e ? -3 : 0), 2.5, 9);
       ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(-7, e ? -8 : -14 * k - 4); ctx.stroke();
+      { const dn = 1 - q.stock / q.max, nw = dn >= 0.75 ? 3 : dn >= 0.5 ? 2 : dn >= 0.25 ? 1 : 0;
+        for (let i = 0; i < nw; i++) { const bx = (i - 1) * 11 * k + 2, sw = Math.sin(time * 1.6 + i * 1.9 + q.x) * 2.4; ctx.strokeStyle = '#3f8a4a'; ctx.lineWidth = 2.2; ctx.globalAlpha = e ? 0.55 : 1;
+          for (let j = -1; j <= 1; j++) { ctx.beginPath(); ctx.moveTo(bx + j * 2, 6); ctx.quadraticCurveTo(bx + j * 3 + sw * 0.5, -2, bx + j * 5 + sw, -10 - (j === 0 ? 4 : 0)); ctx.stroke(); } } }
       ctx.restore();
       if (!e) { ctx.fillStyle = K.bone; ctx.globalAlpha = 0.3 + 0.2 * Math.sin(time * 2 + q.x); ctx.fillRect(q.x - 3, wy + 20 + Math.sin(time * 1.5) * 2, 1.6, 1.6); ctx.globalAlpha = 1; }
     } else if (q.kind === 'kelp') {
@@ -2018,13 +2047,13 @@ function drawSmall(x, face, kind, b, scl) {
   ctx.fillStyle = K.wood; ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(10, -6); ctx.lineTo(6, 3); ctx.lineTo(-7, 3); ctx.closePath(); ctx.fill();
   ctx.fillStyle = K.rust; ctx.fillRect(-9, -3, 17, 1.5);
   if (G.tier === 2) { ctx.fillStyle = '#f2f8fc'; ctx.fillRect(-10, -6.8, 20, 1.6); ctx.fillStyle = ICE2; ctx.fillRect(-7, 3, 14, 1.2); }
-  const col = { fish: K.bone, sal: K.stone, farm: K.good, dive: K.gold, harp: K.foe, haul: K.muted, tarch: K.good, tmel: K.foe, tcan: K.ink }[kind];
+  const col = { fish: K.bone, sal: K.stone, farm: K.good, dive: K.gold, harp: K.foe, haul: K.muted, tarch: K.good, tmel: K.foe, tcan: K.ink, tadm: K.gold }[kind];
   ctx.fillStyle = K['wood-deep']; ctx.fillRect(-1, -17, 1.6, 12);
   ctx.fillStyle = col; ctx.globalAlpha *= 0.85; ctx.beginPath(); ctx.moveTo(1, -16); ctx.lineTo(1, -7); ctx.lineTo(8, -7); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = dim ? 0.45 : 1;
   const diving = kind === 'dive' && b && b.st === 'work';
   if (!diving) {
-    const body = { fish: '#c9a227', sal: '#5b6670', farm: '#4f7a45', dive: '#8a3b2a', harp: '#6e2424', haul: K.rust, tarch: '#3f6a3a', tmel: '#6a6f78', tcan: '#262a30' }[kind] || K.rust;
+    const body = { fish: '#c9a227', sal: '#5b6670', farm: '#4f7a45', dive: '#8a3b2a', harp: '#6e2424', haul: K.rust, tarch: '#3f6a3a', tmel: '#6a6f78', tcan: '#262a30', tadm: '#7a1f2a' }[kind] || K.rust;
     ctx.fillStyle = body; ctx.fillRect(-7.2, -6.8, 4.8, 4.6);
     ctx.fillStyle = '#d9b393'; ctx.beginPath(); ctx.arc(-4.8, -9.3, 2.1, 0, 7); ctx.fill();
     if (kind === 'fish') { ctx.fillStyle = '#e0b020'; ctx.beginPath(); ctx.ellipse(-4.8, -10.4, 3.2, 2.4, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(-9.6, -10.2, 8, 1.1); ctx.fillStyle = K.bone; ctx.fillRect(-3.4, -8.2, 2.4, 1.2); }
@@ -2033,6 +2062,7 @@ function drawSmall(x, face, kind, b, scl) {
     else if (kind === 'dive') { ctx.fillStyle = K['gold-deep']; ctx.beginPath(); ctx.arc(-4.8, -9.4, 3.1, 0, 7); ctx.fill(); ctx.fillStyle = K.ink; ctx.fillRect(-3.8, -10.2, 2.6, 2); }
     else if (kind === 'tarch') { ctx.fillStyle = '#26303a'; ctx.beginPath(); ctx.moveTo(-8.4, -9.6); ctx.lineTo(-4.8, -13.4); ctx.lineTo(-1.2, -9.6); ctx.closePath(); ctx.fill(); ctx.fillRect(-9, -9.9, 8.4, 1.1); }
     else if (kind === 'tmel') { ctx.fillStyle = '#9aa3ad'; ctx.beginPath(); ctx.arc(-4.8, -10, 3, Math.PI, 0); ctx.fill(); ctx.fillRect(-8, -10.2, 6.4, 1.1); }
+    else if (kind === 'tadm') { ctx.fillStyle = '#1a1d26'; ctx.beginPath(); ctx.moveTo(-10.4, -10); ctx.lineTo(-4.8, -15); ctx.lineTo(0.8, -10); ctx.closePath(); ctx.fill(); ctx.fillStyle = K.gold; ctx.fillRect(-10.4, -10.4, 11.2, 1.3); ctx.fillRect(-5.4, -13.2, 1.2, 1.2); }
     else if (kind === 'tcan') { ctx.fillStyle = '#16181c'; ctx.beginPath(); ctx.moveTo(-9, -10); ctx.lineTo(-4.8, -14.5); ctx.lineTo(-0.6, -10); ctx.closePath(); ctx.fill(); ctx.fillRect(-9.4, -10.4, 9.2, 1.2); ctx.fillStyle = K.gold; ctx.fillRect(-5.5, -11.2, 1.4, 0.9); }
     else if (kind === 'harp') { ctx.fillStyle = '#b02a2a'; ctx.fillRect(-7, -10.8, 4.6, 1.6); ctx.fillRect(-8.6, -10.2, 2, 1); ctx.fillRect(-8.2, -9.2, 1.4, 1.1); }
     else { ctx.fillStyle = K['wood-deep']; ctx.beginPath(); ctx.arc(-4.8, -10.3, 2.6, Math.PI, 0); ctx.fill(); ctx.fillRect(-4.2, -10.3, 4, 0.9); }
@@ -2068,6 +2098,7 @@ function drawSmall(x, face, kind, b, scl) {
   }
   if (kind === 'tarch') { ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-1, -6); ctx.lineTo(6, -8.5); ctx.stroke(); ctx.strokeStyle = '#9aa3ab'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(5, -8.3); ctx.lineTo(15, -10.4); ctx.stroke(); }
   if (kind === 'tmel') { ctx.strokeStyle = '#c9d2da'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(b && b.st === 'work' ? 14 : 9, b && b.st === 'work' ? -6 : -13); ctx.stroke(); }
+  if (kind === 'tadm') { ctx.fillStyle = K['wood-deep']; ctx.fillRect(3, -30, 1.6, 24); ctx.fillStyle = K.gold; ctx.beginPath(); ctx.moveTo(4.6, -30); ctx.lineTo(13, -27 + Math.sin(time * 4) * 1.2); ctx.lineTo(4.6, -23); ctx.closePath(); ctx.fill(); }
   if (kind === 'tcan') { ctx.fillStyle = '#1b1e23'; ctx.fillRect(2, -8, 11, 4); ctx.fillStyle = '#2f343b'; ctx.beginPath(); ctx.arc(4, -3.5, 2, 0, 7); ctx.fill(); }
   if (kind === 'fish' && !(b && b.st === 'work')) { ctx.strokeStyle = K.bone; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(9, -15); ctx.lineTo(13, -9); ctx.stroke(); }
   if (b && b.cargo) { ctx.fillStyle = kind === 'farm' ? K.good : kind === 'haul' || kind === 'sal' ? K.wood : K.gold; ctx.fillRect(2, -9, 6, 5); }
@@ -2086,7 +2117,7 @@ function drawWorkBoats() {
       } else drawSmall(b.x, b.face || 1, s.kind, b);
     }
   }
-  for (const t of G.troops) { drawSmall(t.x, t.face, t.kind, { manned: true, st: t.lunge > 0 ? 'work' : '', t: 0 }, t.kind === 'tcan' ? 1.15 : 1); if (t.hp < t.max) bar(t.x, waterY - 24, 16, t.hp / t.max, K.good); }
+  for (const t of G.troops) { drawSmall(t.x, t.face, t.kind, { manned: true, st: t.lunge > 0 ? 'work' : '', t: 0 }, t.kind === 'tadm' ? 1.4 : t.kind === 'tcan' ? 1.15 : 1); if (t.hp < t.max) bar(t.x, waterY - 24, 16, t.hp / t.max, K.good); }
   for (const sl of G.sailors) {
     drawSmall(sl.x, sl.face, 'haul', { manned: true, cargo: sl.load ? {} : null }, 0.9);
     if (sl.load) {
@@ -2096,7 +2127,7 @@ function drawWorkBoats() {
       if (sl.load > 2) { ctx.strokeStyle = '#cfd6dc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sl.x - f * 2, wy - 5); ctx.lineTo(sl.x + f * 4, wy - 22); ctx.stroke(); ctx.fillStyle = '#cfd6dc'; ctx.beginPath(); ctx.moveTo(sl.x + f * 4, wy - 24); ctx.lineTo(sl.x + f * 2.4, wy - 20); ctx.lineTo(sl.x + f * 5.6, wy - 20); ctx.fill(); }
     }
   }
-  for (const h of haulers) drawSmall(h.x, h.face || 1, 'haul', { cargo: h.cargo, st: h.st, manned: true }, 0.85);
+  for (const h of haulers) { drawSmall(h.x, h.face || 1, 'haul', { cargo: h.cargo, st: h.st, manned: true }, 0.85); if (h.ded) { const hy = waterY + wave(h.x); ctx.fillStyle = K.gold; ctx.fillRect(h.x - 4, hy - 20, 8, 1.8); } }
 }
 
 function drawSlot(s) {
@@ -2749,6 +2780,7 @@ function render() {
     const pl = ctx.createRadialGradient(P.x - 12 * P.face, waterY - 28, 2, P.x - 12 * P.face, waterY - 28, 46);
     pl.addColorStop(0, K.lamp); pl.addColorStop(1, '#ffd27a00');
     ctx.globalAlpha = k * 0.4; ctx.fillStyle = pl; { const px = P.x - 12 * P.face; ctx.fillRect(px - 46, waterY - 74, 92, 92); }
+    for (const t of G.troops) if (t.kind === 'tadm') { const ag = ctx.createRadialGradient(t.x, waterY - 20, 2, t.x, waterY - 20, ADM_AURA); ag.addColorStop(0, K.lamp); ag.addColorStop(1, '#ffd27a00'); ctx.globalAlpha = k * 0.1; ctx.fillStyle = ag; ctx.fillRect(t.x - ADM_AURA, waterY - 20 - ADM_AURA, ADM_AURA * 2, ADM_AURA * 2); }
     for (const s of slots) if (s.kind === 'wall' && s.lamp && s.lvl > 0) {
       const ny = waterY - sh(s) - 3, ng = ctx.createRadialGradient(s.x, ny, 2, s.x, ny, 52);
       ng.addColorStop(0, K.lamp); ng.addColorStop(1, '#ffd27a00');
@@ -2942,6 +2974,71 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+/* ---------- encyclopedia ---------- */
+const RN = { c: 'coins', s: 'salvage', f: 'fish', w: 'seaweed', r: 'rope', l: 'sails', p: 'pearls', i: 'iron', b: 'brass', h: 'harpoons', d: 'rods', v: 'fur', t: 'whale fat', m: 'smoked fish' };
+const costTxt = c => !c ? 'Free' : Object.keys(c).map(k => `${c[k]} ${RN[k] || k}`).join(' · ');
+const ENC = [
+  { g: 'Tier 1 · The Dark Sea' },
+  { n: 'Lighthouse', k: 'lh', b: 'Your light on the dark sea. Everything you gather is kept here until a warehouse takes over the hauling.', lv: ['Its beam sweeps the water and burns monsters that stray close. You may only row a short way from it.', 'Opens the second stretch on both sides, so you can row farther and build more.', 'Opens the third stretch and the two upgrade trees, defence and economy. Finish both and the Great Light can be lit.'] },
+  { n: 'Warehouse', k: 'wh', b: 'The storeroom of the harbour. Haulers carry goods between huts, the warehouse and building sites.', lv: ['One dedicated hauler, 25% faster than an idle crew member.', 'A second dedicated hauler.', 'A third dedicated hauler.'], note: 'Idle crew also haul when nobody else is free, just a little slower.' },
+  { n: 'Fishing hut', k: 'fish', b: 'Fish feed the crew every dawn. A hungry crew leaves, so never let the fish run out.', lv: ['Hire one fisher. A boat brings back 1 to 4 fish a trip.', 'Hire a second fisher.', 'Hire a third fisher.'] },
+  { n: 'Salvage hut', k: 'sal', b: 'Salvage is what almost everything is built from. Salvagers row out to crates and wrecks.', lv: ['One salvager. About one trip in six brings back double, and a coin sometimes floats up from the work.', 'A second salvager.', 'A third salvager, and every trip carries one extra piece.'], note: 'A wreck holds 50 salvage. Each trip has a 15% chance of bringing seaweed instead, 20% once a third is cleared and 25% after two thirds. Picked clean, a wreck grows seaweed. Beside kelp, a salvage hut can be converted into a seaweed farm.' },
+  { n: 'Seaweed farm', k: 'farm', b: 'Farmers harvest the kelp that grows where wrecks once lay. Seaweed becomes rope and sails.', lv: ['One farmer.', 'A second farmer.', 'A third farmer.'] },
+  { n: 'Diver hut', k: 'dive', b: 'Divers bring up the sea\'s rarities: pearls, iron, brass, rods, harpoons, rope and sails.', lv: ['One diver.', 'A second diver. Building it needs a pearl.', 'A third diver, and every dive rolls the treasure table once more.'] },
+  { n: 'Harpooner hut', k: 'harp', b: 'Harpooners hunt deep where the treasure lies and are hired two at a time per level.', lv: ['Up to two harpooners.', 'Up to four harpooners.', 'Up to six harpooners.'] },
+  { n: 'Spinner', k: 'spin', b: 'Turns seaweed into rope, one at a time, until twelve are stored.', lv: ['A strand every 5 seconds.', 'A strand every 3 seconds.'] },
+  { n: 'Tanner', k: 'tan', b: 'Weaves seaweed into sailcloth, one sail at a time, until twelve are stored.', lv: ['A sail every 5 seconds.', 'A sail every 3 seconds.'] },
+  { n: 'Workshop', k: 'shop', b: 'Turns two salvage into a fishing rod or a harpoon and keeps a small stock of each.', lv: ['One piece every 10 seconds.', 'One piece every 7 seconds and a bigger stock.'] },
+  { n: 'Musket boat', k: 'tower', b: 'The backbone of your night defence. Musketeers shoot from boats parked along the line.', lv: ['A small boat with a lone musketeer.', 'A bigger boat with more guns and a quicker reload.', 'The largest boat. Needs a shipwright. After the Great Light it may get a tall mast or a searchlight.'] },
+  { n: 'Net', k: 'wall', b: 'Monsters have to chew through nets before they reach anything behind them.', lv: ['A simple net.', 'Sturdier. A guard may stand on it and a lamp can be hung from it.', 'The thickest net. After the Great Light it can be reinforced.'] },
+  { n: 'Sleeping ship', k: 'ship', b: 'Where the crew sleep. More bunks, more hands. Recruiting a crew member costs three fish. It also carries the fleet call.', lv: ['Room for 8 crew.', 'Room for 12 crew.', 'Room for 16 crew.'] },
+  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish) and salvage hooks (+1 salvage).', 'Platforms for a second guard on nets, and deep lungs for divers.'] },
+  { n: 'Shipwright', k: 'yard', b: 'Builds sturdier hulls and bigger sails. Required for the largest musket boats.', lv: ['Stronger hulls, which also heal your buildings.', 'Bigger sails.'] },
+  { n: 'Admiralty', k: 'barr', b: 'Trains a fleet that fights beside you: musketeers and swordsmen, two per level. Hold the call to make them follow you.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the one Admiral: a heavy flagship that does not shoot, but it stays among the fleet and gives a faint glow. Fleet members near it, about twice the reach of your lantern, have 33% more health and attack 25% faster.'] },
+  { n: 'Gunnery', k: 'gun', b: 'Casts cannons for the fleet. Cannoneers fire slow, heavy shots that splash.', lv: ['Train cannoneers. They need iron.'] },
+  { g: 'Tier 2 · The Frozen Sea' },
+  { n: 'Lighthouse', k: 'lh', t2: 1, b: 'Restored, scarred and snowbound. It grows whiter with each level.', lv: ['The restored light, dark stone with a snow cap.', 'Taller, paler and trimmed in blue. Costs whale fat.', 'The Aurora Lamp can crown it once both trees are done.'] },
+  { n: 'Whaler', k: 'fish', t2: 1, b: 'Harpoon boats hunt the great whales gliding beneath the ice. Whales bring fish and sometimes whale fat.', lv: ['One whaler.', 'A second whaler.', 'A third whaler.'] },
+  { n: 'Seal hunter', k: 'sal', t2: 1, b: 'Hunts the floes for fur and the odd piece of salvage.', lv: ['One hunter.', 'A second hunter.', 'A third hunter.'] },
+  { n: 'Ice diver', k: 'dive', t2: 1, b: 'Dives beneath the ice for rarities.', lv: ['One diver.', 'A second diver.', 'A third diver.'] },
+  { n: 'Smokehouse', k: 'smoke', t2: 1, b: 'Smokes one fish into one smoked fish. On a cold night a smoked fish feeds a crew member in place of two fish.', lv: ['One smoked fish every 7 seconds. Stores 16.', 'Every 4 seconds. Stores 24.'] },
+  { n: 'Harpoon boat', k: 'tower', t2: 1, b: 'The icebound version of the musket boat.', lv: ['A small harpoon boat.', 'Bigger, with more throwers.', 'The largest harpoon boat.'] },
+  { n: 'Ice rock', k: 'wall', t2: 1, b: 'A net that freezes a little more with each level, until it is a solid wall of ice.', lv: ['An ice chunk with a net.', 'A broad ice sheet hung with icicles.', 'A solid wall of ice.'] },
+  { n: 'Longhouse', k: 'barr', t2: 1, b: 'The northern admiralty: trains the fleet, and at level 3 the Admiral.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the Admiral, who strengthens the whole fleet.'] },
+  { n: 'Icebreaker', k: 'ship', t2: 1, b: 'Late-game flagship and floating bunkhouse that carries the fleet.', lv: ['Room for crew and the fleet call.', 'A second cabin and more bunks.', 'Crane, searchlight and the most room.'] },
+  { n: 'Ruin raider', k: 'vet', t2: 1, b: 'Strips ordered ruins and returns with a full ship of salvage, your main source of iron and brass. Idle, it scouts out past the buoys.', lv: ['A raider and a small boat.', 'Better loot.'] },
+  { n: 'Explorer ship', k: 'expl', t2: 1, b: 'Sails out once a day, charts the dark and pushes the buoys farther. The fourth voyage never returns.', lv: ['One voyage a day.', 'One voyage a day.'] },
+  { n: 'Whale-oil forge', k: 'forge', t2: 1, b: 'One costly research: explosive harpoon tips for 25% more damage.', lv: ['Research the tips.'] },
+  { n: 'Ice academy', k: 'acad', t2: 1, b: 'The same tricks, learned in the cold.', lv: ['First techs.', 'Advanced techs.'] },
+  { n: 'Ice shipwright', k: 'yard', t2: 1, b: 'Hulls and sails for the frozen sea.', lv: ['Stronger hulls.', 'Bigger sails.'] },
+  { g: 'Good to know' },
+  { n: 'Resources', b: 'What you gather and what it is for.', lv: [Object.keys(RN).map(k => `${RN[k]}`).join(', ') + '.'], note: 'Salvage builds. Fish feeds. Seaweed becomes rope and sails. Pearls, iron and brass are for the finer buildings and for the Great Light. In the cold, fur, whale fat and smoked fish take their place.' },
+  { n: 'Crew and castaways', b: 'Your crew is your economy. Idle crew haul goods and build.', lv: ['Castaways on rafts wait to be rescued. Row to them and the crew grows. A hungry crew leaves at dawn.'] },
+  { n: 'Nights', b: 'At night monsters swim in from the dark. Big ones appear only from night 8 and then a few per side.', lv: ['Hold the line with nets and musket boats, and keep the lighthouse burning.'] }
+];
+(function () {
+  const enc = document.getElementById('enc'); if (!enc) return;
+  const list = enc.querySelector('.el'), page = enc.querySelector('.ep'); let cur = 1, tab = 0, was = false;
+  const sel = i => { cur = i; tab = 0; draw(); };
+  function draw() {
+    list.innerHTML = '';
+    ENC.forEach((e, i) => { const d = document.createElement('div'); if (e.g) { d.className = 'eg'; d.textContent = e.g; } else { d.className = 'ei' + (i === cur ? ' on' : ''); d.textContent = e.n; d.onclick = () => sel(i); } list.appendChild(d); });
+    const e = ENC[cur]; page.innerHTML = '';
+    const h = document.createElement('h2'); h.textContent = e.n; page.appendChild(h);
+    const p = document.createElement('p'); p.className = 'eb'; p.textContent = e.b; page.appendChild(p);
+    if (e.lv.length > 1) { const tb = document.createElement('div'); tb.className = 'et'; e.lv.forEach((_, j) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e.k === 'acad' || e.k === 'yard' || e.k === 'shop' ? `Level ${j + 1}` : `Level ${j + 1}`; if (j === tab) b.className = 'on'; b.onclick = () => { tab = j; draw(); }; tb.appendChild(b); }); page.appendChild(tb); }
+    const l = document.createElement('p'); l.className = 'el2'; l.textContent = e.lv[Math.min(tab, e.lv.length - 1)]; page.appendChild(l);
+    if (e.k) { const C = (e.t2 ? Object.assign({}, T1_COSTS, T2_COSTS) : T1_COSTS)[e.k]; const c = document.createElement('p'); c.className = 'ec'; c.textContent = 'Cost: ' + costTxt(C ? C[Math.min(tab + 1, C.length - 1)] : null); page.appendChild(c); }
+    if (e.note) { const n = document.createElement('p'); n.className = 'en'; n.textContent = e.note; page.appendChild(n); }
+    page.scrollTop = 0;
+  }
+  function open() { if (!G.started) return; was = paused; paused = true; enc.hidden = false; draw(); }
+  function close() { enc.hidden = true; paused = was; cv.focus(); }
+  document.getElementById('encBtn').addEventListener('click', open);
+  enc.querySelector('.ex').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (!enc.hidden && (e.key === 'Escape' || e.key === 'b' || e.key === 'B')) { e.preventDefault(); close(); } });
+})();
+
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
