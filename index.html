@@ -98,6 +98,8 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
 #splash .nm { font: 700 22px/1 var(--font-display); letter-spacing: 0.34em; color: var(--bone); margin-top: 10px; padding-left: 0.34em; }
 #splash .nm2 { font: 600 12px/1 var(--font-display); letter-spacing: 0.7em; color: var(--gold); padding-left: 0.7em; }
 @keyframes spl { 0% { opacity: 0; transform: scale(0.96); } 25% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+#devSpd { position: absolute; right: calc(10px + env(safe-area-inset-right, 0px)); top: calc(82px + env(safe-area-inset-top, 0px)); z-index: 6; font: 700 12px/1 var(--font-display); letter-spacing: 0.06em; color: var(--ink); background: rgba(20,26,32,0.8); border: 1px solid var(--line); padding: 7px 10px; cursor: pointer; }
+#devSpd.on { background: var(--gold); color: #111; border-color: var(--gold); }
 #ver { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 4; font: 600 15px/1 var(--font-body); color: rgba(230, 236, 228, 0.7); pointer-events: none; letter-spacing: 0.04em; }
 </style>
 
@@ -131,9 +133,10 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vCont" type="button" hidden>Continue</button>
       <button class="btn" id="vCheat" type="button">Begin with cheats</button>
       <button class="btn" id="vEnd" type="button">Start from end of tier 1</button>
+      <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<div id="ver">v59</div>
+<button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v60</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -322,7 +325,7 @@ function newGame(tier = 1, keep = null) {
   G = { started: false, over: false, tier, coins: t2 ? 10 : 9, day: 1, phase: 'day', t: 0, hp: 20, maxHp: 20, crew: t2 ? 6 : 4, idle: 0,
         enemies: [], arrows: [], pickups: [], parts: [], texts: [], queue: 0, spawnT: 0, spawnGap: 1, banner: null,
         hint: !t2, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 460, fx: CX - 460, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
-  R = { s: t2 ? 10 : 0, f: t2 ? 6 : 12, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: t2 ? 3 : 1, d: t2 ? 3 : 2, v: 0, t: 0, m: 0 };
+  R = { s: t2 ? 10 : 0, f: t2 ? 6 : 10, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: t2 ? 3 : 1, d: t2 ? 3 : 2, v: 0, t: 0, m: 0 };
   P = { light: false, ship2: false, rowers: false, cannon: false, bigsail: false, carry: null, x: CX - 70, vx: 0, face: 1, inv: 0, bob: 0, cd: 0, aimT: 0 };
   if (keep) Object.assign(P, keep);
   slots = [mk(0, 'lh', 1)];
@@ -646,7 +649,7 @@ function spawn(tiny) {
   const force = !tiny && G.bigLeft > 0 && (G.queue <= 1 || Math.random() < 0.2);
   if (force) G.bigLeft--;
   const big = !tiny && (force || (G.day >= 5 && Math.random() < 0.18 + Math.min(0.2, G.day * 0.015)));
-  const hp = (2 + Math.floor(G.day / 3)) * (big ? 3 : 1) * 0.75 * rs;
+  const hp = (2 + Math.floor(G.day / 3)) * (big ? 3 : 1) * 0.75 * rs * (G.day <= 5 ? 0.67 : G.day >= 10 ? 1 : 0.67 + 0.33 * (G.day - 5) / 5);
   G.enemies.push({ x: t2 ? (left ? CX - 1500 : CX + 2900) : left ? ADM_X - 40 : DK_X + 40, hp: tiny ? 0.6 * rs : hp, max: tiny ? 0.6 * rs : hp, big, tiny, bounty: force ? 4 : 0, sp: (tiny ? 1.15 : 1) * ((big ? 34 : 48) + Math.min(30, G.day * 3) + Math.random() * 10) * 0.7 * (1 + 0.06 * nRel()),
                    dmg: big ? 1 : tiny ? 0.25 : 0.5, cd: 0.3, anim: Math.random() * 6, flash: 0, lunge: 0, sink: 0 });
   if (tiny) G.tinyQ--; else G.queue--;
@@ -2886,6 +2889,13 @@ document.getElementById('vBtn').addEventListener('click', () => {
   banner('Day 1', 'A red dawn. Row to the floating crates for salvage.');
   cv.focus();
 });
+document.getElementById('vDev').addEventListener('click', () => {
+  newGame(); G.started = true; paused = false; DEVSPD = true;
+  const db = document.getElementById('devSpd'); db.hidden = false; db.classList.add('on'); db.textContent = 'Speed x2.5: on';
+  db.onclick = () => { DEVSPD = !DEVSPD; db.classList.toggle('on', DEVSPD); db.textContent = 'Speed x2.5: ' + (DEVSPD ? 'on' : 'off'); cv.focus(); };
+  document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false;
+  cv.focus();
+});
 document.getElementById('vCheat').addEventListener('click', () => {
   newGame(); G.started = true; G.cheat = true; paused = false; G.coinCap = 200; G.coins = 200; G.crew = 35; for (const k of KEYS) if (k !== 'c') R[k] = 200; while (G.relics.length < 3) giveRelic();
   document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false;
@@ -2918,10 +2928,10 @@ rs.addEventListener('click', () => {
 }
 
 /* ---------- loop ---------- */
-let last = performance.now();
+let last = performance.now(), DEVSPD = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
-  if (G.started && !G.over && !paused) update(dt);
+  if (G.started && !G.over && !paused) { const n = DEVSPD ? 5 : 1; for (let i = 0; i < n; i++) update(DEVSPD ? dt * 0.5 : dt); }
   const target = Math.max(0, Math.min(WORLD - VW, (G.started ? P.x : CX) - VW / 2));
   camX += (target - camX) * Math.min(1, dt * 6);
   render();
