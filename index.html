@@ -553,7 +553,7 @@ function spawn(tiny) {
   const left = wantL && wantR ? Math.random() < 0.5 : wantL, rs = 1 + 0.2 * nRel();
   const force = !tiny && G.bigLeft > 0 && (G.queue <= 1 || Math.random() < 0.2);
   if (force) G.bigLeft--;
-  const big = !tiny && (force || (G.day >= 4 && Math.random() < 0.18 + Math.min(0.2, G.day * 0.015)));
+  const big = !tiny && (force || (G.day >= 5 && Math.random() < 0.18 + Math.min(0.2, G.day * 0.015)));
   const hp = (2 + Math.floor(G.day / 3)) * (big ? 3 : 1) * 0.75 * rs;
   G.enemies.push({ x: left ? ADM_X - 40 : DK_X + 40, hp: tiny ? 0.6 * rs : hp, max: tiny ? 0.6 * rs : hp, big, tiny, bounty: force ? 4 : 0, sp: (tiny ? 1.15 : 1) * ((big ? 34 : 48) + Math.min(30, G.day * 3) + Math.random() * 10) * 0.7 * (1 + 0.06 * nRel()),
                    dmg: big ? 1 : tiny ? 0.25 : 0.5, cd: 0.3, anim: Math.random() * 6, flash: 0, lunge: 0, sink: 0 });
@@ -897,10 +897,11 @@ function arrive(s, b, dock) {
   b.st = 'work'; b.t = b.work; b.t0 = b.work;
   if (s.kind === 'dive') splash(b.x, 6);
 }
+const fishHaul = () => { const r = Math.random(); return r < 0.6 ? 1 : r < 0.9 ? 2 : r < 0.99 ? 3 : 4; };
 const haul1 = () => { const r = Math.random(); return r < 0.01 ? 3 : r < 0.16 + (G.pink ? 0.25 : 0) ? 2 : 1; };
 function finishWork(s, b) {
   b.st = 'back';
-  if (s.kind === 'fish') { b.cargo = { f: haul1() + (G.tech.rods ? 1 : 0) + (hasR('compass') ? 1 : 0) }; return; }
+  if (s.kind === 'fish') { const n = fishHaul(); if (n === 4) { G.coins += 2; addText(b.x, 30, '+2', K.gold); } b.cargo = { f: n + (G.pink && Math.random() < 0.25 ? 1 : 0) + (G.tech.rods ? 1 : 0) + (hasR('compass') ? 1 : 0) }; return; }
   const q = b.site; b.site = null;
   if (!q) return;
   if (s.kind === 'sal' || s.kind === 'farm') {
