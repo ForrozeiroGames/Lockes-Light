@@ -85,16 +85,36 @@ body {
 @media (pointer: coarse) { .hint { display: none; } }
 .rs { font: 600 12px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: none; border: 1px solid var(--line); padding: 7px 10px; cursor: pointer; }
 .rs:hover, .rs.sure { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); overflow: hidden; }
+.bar { display: none; }
+#stage { border: 0; }
+#mBtn { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 5; width: 36px; height: 36px; display: grid; place-items: center; color: var(--bone); background: rgba(16, 26, 38, 0.82); border: 1px solid var(--line); cursor: pointer; }
+#mPop { position: absolute; top: calc(50px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 5; display: flex; gap: 8px; }
+.ib { width: 44px; height: 44px; display: grid; place-items: center; color: var(--bone); background: rgba(16, 26, 38, 0.92); border: 1px solid var(--line); cursor: pointer; }
+.ib.sure { background: var(--foe); color: var(--ink); }
+.ib:active, #mBtn:active { background: var(--gold); color: var(--ink); }
+#splash { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; align-items: center; justify-content: center; transition: opacity 0.7s; }
+#splash .lg { display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0; animation: spl 3.2s ease forwards; }
+#splash .nm { font: 700 22px/1 var(--font-display); letter-spacing: 0.34em; color: var(--bone); margin-top: 10px; padding-left: 0.34em; }
+#splash .nm2 { font: 600 12px/1 var(--font-display); letter-spacing: 0.7em; color: var(--gold); padding-left: 0.7em; }
+@keyframes spl { 0% { opacity: 0; transform: scale(0.96); } 25% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 </style>
 
 <header class="bar">
   <h1>Light of Locke</h1>
-  <button class="rs" id="bSv" type="button">Save</button> <button class="rs" id="bRs" type="button">Restart</button>
+
   <p class="hint"><b>Row</b> A D &nbsp;·&nbsp; <b>Build / pay</b> Space &nbsp;·&nbsp; <b>Options</b> Q and E &nbsp;·&nbsp; <b>Shoot</b> W &nbsp;·&nbsp; <b>Pause</b> P &nbsp;·&nbsp; <b>Sound</b> M &nbsp;·&nbsp; <b>Fleet</b> V</p>
 </header>
 
+<div id="splash"><div class="lg"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="52" fill="none" stroke="#f0b43c" stroke-width="3"/><circle cx="60" cy="46" r="16" fill="#f0b43c"/><g stroke="#f0b43c" stroke-width="3" stroke-linecap="round"><path d="M60 18v-6M34 30l-4-4M86 30l4-4M24 46h-6M96 46h6"/></g><path d="M18 72q10-8 21 0t21 0t21 0t21 0" fill="none" stroke="#e6ece4" stroke-width="3" stroke-linecap="round"/><path d="M26 88q8-6 17 0t17 0t17 0t17 0" fill="none" stroke="#93a6a3" stroke-width="3" stroke-linecap="round"/></svg><div class="nm">FORROZEIRO</div><div class="nm2">GAMES</div></div></div>
+<script>(()=>{const s=document.getElementById('splash');let d=false;const go=()=>{if(d)return;d=true;s.style.opacity='0';setTimeout(()=>s.remove(),800)};setTimeout(go,3400);s.addEventListener('pointerdown',go)})();</script>
 <main id="stage">
   <canvas id="cv" aria-label="Light of Locke game field"></canvas>
+  <button id="mBtn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
+  <div id="mPop" hidden>
+    <button class="ib" id="bSv" type="button" aria-label="Save game"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h13l3 3v13H4z"/><path d="M7 4v6h9V4"/><rect x="7" y="14" width="10" height="6"/></svg></button>
+    <button class="ib" id="bRs" type="button" aria-label="Restart game"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+  </div>
   <div class="veil" id="veil">
     <div class="card">
       <h2 id="vTitle">Light of Locke</h2>
@@ -150,7 +170,7 @@ function resize() {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.max(1, Math.round(r.width * dpr));
   cv.height = Math.max(1, Math.round(r.height * dpr));
-  scale = Math.min(r.height / 420, r.width / 560) || 1;
+  scale = Math.min(r.height / 350, r.width / 467) || 1;
   VW = r.width / scale; VH = r.height / scale;
   waterY = Math.round(VH * 0.66);
 }
@@ -201,7 +221,7 @@ const COSTS = {
 const HIRE = { fish: { c: 1, d: 1 }, sal: { c: 2 }, farm: { c: 2 }, dive: { c: 3 }, harp: { c: 1, h: 1 }, spin: { c: 2 }, tan: { c: 2 }, shop: { c: 2 }, wall: { c: 1, h: 1 } };
 const NAMES = { tower: 'musket boat', wall: 'net', fish: 'fishing hut', sal: 'salvage hut', farm: 'seaweed farm', dive: 'diver hut',
   harp: 'harpooner hut', wh: 'warehouse', ship: 'sleeping ship', acad: 'academy', yard: 'shipwright', shop: 'workshop',
-  spin: 'spinner', tan: 'tanner', barr: 'barracks', gun: 'gunnery', admiral: 'wreck of the Admiral', dark: 'dark lighthouse', lh: 'lighthouse', shelter: 'light shelter', isle: 'old boat' };
+  spin: 'spinner', tan: 'tanner', barr: 'barracks', gun: 'gunnery', admiral: 'wreck of the Admiral', dark: 'dark lighthouse', lh: 'lighthouse', shelter: 'light shelter', isle: 'old boat', rowers: 'stranded rowers' };
 const CAP = { fish: 3, sal: 4, farm: 4, dive: 3 };
 const NEED = { fish: 1, sal: 1, farm: 1, dive: 1, harp: 1, spin: 1, tan: 1, shop: 1 };
 const BOATS = ['fish', 'sal', 'farm', 'dive', 'harp'];
@@ -218,7 +238,7 @@ const TREES = {
   d: [{ n: 'Burning lamp', c: { c: 2, s: 6 } }, { n: 'Thick walls', c: { c: 3, s: 8 } }, { n: 'Fresnel lens', c: { c: 3, s: 8, p: 2, i: 2 } }],
   e: [{ n: 'Quick dockhands', c: { c: 5, s: 3 } }, { n: 'Cannery', c: { c: 6, s: 3, b: 1 } }, { n: 'Harbour tax', c: { c: 8, s: 4, b: 2, p: 1 } }]
 };
-const maxHp = s => s.kind === 'wall' ? [0, 19, 45, 85][s.lvl]
+const maxHp = s => s.kind === 'wall' ? Math.round([0, 19, 45, 85][s.lvl] * (s.spec === 'hp' ? 1.8 : 1))
   : s.kind === 'tower' ? Math.round([0, 10, 16, 24][s.lvl] * 1.3 * (G.tech.hull ? 1.5 : 1))
   : s.kind === 'ship' ? [0, 20, 30, 40][s.lvl] : [0, 10, 16, 22][s.lvl];
 const sh = s => (SH[s.kind] || SH.bld)[s.lvl];
@@ -252,7 +272,7 @@ function newGame() {
         enemies: [], arrows: [], pickups: [], parts: [], texts: [], queue: 0, spawnT: 0, spawnGap: 1, banner: null,
         hint: true, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, life: [], lifeT: 12, tinyQ: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0 };
   R = { s: 0, f: 6, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: 1, d: 2 };
-  P = { light: false, ship2: false, x: CX - 70, vx: 0, face: 1, inv: 0, bob: 0, cd: 0, aimT: 0 };
+  P = { light: false, ship2: false, rowers: false, x: CX - 70, vx: 0, face: 1, inv: 0, bob: 0, cd: 0, aimT: 0 };
   slots = [mk(0, 'lh', 1)];
   [[90, 'fish', 1], [185, 'tower', 1], [285, 'wall', 1],
    [405, 'dive', 2], [495, 'harp', 2], [590, 'tower', 2], [690, 'wall', 2],
@@ -269,7 +289,7 @@ function newGame() {
   [[-440, 'wreck', 50], [1450, 'wreck', 50], [600, 'deep', 6], [1000, 'deep', 6], [-650, 'deep', 6], [-1050, 'deep', 6]]
     .forEach(([o, k, n]) => sites.push({ x: CX + o, kind: k, stock: n, max: n, rg: 0, res: 0, order: null }));
   [-120, 140, -300, 215].forEach(o => sites.push({ x: CX + o, kind: 'crate', stock: 2, max: 2, temp: true, res: 0 }));
-  sites.push({ x: CX - 2380, kind: 'isle', res: 0 }, { x: CX + 2380, kind: 'shelter', res: 0 }, { x: ADM_X, kind: 'admiral', res: 0 }, { x: DK_X, kind: 'dark', res: 0 });
+  sites.push({ x: CX - 2380, kind: 'isle', res: 0 }, { x: CX + 2380, kind: 'shelter', res: 0 }, { x: ADM_X, kind: 'admiral', res: 0 }, { x: CX - 3150, kind: 'rowers', res: 0 }, { x: DK_X, kind: 'dark', res: 0 });
   planRafts();
   camX = CX - VW / 2;
 }
@@ -438,9 +458,9 @@ const slotOf = kind => slots.find(s => s.kind === kind);
 const lhLvl = () => slotOf('lh').lvl;
 const crewCap = () => 4 + slotOf('ship').lvl * 4;
 const maxLvl = s => COSTS[s.kind].length - 1;
-const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark' ? 70 : o.kind === 'wreck' ? 18 : o.kind === 'shelter' || o.kind === 'isle' ? 30 : sh(o);
+const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark' ? 70 : o.kind === 'wreck' ? 18 : o.kind === 'shelter' || o.kind === 'isle' || o.kind === 'rowers' ? 30 : sh(o);
 const visible = s => s.lvl > 0 || (s.req <= lhLvl() && (!s.dep || s.dep.lvl > 0));
-const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'admiral' || q.kind === 'dark'));
+const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark'));
 const whyText = w => w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
 
 function nearObj(range = 36) {
@@ -464,7 +484,7 @@ function hireAct(s) {
   return act('hire', HIRE[s.kind], 0, () => { s.hired++; sendSailor(CX, s.x, () => { s.ready = Math.min(s.hired, s.ready + 1); addText(s.x, sh(s) + 24, 'Ready', K.good); }); }, { instant: true, why: G.idle < NEED[s.kind] ? 'crew' : '' });
 }
 function guardAct(s) {
-  if (s.lvl < 2 || s.guards >= (G.tech.plat2 ? 2 : 1)) return null;
+  if (s.lvl < 2 || s.guards >= (G.tech.plat2 ? 2 : 1) + (s.spec === 'plat' ? 2 : 0)) return null;
   return act('guard', HIRE.wall, 0, () => { s.guards++; sendSailor(CX, s.x, () => { s.gready = Math.min(s.guards, s.gready + 1); }); }, { instant: true, why: G.idle < 1 ? 'crew' : '' });
 }
 function lampAct(s) { return s.lvl < 2 || s.lamp ? null : act('lamp', { p: 1, b: 1 }, 2, () => { s.lamp = true; }); }
@@ -502,6 +522,7 @@ function actsFor(o) {
   if (k === 'wreck') { a.space = plantAct(o); return a; }
   if (k === 'shelter') { if (!P.light && !P.ship2) a.space = act('lamp', { c: 10 }, 0, () => { P.light = true; addText(P.x, 54, 'You carry a light', K.lamp); }, { instant: true }); return a; }
   if (k === 'isle') { if (!P.ship2) a.space = act('up', {}, 0, () => { P.ship2 = true; P.light = false; splash(P.x, 14); banner('A new ship', 'Its lantern burns and bites the dark.'); }, { instant: true, why: P.light ? '' : 'light' }); return a; }
+  if (k === 'rowers') { if (!P.rowers) a.space = act('u', {}, 0, () => { P.rowers = true; splash(o.x, 10); snd('bell'); banner('Two rowers join you', 'Your boat is faster now.'); }, { instant: true }); return a; }
   if (k === 'admiral') { a.space = admiralAct(); return a; }
   if (k === 'dark') { a.space = darkAct(); return a; }
   a.space = upAct(o);
@@ -516,7 +537,16 @@ function actsFor(o) {
     a.q = treeAct('d'); a.e = treeAct('e');
     if (G.tree.d >= 3 && G.tree.e >= 3 && !G.final) a.space = act('up', { c: 30, s: 16, i: 4, p: 4, l: 3, b: 3 }, 6, () => { G.final = true; G.maxHp += 25; G.hp = G.maxHp; o.flash = 0.6; spark(CX, 80, 40, K.gold); splash(CX, 16); banner('The Great Light', 'The lighthouse blazes: a stronger beam, a tougher keep, faster mending.'); snd('relic'); });
   }
+  const sp = specActs(o); if (sp) { a.space = sp[0]; a.q = sp[1]; }
   return a;
+}
+const SPEC = {
+  wall: [{ id: 'plat', icon: 'plat', cost: { c: 12, s: 18, h: 4 }, t: 'Platforms', d: 'Two more melee guards can stand on platforms.' }, { id: 'hp', icon: 'shield', cost: { c: 10, s: 10, b: 5 }, t: 'Reinforced net', d: 'Far more health.' }],
+  tower: [{ id: 'mast', icon: 'mast', cost: { c: 10, s: 20 }, t: 'Tall mast', d: 'Two extra musketeers.' }, { id: 'beam', icon: 'beam', cost: { c: 10, p: 4, i: 6 }, t: 'Searchlight', d: 'A beam burns monsters ahead and clears fog.' }]
+};
+function specActs(s) {
+  if (!G.final || s.lvl < 3 || s.spec || !SPEC[s.kind]) return null;
+  return SPEC[s.kind].map(o => act(o.icon, o.cost, 3, () => { s.spec = o.id; s.hp = maxHp(s); s.flash = 0.5; spark(s.x, 30, 14, K.gold); banner(o.t, o.d); }));
 }
 
 function payMore(o) {
@@ -565,7 +595,7 @@ function nearest(x, range) {
   for (const e of G.enemies) { const d = Math.abs(e.x - x); if (e.hp > 0 && !e.sink && d < bd) { bd = d; b = e; } }
   return b;
 }
-function lampNear(s) { return slots.some(n => n.kind === 'wall' && n.lamp && n.lvl > 0 && Math.abs(n.x - s.x) < 130); }
+function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || (n.kind === 'tower' && n.spec === 'beam')) && n.lvl > 0 && Math.abs(n.x - s.x) < 130); }
 
 function dawn() {
   snd('dawn'); G.queue = 0; G.tinyQ = 0; G.fog = false; G.green = false; G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
@@ -620,6 +650,12 @@ function gameOver() {
   document.getElementById('vBtn').focus();
 }
 
+
+function realmMul() {
+  let lo = CX - 285, hi = CX + 285;
+  for (const s of slots) if (s.kind === 'wall' && s.lvl > 0) { lo = Math.min(lo, s.x - 20); hi = Math.max(hi, s.x + 20); }
+  return P.x >= lo && P.x <= hi ? 1.1 : 0.9;
+}
 /* ---------- end game: relics, fleet, the dark lighthouse ---------- */
 function giveRelic() {
   const r = RELICS[G.relics.length]; if (!r) return;
@@ -854,7 +890,7 @@ function staff() {
     const need = NEED[s.kind];
     if (BOATS.includes(s.kind)) for (const b of s.boats) { b.manned = free >= need; if (b.manned) free -= need; }
     if (WORKERS.includes(s.kind)) { s.wm = 0; for (let i = 0; i < s.ready; i++) if (free >= 1) { free--; s.wm++; } }
-    if (s.kind === 'tower') { s.tm = 0; for (let i = 0; i < s.lvl; i++) if (free >= 1) { free--; s.tm++; } }
+    if (s.kind === 'tower') { s.tm = 0; for (let i = 0; i < s.lvl + (s.spec === 'mast' ? 2 : 0); i++) if (free >= 1) { free--; s.tm++; } }
     if (s.kind === 'wall') { s.gm = 0; for (let i = 0; i < s.gready; i++) if (free >= 1) { free--; s.gm++; } }
   }
   G.idle = free;
@@ -1086,7 +1122,7 @@ function update(dt) {
 
   // player boat and bow
   const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
-  P.vx += (dir * SPEED * (keys.s && DEV ? 2.5 : 1) * (hasR('compass') ? 1.12 : 1) - P.vx) * Math.min(1, dt * 10);
+  P.vx += (dir * SPEED * (keys.s && DEV ? 2.5 : 1) * (hasR('compass') ? 1.12 : 1) * (P.rowers ? 1.2 : 1) * realmMul() - P.vx) * Math.min(1, dt * 10);
   P.x = Math.max(CX - EDGE + 12, Math.min(CX + EDGE - 12, P.x + P.vx * dt));
   if (dir) P.face = dir;
   P.bob += Math.abs(P.vx) * dt * 0.015;
@@ -1113,6 +1149,11 @@ function update(dt) {
     stepOrder(q, dt);
   }
 
+  // searchlight musket boats burn monsters ahead of them at night
+  if (G.phase === 'night' || G.fogA > 0.3) for (const t of slots) if (t.kind === 'tower' && t.spec === 'beam' && t.lvl > 0 && t.hp > 0) {
+    const d = t.side || 1;
+    for (const e of G.enemies) if (!e.sink && (e.x - t.x) * d > 8 && (e.x - t.x) * d < 250) { e.hp -= 3 * dt; e.flash = Math.max(e.flash, 0.04); if (Math.random() < dt * 8) spark(e.x, 10, 2, K.lamp); }
+  }
   // the lantern of the new ship burns monsters that come close
   if (P.ship2) {
     const lx = P.x + P.face * 30;
@@ -1471,7 +1512,7 @@ function drawBoat(s) {
   ctx.fillStyle = lv === 3 ? K['wood-deep'] : K.wood;
   ctx.beginPath(); ctx.moveTo(-W / 2, -8); ctx.lineTo(W / 2 + 2, -9); ctx.lineTo(W / 2 - 6, 5); ctx.lineTo(-W / 2 + 6, 5); ctx.closePath(); ctx.fill();
   ctx.fillStyle = K.rust; ctx.fillRect(-W / 2 + 2, -5, W - 4, 2);
-  const mastH = [0, 0, 46, 64][lv], nestH = [0, 8, 30, 44][lv];
+  const mb = s.spec === 'mast' ? 16 : 0, mastH = [0, 0, 46, 64][lv] + mb, nestH = [0, 8, 30, 44][lv] + mb;
   if (lv >= 2) {
     ctx.fillStyle = K['wood-deep']; ctx.fillRect(-1, -mastH, 2, mastH - 8);
     ctx.fillStyle = K.bone; ctx.globalAlpha = 0.88;
@@ -1495,6 +1536,9 @@ function drawBoat(s) {
   archer(0, nestH);
   if (s.tm >= 2) archer(W / 2 - 10, 8);
   if (s.tm >= 3) archer(-W / 2 + 10, 8);
+  if (s.tm >= 4) archer(W / 2 - 22, 8);
+  if (s.tm >= 5) archer(-W / 2 + 22, 8);
+  if (s.spec === 'beam') { ctx.fillStyle = K['wood-deep']; ctx.fillRect(-5, -mastH - 10, 10, 7); ctx.fillStyle = K.lamp; ctx.fillRect((s.side || 1) > 0 ? 1 : -5, -mastH - 9, 4, 5); }
   ctx.restore();
 }
 function drawHut(s) {
@@ -1539,8 +1583,14 @@ function drawNet(s) {
   ctx.strokeStyle = s.lvl === 3 ? K.stone : K.wood; ctx.lineWidth = s.lvl === 3 ? 2 : 1.4;
   ctx.beginPath(); ctx.moveTo(xs, wy - h + 2); ctx.quadraticCurveTo(x, wy - h + 6, xs + w, wy - h + 2); ctx.stroke();
   for (let i = 0; i <= w; i += 8) { ctx.fillStyle = (i / 8) % 2 ? K.bone : K.rust; ctx.beginPath(); ctx.arc(xs + i, wy, 2.4, 0, 7); ctx.fill(); }
+  if (s.spec === 'plat') for (const sd of [-1, 1]) {
+    const bx = x + sd * (w / 2 + 22), by = wy - h + 4;
+    ctx.fillStyle = K['wood-deep']; ctx.fillRect(bx - 12, by, 24, 3); ctx.fillRect(bx - 10, by + 3, 2.5, h + 8); ctx.fillRect(bx + 8, by + 3, 2.5, h + 8);
+    ctx.fillStyle = K.wood; ctx.fillRect(bx - 12, by - 1, 24, 1.6); ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + sd * (w / 2), wy - h + 2); ctx.lineTo(bx - sd * 12, by); ctx.stroke();
+  }
+  if (s.spec === 'hp') { ctx.fillStyle = K.gold; for (const px of [xs - 1.5, xs + w - 1.5]) { ctx.fillRect(px - 1, wy - h + 2, 5, 2); ctx.fillRect(px - 1, wy - h + h * 0.55, 5, 2); } ctx.fillStyle = K.stone; ctx.fillRect(xs - 1.5, wy - h + 1, w + 3, 1.6); }
   for (let i = 0; i < s.gm; i++) {
-    const out = s.side || 1, px = (i === 0 ? out > 0 : out < 0) ? xs + w : xs, dir = px > x ? 1 : -1, py = wy - h - 3;
+    const out = s.side || 1, pf = i >= 2, plx = pf ? (i === 2 ? out : -out) * (w / 2 + 22) : 0, px = pf ? x + plx : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, dir = px > x ? 1 : -1, py = pf ? wy - h - 2 : wy - h - 3;
     ctx.fillStyle = K['wood-deep']; ctx.fillRect(px - 6, py, 12, 3);
     ctx.fillStyle = K.rust; ctx.fillRect(px - 2, py - 9, 4, 9);
     ctx.fillStyle = K.bone; ctx.beginPath(); ctx.arc(px, py - 12, 2.8, 0, 7); ctx.fill();
@@ -1720,6 +1770,18 @@ function drawSites() {
       ctx.restore();
       ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', q.x, wy - 32 + Math.sin(time * 3) * 2, K.gold);
     }
+    else if (q.kind === 'rowers') {
+      ctx.fillStyle = K['isle-near-n']; ctx.beginPath(); ctx.moveTo(q.x - 50, wy + 14); ctx.quadraticCurveTo(q.x - 20, wy - 22, q.x + 6, wy - 10); ctx.quadraticCurveTo(q.x + 30, wy - 20, q.x + 52, wy + 14); ctx.closePath(); ctx.fill();
+      if (!P.rowers) {
+        for (const [ox, ph] of [[-8, 0], [12, 1.4]]) {
+          const px = q.x + ox, py = wy - 12 - (ox > 0 ? 3 : 0);
+          ctx.fillStyle = K.rust; ctx.fillRect(px - 2.5, py - 9, 5, 9); ctx.fillStyle = K.bone; ctx.beginPath(); ctx.arc(px, py - 12, 3, 0, 7); ctx.fill();
+          ctx.strokeStyle = K.bone; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px + 2, py - 8); ctx.lineTo(px + 7, py - 17 + Math.sin(time * 8 + ph) * 3); ctx.stroke();
+        }
+        ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q.x - 34, wy - 4); ctx.lineTo(q.x - 22, wy - 8); ctx.stroke();
+        ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', q.x, wy - 40 + Math.sin(time * 3) * 2, K.gold);
+      }
+    }
     else if (q.kind === 'shelter') {
       ctx.fillStyle = K['wood-deep']; for (const o of [-10, 8]) ctx.fillRect(q.x + o, wy - 4, 3, 24);
       ctx.fillRect(q.x - 16, wy - 6, 34, 3);
@@ -1894,6 +1956,7 @@ function drawPlayer() {
   if (P.inv > 0 && Math.floor(time * 16) % 2 === 0) return;
   const run = Math.abs(P.vx) > 10, ph = P.bob * 6, wy = waterY + wave(P.x);
   ctx.save(); ctx.translate(P.x, wy); ctx.rotate(P.vx / SPEED * 0.05 * P.face + Math.sin(time * 1.5 + P.x * 0.05) * 0.02); ctx.scale(P.face * 0.8, 0.8);
+  if (P.rowers) for (const [rx0, tone] of [[-11, '#4a3b36'], [9, '#3a4046']]) { ctx.fillStyle = tone; ctx.fillRect(rx0 - 2.4, -15, 4.8, 8); ctx.fillStyle = '#c4b6a2'; ctx.beginPath(); ctx.arc(rx0, -18, 2.7, 0, 7); ctx.fill(); ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(rx0, -11); ctx.lineTo(rx0 - 5 + Math.sin(ph * 2 + rx0) * 3, 6); ctx.stroke(); }
   ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.6;
   const sw = run ? Math.sin(ph * 2) * 3 : 0;
   ctx.beginPath(); ctx.moveTo(1, -7); ctx.lineTo(-7 + sw, 7); ctx.stroke();
@@ -1954,6 +2017,10 @@ function ic(k, x, y, a) {
   ctx.lineCap = 'round';
   switch (k) {
     case 'c': coinGlyph(x, y, 5.2); break;
+    case 'plat': ctx.fillStyle = K.wood; ctx.fillRect(x - 6, y - 1, 12, 3); ctx.fillStyle = K['wood-deep']; ctx.fillRect(x - 5, y + 2, 2, 4); ctx.fillRect(x + 3, y + 2, 2, 4); ctx.fillStyle = K.bone; ctx.fillRect(x - 1, y - 6, 2, 5); break;
+    case 'shield': ctx.fillStyle = K.stone; ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y - 5); ctx.lineTo(x + 4, y + 2); ctx.lineTo(x, y + 6); ctx.lineTo(x - 4, y + 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = K.gold; ctx.fillRect(x - 1, y - 3, 2, 7); break;
+    case 'mast': ctx.fillStyle = K['wood-deep']; ctx.fillRect(x - 1, y - 7, 2, 14); ctx.fillStyle = K.bone; ctx.beginPath(); ctx.moveTo(x + 1, y - 6); ctx.lineTo(x + 6, y + 3); ctx.lineTo(x + 1, y + 3); ctx.fill(); break;
+    case 'beam': ctx.fillStyle = K.lamp; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y - 5); ctx.lineTo(x + 6, y + 5); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.fillRect(x - 7, y - 2, 3, 4); break;
     case 'flag': ctx.strokeStyle = K.bone; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 3, y + 5); ctx.lineTo(x - 3, y - 5); ctx.stroke(); ctx.fillStyle = K.gold; ctx.beginPath(); ctx.moveTo(x - 3, y - 5); ctx.lineTo(x + 5, y - 2); ctx.lineTo(x - 3, y + 1); ctx.fill(); break;
     case 's': ctx.fillStyle = K.wood; ctx.fillRect(x - 5, y - 4, 10, 3); ctx.fillRect(x - 4, y, 9, 3); ctx.fillStyle = K['wood-deep']; ctx.fillRect(x - 5, y - 1, 10, 1); break;
     case 'f': ctx.fillStyle = K['surf-d']; ctx.beginPath(); ctx.ellipse(x - 1, y, 4.5, 2.8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 3, y); ctx.lineTo(x + 6, y - 3); ctx.lineTo(x + 6, y + 3); ctx.closePath(); ctx.fill(); break;
@@ -2004,17 +2071,19 @@ let HITS = [];
 function drawRow(x, y, r) {
   const items = r.items || [], rowKey = r.key || 'space';
   ctx.font = `600 9px ${FD}`;
-  if (r.key === 'space') r.key = null;
+  if (r.key === 'space' || TOUCH) r.key = null;
+  const zs = TOUCH ? 1.15 : 1; if (zs !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(zs, zs); ctx.translate(-x, -y); }
   const kw = r.key ? 17 : 0, iw = r.icon ? 14 : 0;
   const bw = r.why ? ctx.measureText(r.why).width + 4 : r.bar != null ? 44 : items.length * 13;
   const w = kw + iw + bw + 10, x0 = r.align === 'r' ? x - w : r.align === 'l' ? x : x - w / 2;
-  pill(x0, y - 9, w, 18); HITS.push({ x0, x1: x0 + w, y0: y - 9, y1: y + 9, key: rowKey });
+  pill(x0, y - 9, w, 18); { const hx0 = x + (x0 - x) * zs, hx1 = x + (x0 + w - x) * zs; HITS.push({ x0: hx0, x1: hx1, y0: y - 9 * zs, y1: y + 9 * zs, key: rowKey }); }
   let cx = x0 + 5;
   if (r.key) cx += keycap(cx, y, r.key) + 3;
   if (r.icon) { ic(r.icon, cx + 6, y); cx += 14; }
   if (r.why) { ctx.fillStyle = K.foe; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(r.why, cx + 2, y + 0.5); }
   else if (r.bar != null) { ctx.fillStyle = K.ink; ctx.fillRect(cx, y - 3, 42, 6); ctx.fillStyle = K.gold; ctx.fillRect(cx, y - 3, 42 * Math.min(1, r.bar), 6); }
   else items.forEach((it, i) => slotG(it.k, cx + 6.5 + i * 13, y, it.f));
+  if (zs !== 1) ctx.restore();
 }
 function itemsOf(cost, fill, instant) {
   const out = [];
@@ -2095,16 +2164,16 @@ function drawHud() {
     if (G.relics.length) { for (let i = 0; i < 3; i++) { ctx.globalAlpha = i < G.relics.length ? 1 : 0.25; ic('relic', hx + 7 + i * 16, 55); } ctx.globalAlpha = 1; hx += 52; }
     if (tt) { ic('guard', hx + 4, 55); ctx.fillStyle = G.call ? K.good : K.bone; ctx.fillText(tt, hx + 16, 55.5); }
   }
-  const kw = 120; chipBox(VW - 10 - kw, 10, kw);
-  ctx.font = `600 12px ${FD}`; ctx.fillStyle = K.muted; ctx.fillText('Light', VW - kw, 23.5);
-  ctx.fillStyle = K.ink; ctx.fillRect(VW - kw + 40, 18, 68, 10);
-  ctx.fillStyle = G.hp / G.maxHp > 0.35 ? K.good : K.foe; ctx.fillRect(VW - kw + 40, 18, 68 * Math.min(1, G.hp / G.maxHp), 10);
+  const rx = VW - 10 - 40 / scale, kw = 120; chipBox(rx - kw, 10, kw);
+  ctx.font = `600 12px ${FD}`; ctx.fillStyle = K.muted; ctx.fillText('Light', rx - kw + 8, 23.5);
+  ctx.fillStyle = K.ink; ctx.fillRect(rx - kw + 46, 18, 62, 10);
+  ctx.fillStyle = G.hp / G.maxHp > 0.35 ? K.good : K.foe; ctx.fillRect(rx - kw + 46, 18, 62 * Math.min(1, G.hp / G.maxHp), 10);
   let msg;
   if (G.phase === 'day') msg = `Day ${G.day} · dusk in ${Math.ceil(G.dayLen - G.t)}s`;
   else { const left = G.queue + G.tinyQ + G.enemies.filter(e => !e.sink && !e.guard).length; msg = left > 0 ? `Night ${G.day}${G.fog ? ' · fog' : ''}${G.green ? ' · green' : ''}` : `Dawn in ${Math.ceil(NIGHT - G.t)}s`; }
   if (G.sp) msg = G.sp.run ? `Wave ${Math.max(1, G.sp.wi)} of ${G.sp.waves.length}` : `The night comes in ${Math.ceil(Math.max(0, G.sp.pre))}s`;
   ctx.font = `600 12px ${FD}`; ctx.textAlign = 'center'; const mw = ctx.measureText(msg).width + 22;
-  chipBox(VW - 10 - mw, 42, mw); ctx.fillStyle = G.phase === 'night' ? K.foe : K.bone; ctx.fillText(msg, VW - 10 - mw / 2, 55.5);
+  chipBox(rx - mw, 42, mw); ctx.fillStyle = G.phase === 'night' ? K.foe : K.bone; ctx.fillText(msg, rx - mw / 2, 55.5);
   if (G.banner) {
     const b = G.banner, a = Math.max(0, Math.min(1, b.t / 0.6, (3.2 - b.t) / 0.3));
     ctx.globalAlpha = a; ctx.font = `700 30px ${FD}`; ctx.textAlign = 'center'; outlined(b.a, VW / 2, waterY * 0.42 + 34, K.bone);
@@ -2112,7 +2181,7 @@ function drawHud() {
   }
   if (G.hint && G.day === 1 && G.phase === 'day') {
     ctx.font = `500 12px ${FD}`; ctx.textAlign = 'center';
-    outlined('Row over crates for salvage. Space on a diamond fills its coins.', VW / 2, VH - 16, K.bone);
+    outlined(TOUCH ? 'Drag left to row. Tap to fill a diamond with coins.' : 'Row over crates for salvage. Space on a diamond fills its coins.', VW / 2, VH - 16, K.bone);
   }
 }
 
@@ -2138,7 +2207,7 @@ function drawFog(L) {
   hz.addColorStop(0, rgba(hc, 0)); hz.addColorStop(0.5, rgba(hc, 0.42 * G.fogA)); hz.addColorStop(1, rgba(hc, 0.12 * G.fogA));
   ctx.fillStyle = hz; ctx.fillRect(0, waterY - 120, VW, VH - waterY + 120);
   ctx.fillStyle = rgba(hc, 0.14 * G.fogA); ctx.fillRect(0, 0, VW, VH);
-  const lamps = slots.filter(n => n.kind === 'wall' && n.lamp && n.lvl > 0);
+  const lamps = slots.filter(n => n.lvl > 0 && ((n.kind === 'wall' && n.lamp) || (n.kind === 'tower' && n.spec === 'beam')));
   FOGL.forEach((ly, li) => {
     const sw = 256 * ly.sc, sh2 = 140 * ly.sc * 0.55, span = VW + sw * 1.5, gap = span / ly.n;
     const al = (li === 0 ? 0.12 : 0) + (li === 0 ? 1 : 0.95) * 0 + ly.al * G.fogA + (li < 2 ? 0.05 : 0);
@@ -2146,7 +2215,7 @@ function drawFog(L) {
       const fx = (((j * gap - camX * ly.par + time * ly.sp) % span) + span) % span - sw * 0.75;
       const fy = waterY + ly.dy - sh2 * 0.5 + Math.sin(time * 0.3 + j * 2 + li) * 3 + (hash(j + li * 9) - 0.5) * 16;
       let al2 = al * (0.75 + 0.25 * hash(j * 5 + li));
-      if (lamps.length) { const wx = fx + sw / 2 + camX; let cl = 0; for (const n of lamps) cl = Math.max(cl, 1 - Math.abs(wx - n.x) / 170); al2 *= 1 - 0.85 * Math.max(0, cl); }
+      if (lamps.length) { const wx = fx + sw / 2 + camX; let cl = 0; for (const n of lamps) cl = Math.max(cl, 1 - Math.abs(wx - n.x - (n.spec === 'beam' ? (n.side || 1) * 90 : 0)) / 170); al2 *= 1 - 0.85 * Math.max(0, cl); }
       if (al2 < 0.01) continue;
       if (L < 0.95) { ctx.globalAlpha = Math.min(1, al2 * (1 - L) + 0); ctx.drawImage(FOGN, fx, fy, sw, sh2); }
       if (L > 0.05) { ctx.globalAlpha = Math.min(1, al2 * L); ctx.drawImage(FOGD, fx, fy, sw, sh2); }
@@ -2229,6 +2298,12 @@ function render() {
       const ny = waterY - sh(s) - 3, ng = ctx.createRadialGradient(s.x, ny, 2, s.x, ny, 52);
       ng.addColorStop(0, K.lamp); ng.addColorStop(1, '#ffd27a00');
       ctx.globalAlpha = k * 0.5; ctx.fillStyle = ng; ctx.fillRect(s.x - 52, ny - 52, 104, 104);
+    }
+    for (const s of slots) if (s.kind === 'tower' && s.spec === 'beam' && s.lvl > 0 && s.hp > 0) {
+      const d = s.side || 1, bx = s.x + d * 6, by = waterY + wave(s.x) - 78, len = 250;
+      const bg2 = ctx.createLinearGradient(bx, 0, bx + d * len, 0); bg2.addColorStop(0, rgba(K.lamp, 0.8)); bg2.addColorStop(1, rgba(K.lamp, 0.05));
+      ctx.globalAlpha = Math.min(1, k * 1.4) * (0.85 + 0.15 * Math.sin(time * 5 + s.x)); ctx.fillStyle = bg2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + d * len, waterY - 6); ctx.lineTo(bx + d * len, waterY + 22); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = K.foe;
@@ -2363,11 +2438,17 @@ document.getElementById('vBtn').addEventListener('click', () => {
 document.getElementById('vBtn').focus();
 const rs = document.getElementById('bRs'); let rsT = 0;
 rs.addEventListener('click', () => {
-  if (!rs.classList.contains('sure')) { rs.classList.add('sure'); rs.textContent = 'Really restart?'; clearTimeout(rsT); rsT = setTimeout(() => { rs.classList.remove('sure'); rs.textContent = 'Restart'; }, 3000); return; }
-  clearTimeout(rsT); rs.classList.remove('sure'); rs.textContent = 'Restart'; rs.blur();
+  if (!rs.classList.contains('sure')) { rs.classList.add('sure'); if (G.started) addText(P.x, 66, 'Tap again to restart', K.foe); clearTimeout(rsT); rsT = setTimeout(() => rs.classList.remove('sure'), 3000); return; }
+  clearTimeout(rsT); rs.classList.remove('sure'); rs.blur();
   newGame(); G.started = true; paused = false; document.getElementById('veil').hidden = true;
   banner('Day 1', 'A fresh start.');
 });
+
+{
+  const mb = document.getElementById('mBtn'), mp = document.getElementById('mPop');
+  mb.addEventListener('click', () => { mp.hidden = !mp.hidden; mb.setAttribute('aria-expanded', String(!mp.hidden)); });
+  mp.addEventListener('click', e => { if (e.target.closest('#bRs') && document.getElementById('bRs').classList.contains('sure')) return; setTimeout(() => { mp.hidden = true; mb.setAttribute('aria-expanded', 'false'); }, 120); });
+}
 
 /* ---------- loop ---------- */
 let last = performance.now();
@@ -2384,3 +2465,4 @@ requestAnimationFrame(frame);
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
+
