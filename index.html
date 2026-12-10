@@ -153,7 +153,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v90</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v93</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -332,7 +332,7 @@ const SLOTS1 = [[90, 'fish', 1], [185, 'tower', 1], [285, 'wall', 1],
    [-1320, 'yard', 3], [-1405, 'fish', 3], [-1485, 'tower', 3], [-1560, 'wall', 3], [-1690, 'gun', 3], [-1790, 'tower', 3], [-1875, 'wall', 3]];
 const SLOTS2 = [[90, 'wh', 1], [190, 'fish', 1], [285, 'tower', 1], [380, 'wall', 1],
    [500, 'smoke', 2], [595, 'wood', 2], [685, 'sal', 2], [780, 'tower', 2], [880, 'wall', 2],
-   [995, 'dive', 2], [1085, 'shop', 2], [1180, 'tower', 2], [1280, 'wall', 2],
+   [995, 'dive', 2], [1075, 'shop', 2], [1155, 'yard', 2], [1235, 'tower', 2], [1315, 'wall', 2],
    [1430, 'ship', 3], [1525, 'wood', 3], [1615, 'sal', 3], [1710, 'tower', 3], [1805, 'wall', 3],
    [1935, 'barr', 3], [2025, 'dive', 3], [2120, 'tower', 3], [2215, 'wall', 3],
    [2345, 'forge', 3], [2435, 'fish', 3], [2530, 'tower', 3], [2625, 'wall', 3],
@@ -340,7 +340,7 @@ const SLOTS2 = [[90, 'wh', 1], [190, 'fish', 1], [285, 'tower', 1], [380, 'wall'
    [-120, 'vet', 1], [-215, 'tower', 1], [-305, 'wall', 1], [-400, 'expl', 2],
    [-500, 'fish', 2, 0], [-590, 'tower', 2, 0], [-680, 'wall', 2, 0],
    [-810, 'dive', 3, 1], [-900, 'acad', 3, 1], [-990, 'tower', 3, 1], [-1080, 'wall', 3, 1],
-   [-1210, 'yard', 3, 2], [-1300, 'fish', 3, 2], [-1390, 'sal', 3, 2], [-1480, 'tower', 3, 2], [-1570, 'wall', 3, 2],
+   [-1210, 'smoke', 3, 2], [-1300, 'fish', 3, 2], [-1390, 'sal', 3, 2], [-1480, 'tower', 3, 2], [-1570, 'wall', 3, 2],
    [-2020, 'sal', 3, 3], [-2110, 'tower', 3, 3], [-2200, 'wall', 3, 3],
    [-2330, 'dive', 3, 4], [-2420, 'tower', 3, 4], [-2510, 'wall', 3, 4]];
 const SH2 = { vet: [8, 26, 32, 38] };
@@ -548,7 +548,7 @@ const pay = c => { for (const k of KEYS) { const n = c[k] || 0; if (k === 'c') G
 const hasGoods = c => KEYS.some(k => k !== 'c' && (c[k] || 0) > 0);
 const slotOf = kind => slots.find(s => s.kind === kind);
 const lhLvl = () => slotOf('lh').lvl;
-const crewCap = () => (G.tier === 2 ? 6 : 4) + slotOf('ship').lvl * 4 + (slotOf('ship').spec === 'crew' ? 6 : 0);
+const crewCap = () => 9999;
 const maxLvl = s => COSTS[s.kind].length - 1;
 const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark' || o.kind === 'dark2' || o.kind === 'dutch' ? 70 : o.kind === 'wreck' ? 18 : o.kind === 'tree' || o.kind === 'shelter' || o.kind === 'isle' || o.kind === 'rowers' || o.kind === 'slip' || o.kind === 'ruin' || o.kind === 'icebound' || o.kind === 'sunken' ? 30 : sh(o);
 const ruinGone = k => { const q = sites.find(r => r.kind === 'ruin' && r.k === k); return !q || q.gone; };
@@ -568,7 +568,7 @@ function upAct(s) {
   const n = s.lvl + 1, cost = COSTS[s.kind][n];
   let why = '';
   if (s.kind !== 'lh' && n > lhLvl()) why = 'lh' + n;
-  else if (G.tier !== 2 && s.kind === 'tower' && n === 3 && slotOf('yard').lvl < 1) why = 'yard';
+  else if (s.kind === 'tower' && n === 3 && slotOf('yard') && slotOf('yard').lvl < 1) why = 'yard';
   return act('up', cost, 3 + n * 1.2, () => { s.lvl = n; s.hp = maxHp(s); s.flash = 0.3; if (s.kind === 'lh') G.hp = Math.min(G.maxHp, G.hp + 6); if (s.kind === 'ship') shipCrew(4); }, { why });
 }
 const shipCrew = n => { const m = Math.max(0, Math.min(n, crewCap() - G.crew)); for (let i = 0; i < m; i++) G.crew++; if (m) { addText(P.x, 54, `+${m} crew`, K.good); snd('bell'); } };
@@ -640,7 +640,7 @@ function actsFor(o) {
   if (k === 'wall') { a.e = guardAct(o); a.q = lampAct(o); }
   else if (k === 'barr') { a.q = trAct(o, 'tarch'); a.e = trAct(o, 'tmel'); if (o.lvl >= 3 && !a.space) a.space = trAct(o, 'tadm'); }
   else if (k === 'gun') { a.q = trAct(o, 'tcan'); }
-  else if (k === 'ship' && o.lvl > 0) { a.e = recruitAct(); a.q = fleetAct(); }
+  else if (k === 'ship' && o.lvl > 0) { a.q = fleetAct(); }
   else if (k === 'forge') { if (o.lvl > 0 && !G.tech.expl) a.q = act('def', { c: 16, i: 6, b: 4, t: 8, h: 6 }, 5, () => { G.tech.expl = true; spark(o.x, 30, 20, '#ffb040'); banner('Explosive tips', ''); }); }
   else if (k === 'acad' || k === 'yard') { const t = techActs(o); a.q = t[0]; a.e = t[1]; if (k === 'yard' && o.lvl > 0 && P.carry) a.space = fitAct(o); }
   else if (k === 'lh' && o.lvl >= 3) {
@@ -656,7 +656,7 @@ function actsFor(o) {
 }
 const SPEC = {
   wall: [{ id: 'plat', icon: 'plat', cost: { c: 12, s: 18, h: 4 }, t: 'Platforms', d: 'Two more melee guards can stand on platforms.' }, { id: 'hp', icon: 'shield', cost: { c: 10, s: 10, b: 5 }, t: 'Reinforced net', d: 'Far more health.' }],
-  ship: [{ id: 'crew', icon: 'hire', cost: { c: 10, s: 16, r: 4 }, t: 'Larger crew', d: 'Room for 6 more sailors.' }, { id: 'fleet', icon: 'flag', cost: { c: 10, s: 12, i: 4, b: 2 }, t: 'War room', d: 'Three more fleet slots and one more cannoneer slot.' }],
+  ship: [{ id: 'crew', icon: 'hire', cost: { c: 10, s: 16, r: 4 }, t: 'Larger crew', d: '6 more sailors join at once.' }, { id: 'fleet', icon: 'flag', cost: { c: 10, s: 12, i: 4, b: 2 }, t: 'War room', d: 'Three more fleet slots and one more cannoneer slot.' }],
   tower: [{ id: 'mast', icon: 'mast', cost: { c: 10, s: 20 }, t: 'Tall mast', d: 'Two extra musketeers.' }, { id: 'beam', icon: 'beam', cost: { c: 10, p: 4, i: 6 }, t: 'Searchlight', d: 'A beam burns monsters ahead and clears fog.' }]
 };
 function specActs(s) {
@@ -2991,7 +2991,6 @@ function drawPrompts() {
         const list = ['s', 'f', 'w', 'r', 'l', 'p', 'i', 'b', 'h', 'd', 'v', 't', 'm'].filter(k => R[k] > 0);
         rows.push({ goods: list });
       }
-      if (o.kind === 'ship') rows.push({ beds: true });
     }
     for (const r of rows) {
       if (r.goods) {
@@ -3003,7 +3002,7 @@ function drawPrompts() {
         y -= 22; continue;
       }
       if (r.beds) {
-        const cap = crewCap(), w = cap * 10 + 8; pill(ax - w / 2, y - 9, w, 18);
+        const cap = Math.min(24, Math.max(1, G.crew)), w = cap * 10 + 8; pill(ax - w / 2, y - 9, w, 18);
         for (let i = 0; i < cap; i++) { ctx.globalAlpha = i < G.crew ? 1 : 0.3; person(ax - w / 2 + 9 + i * 10, y + 6, i < G.crew - G.idle ? K.rust : K.good, 0.85); }
         ctx.globalAlpha = 1; y -= 21; continue;
       }
@@ -3374,7 +3373,7 @@ const ENC = [
   { n: 'Workshop', k: 'shop', b: 'Turns two salvage into a fishing rod or a harpoon and keeps a small stock of each.', lv: ['One piece every 10 seconds.', 'One piece every 7 seconds and a bigger stock.'] },
   { n: 'Musket boat', k: 'tower', b: 'The backbone of your night defence. Musketeers shoot from boats parked along the line.', lv: ['A small boat with a lone musketeer.', 'A bigger boat with more guns and a quicker reload.', 'The largest boat. Needs a shipwright. After the Great Light it may get a tall mast or a searchlight.'] },
   { n: 'Net', k: 'wall', b: 'Monsters have to chew through nets before they reach anything behind them.', lv: ['A simple net.', 'Sturdier. A guard may stand on it and a lamp can be hung from it.', 'The thickest net. After the Great Light it can be reinforced.'] },
-  { n: 'Sleeping ship', k: 'ship', b: 'Where the crew sleep. More bunks, more hands. Recruiting a crew member costs three fish. It also carries the fleet call.', lv: ['The crew limit is 4 plus 4 for every level, so 8 sailors at level 1. Each upgrade brings 4 new sailors straight away.', '12 sailors.', '16 sailors. Then choose one path: a larger crew (6 more sailors) or a war room (3 more fleet slots and 1 more cannoneer slot). You still recruit the fleet at the Admiralty and Gunnery.'] },
+  { n: 'Sleeping ship', k: 'ship', b: 'Where the crew sleep. More bunks, more hands. It also carries the fleet call.', lv: ['Each upgrade brings 4 new sailors straight away. There is no crew limit.', '12 sailors.', '16 sailors. Then choose one path: a larger crew (6 sailors join at once) or a war room (3 more fleet slots and 1 more cannoneer slot). You still recruit the fleet at the Admiralty and Gunnery.'] },
   { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish) and salvage hooks (+1 salvage).', 'Platforms for a second guard on nets, and deep lungs for divers.'] },
   { n: 'Shipwright', k: 'yard', b: 'Builds sturdier hulls and bigger sails. Required for the largest musket boats.', lv: ['Stronger hulls, which also heal your buildings.', 'Bigger sails.'] },
   { n: 'Admiralty', k: 'barr', b: 'Trains a fleet that fights beside you: musketeers and swordsmen, two per level. Hold the call to make them follow you.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the one Admiral: a heavy flagship that does not shoot, but it stays among the fleet and gives a faint glow. Fleet members near it, about twice the reach of your lantern, have 33% more health and attack 25% faster.'] },
@@ -3389,7 +3388,7 @@ const ENC = [
   { n: 'Harpoon boat', k: 'tower', t2: 1, b: 'The icebound version of the musket boat.', lv: ['A small harpoon boat.', 'Bigger, with more throwers.', 'The largest harpoon boat.'] },
   { n: 'Glacier wall', k: 'wall', t2: 1, b: 'A net that freezes a little more with each level, until it is a solid wall of ice.', lv: ['An ice chunk with a net.', 'A broad ice sheet hung with icicles.', 'A solid wall of ice.'] },
   { n: 'Longhouse', k: 'barr', t2: 1, b: 'The northern admiralty: trains the fleet, and at level 3 the Admiral.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the Admiral, who strengthens the whole fleet.'] },
-  { n: 'Wintering ship', k: 'ship', t2: 1, b: 'A weathered wooden ship in the style of the Nova Zembla expeditions: a floating bunkhouse that also carries the fleet call.', lv: ['An old wooden expedition ship. Crew limit 6 plus 4 per level, and 4 sailors join at once.', 'Two masts. 4 more sailors join.', 'Three masts. 4 more sailors join. Then choose: a larger crew (6 sailors at once) or a war room (3 fleet slots, 1 cannoneer slot).'] },
+  { n: 'Wintering ship', k: 'ship', t2: 1, b: 'A weathered wooden ship in the style of the Nova Zembla expeditions: a floating bunkhouse that also carries the fleet call.', lv: ['An old wooden expedition ship. 4 sailors join at once.', 'Two masts. 4 more sailors join.', 'Three masts. 4 more sailors join. Then choose: a larger crew (6 sailors at once) or a war room (3 fleet slots, 1 cannoneer slot).'] },
   { n: 'Ruin raider', k: 'vet', t2: 1, b: 'Salvages the old ruins you order him to, sailing out each morning and back before dusk. A ruin takes 2 to 3 days of work, and every day he returns with twice what a scouting trip brings. Without an order he scouts past the buoy. He is your main source of iron and brass, and also brings timber, salvage, coins, harpoons, rods, rope, sails and now and then a survivor.', lv: ['A raider and a small boat.', 'Better loot, about one and a half times as much.'] },
   { n: 'Explorer ship', k: 'expl', t2: 1, b: 'Sails out once a day, charts the dark and pushes the buoys farther. The fourth voyage never returns.', lv: ['One voyage a day.', 'One voyage a day.'] },
   { n: 'Whale-oil forge', k: 'forge', t2: 1, b: 'One costly research: explosive harpoon tips for 25% more damage.', lv: ['Research the tips.'] },
