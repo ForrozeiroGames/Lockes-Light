@@ -153,7 +153,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v93</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v96</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -202,7 +202,7 @@ new ResizeObserver(resize).observe(cv);
 resize();
 
 /* ---------- constants ---------- */
-const WORLD = 10900, CX = 5450, SPEED = 122;
+const WORLD = 12450, CX = 6800, SPEED = 122;
 const DAY = 60, NIGHT = 72, EDGE = 4100;
 const EDGE_R = () => (G && G.tier === 2 ? 5130 : EDGE);
 const BOAT_SPEED = 70;
@@ -212,16 +212,17 @@ const RELICS = [
   { id: 'compass', n: "Admiral's Compass", t: 'Boats row faster and nets come up fuller.' },
   { id: 'banner', n: "Admiral's Banner", t: 'Muskets hit harder and your fleet is tougher.' }];
 const hasR = id => G.relics.includes(id), nRel = () => G.relics.length;
+const T3_LAIR = ADM_X - 2500, T3_END = T3_LAIR - 200, T3_HEAT = 0.5;
 const DUTCH_X = CX + 3500, DKX = () => (G && G.tier === 2 ? CX - 1750 : DK_X), ADMX = () => (G && G.tier === 2 ? DUTCH_X : ADM_X);
 const DK_COST2 = [{ c: 6, s: 6, v: 2 }, { c: 8, s: 8, v: 4, i: 2 }, { c: 10, s: 8, v: 6, i: 3, p: 2 }];
 const DK_COST = [{ c: 6, s: 6 }, { c: 8, s: 8, i: 2 }, { c: 10, s: 8, p: 2, l: 2 }];
 const TR = { tarch: { c: 2, s: 1 }, tmel: { c: 3, s: 2 }, tcan: { c: 5, s: 3, i: 2 }, tadm: { c: 10, s: 6, i: 4, b: 3, p: 2 } };
-const TR_N = { tarch: 'Musketeer', tmel: 'Swordsman', tcan: 'Cannoneer', tadm: 'Admiral' };
+const TR_N = { tarch: 'Musketeer', tmel: 'Swordsman', tcan: 'Cannoneer', tadm: 'Admiral', tflag: 'Flagship' };
 const FGROUND = [CX + 335, CX - 765, CX - 1650];
 /* how far the player may row, per lighthouse level */
 const LIM = [null, { l: -400, r: 300 }, { l: -1230, r: 1110 }, { l: -1730, r: 1730 }];
 const DOCK = [24, 42, -24];
-const SH = { smoke: [8, 26, 32], forge: [8, 28], expl: [8, 40], vet: [8, 26, 32, 38], wall: [8, 14, 20, 26], tower: [8, 26, 46, 64], bld: [8, 26, 32, 38], lh: [0, 118, 118, 118], harp: [8, 40, 44, 48], dive: [8, 32, 36, 40], wh: [8, 24, 28, 32], farm: [8, 16, 18, 20], yard: [8, 20, 24, 28], sal: [8, 26, 30, 34], wood: [8, 26, 30, 34], ship: [8, 40, 46, 52], barr: [8, 24, 28, 32], gun: [8, 26] };
+const SH = { smoke: [8, 26, 32], forge: [8, 28], expl: [8, 40], vet: [8, 26, 32, 38], wall: [8, 14, 20, 26], tower: [8, 26, 46, 64], bld: [8, 26, 32, 38], lh: [0, 118, 118, 118], harp: [8, 40, 44, 48], dive: [8, 32, 36, 40], wh: [8, 24, 28, 32], farm: [8, 16, 18, 20], yard: [8, 20, 24, 28], sal: [8, 26, 30, 34], wood: [8, 26, 30, 34], ship: [8, 40, 46, 52], barr: [8, 24, 28, 32], gun: [8, 26, 30], adm: [8, 34] };
 const ORG = [0, 16, 35, 51];
 const TCD = [0, 1.0417, 0.8333, 0.6667], TDMG = [0, 1, 1, 2];
 /* resource keys: c coins, s salvage, f fish, w weed, r rope, l sail, p pearl, i iron, b brass, h harpoon, d rod */
@@ -278,6 +279,8 @@ const FISH = Array.from({ length: 24 }, (_, i) => {
 const DEEP = Array.from({ length: 12 }, (_, i) => ({ x: hash(i + 70) * WORLD, dy: 50 + hash(i + 71) * 100, ph: hash(i + 72) * 6.28 }));
 const BEAM_DPS = [0, 0.8, 2], BEAM_RNG = [0, 150, 230];
 const limits = () => LIM[Math.min(3, Math.max(1, slots ? slots[0].lvl : 1))];
+/* tier 3: every day is scorching, so the economy yields less */
+const heatN = n => { if (!G || !G.t3 || !G.hot || G.phase !== 'day') return n; const m = n * T3_HEAT; return Math.floor(m) + (Math.random() < m - Math.floor(m) ? 1 : 0); };
 const finalMul = () => G.final ? 1.25 : 1;
 const beamIdx = () => Math.max(hasR('light') ? 1 : 0, G.tree.d >= 3 ? 2 : G.tree.d >= 1 ? 1 : 0);
 
@@ -296,7 +299,7 @@ function planRafts() {
 }
 const T1_NAMES = Object.assign({}, NAMES), T1_COSTS = JSON.parse(JSON.stringify(COSTS)), K1 = Object.assign({}, K);
 T1_COSTS.vet = [null, { c: 3, s: 3 }, { c: 4, s: 4 }];
-const T2_NAMES = { wood: 'woodcutter', fish: 'whaler', sal: 'seal hunter', dive: 'polar diver', tower: 'harpoon boat', wall: 'glacier wall', vet: 'ruin raider', floe: 'drift floe', sunken: 'great cannon', icebound: 'frozen ship', dutch: 'the Flying Dutchman', ruin: 'old ruins', smoke: 'smokehouse', barr: 'longhouse', forge: 'whale-oil forge', expl: 'explorer ship', ship: 'wintering ship', acad: 'winter academy', yard: 'shipyard' };
+const T2_NAMES = { wood: 'woodcutter', fish: 'whaler', sal: 'seal hunter', dive: 'polar diver', tower: 'harpoon boat', wall: 'glacier wall', vet: 'ruin raider', floe: 'drift floe', sunken: 'great cannon', icebound: 'frozen ship', dutch: 'the Flying Dutchman', ruin: 'old ruins', smoke: 'smokehouse', barr: 'longhouse', adm: 'admiralty', gun: 'gunnery', wheel: 'steering wheel', forge: 'whale-oil forge', expl: 'explorer ship', ship: 'wintering ship', acad: 'winter academy', yard: 'shipyard' };
 const T2_COSTS = {
   wood: [null, { c: 2, i: 2 }, { c: 3, i: 3 }, { c: 4, i: 4, v: 1 }],
   tower: [null, { c: 2, s: 2 }, { c: 3, s: 3, v: 1 }, { c: 4, s: 4, v: 2 }],
@@ -311,12 +314,15 @@ const T2_COSTS = {
   vet: [null, { c: 3, s: 3 }, { c: 4, s: 4, v: 2 }],
   lh: [null, null, { c: 4, s: 3, t: 3 }, { c: 6, s: 5, t: 5, p: 1 }],
   smoke: [null, { c: 3, s: 4, v: 1 }, { c: 4, s: 5, v: 2 }],
+  adm: [null, { c: 8, s: 8, v: 4, i: 3, b: 1 }],
+  gun: [null, { c: 6, s: 5, i: 2, v: 2 }, { c: 8, s: 7, i: 3, v: 3 }],
   barr: [null, { c: 4, s: 5, v: 2 }, { c: 6, s: 6, v: 3, i: 1 }, { c: 8, s: 8, v: 4, i: 3, b: 1 }],
   forge: [null, { c: 8, s: 8, i: 3, b: 2, t: 4 }],
   expl: [null, { c: 6, s: 8, r: 3, v: 14 }]
 };
 const K2 = { 'sky-d-top': '#86aec8', 'sky-d-bot': '#e6eef2', 'sky-warm': '#a9c6dc', 'isle-far-d': '#a6bfce', 'isle-near-d': '#86a5b8', 'isle-far-n': '#0f1c2b', 'isle-near-n': '#0a1520',
   'surf-d': '#6aa4bd', 'surf-n': '#0e2a3e', 'deep-d': '#0b2e46', 'deep-n': '#040a14', 'sky-n-top': '#040810', 'sky-n-bot': '#15283a', fog: '#d4e2ea', 'foe-body': '#233a55', 'foe-deep': '#14243a' };
+const K3 = { 'isle-far-d': '#a47a5a', 'isle-near-d': '#7e5c44', 'isle-far-n': '#1a0f10', 'isle-near-n': '#12090a', 'surf-d': '#2fb0aa', 'surf-n': '#0c3238', 'deep-d': '#0a4452', 'deep-n': '#031418', fog: '#f0c9a8' };
 function setTier(t) {
   Object.assign(K, K1, t === 2 ? K2 : {});
   for (const k in NAMES) delete NAMES[k]; Object.assign(NAMES, T1_NAMES, t === 2 ? T2_NAMES : {});
@@ -343,29 +349,45 @@ const SLOTS2 = [[90, 'wh', 1], [190, 'fish', 1], [285, 'tower', 1], [380, 'wall'
    [-1210, 'smoke', 3, 2], [-1300, 'fish', 3, 2], [-1390, 'sal', 3, 2], [-1480, 'tower', 3, 2], [-1570, 'wall', 3, 2],
    [-2020, 'sal', 3, 3], [-2110, 'tower', 3, 3], [-2200, 'wall', 3, 3],
    [-2330, 'dive', 3, 4], [-2420, 'tower', 3, 4], [-2510, 'wall', 3, 4]];
+/* tier 3: the stretches beyond the restored old lighthouse (economy, military, musket boat, net) */
+const SLOTS3 = [[-2650, 'sal', 3, 5], [-2740, 'barr', 3, 5], [-2830, 'tower', 3, 5], [-2920, 'wall', 3, 5],
+   [-3050, 'fish', 3, 6], [-3140, 'adm', 3, 6], [-3230, 'tower', 3, 6], [-3320, 'wall', 3, 6],
+   [-3450, 'dive', 3, 7], [-3540, 'gun', 3, 7], [-3630, 'tower', 3, 7], [-3720, 'wall', 3, 7],
+   [-3850, 'fish', 3, 8], [-3940, 'barr', 3, 8], [-4030, 'tower', 3, 8], [-4120, 'wall', 3, 8]];
 const SH2 = { vet: [8, 26, 32, 38] };
-const RUIN_NEED = [80, 70, 78, 65, 52];
+const RUIN_NEED = [80, 70, 78, 65, 52, 62, 62, 62, 62, 110];
 /* each ruin is a wrecked tier-1 stretch (right side, counted from the lighthouse), nearest building first; the new tier-2 slots stand exactly where the ruined buildings were */
 const RUIN_DEF = [
   [-590, 90, ['fish', 'tower', 'wall']],
   [-945, 90, ['dive', 'harp', 'tower', 'wall']],
   [-1390, 90, ['sal', 'spin', 'tan', 'tower', 'wall']],
   [-2065, 90, ['ship', 'sal', 'tower', 'wall']],
-  [-2420, 90, ['barr', 'tower', 'wall']]];
+  [-2420, 90, ['barr', 'tower', 'wall']],
+  [-2785, 90, ['sal', 'smoke', 'tower', 'wall']],
+  [-3185, 90, ['fish', 'forge', 'tower', 'wall']],
+  [-3585, 90, ['dive', 'gun', 'tower', 'wall']],
+  [-3985, 90, ['fish', 'smoke', 'tower', 'wall']]];
 function ruinSites() {
-  return RUIN_DEF.map(([c, sp, ks], k) => ({ x: CX + c, kind: 'ruin', k, need: RUIN_NEED[k], prog: 0, res: 0, items: ks.map((kd, i) => [((ks.length - 1) / 2 - i) * sp, kd]) }));
+  const r = RUIN_DEF.map(([c, sp, ks], k) => ({ x: CX + c, kind: 'ruin', k, need: RUIN_NEED[k], prog: 0, res: 0, t3: k >= 5, items: ks.map((kd, i) => [((ks.length - 1) / 2 - i) * sp, kd]) }));
+  r.push({ x: ADM_X, kind: 'ruin', k: 9, need: RUIN_NEED[9], prog: 0, res: 0, t3: true, adm: true, items: [] });
+  return r;
+}
+/* tier-3 sites: pools for the new huts and the wheel in the admiral's wreck (hidden until tier 3) */
+function t3Sites() {
+  return [{ x: CX - 2985, kind: 'floe', stock: 30, max: 30, rg: 0, res: 0, order: null, t3: true }, { x: CX - 3300, kind: 'deep', stock: 6, max: 6, rg: 0, res: 0, order: null, t3: true }, { x: ADM_X, kind: 'wheel', res: 0, t3: true }, { x: T3_LAIR + 70, kind: 'beacon', res: 0, t3: true }];
 }
 function newGame(tier = 1, keep = null) {
   setTier(tier);
   const t2 = tier === 2;
   G = { started: false, over: false, tier, coins: t2 ? 10 : 9, day: 1, phase: 'day', t: 0, hp: 20, maxHp: 20, crew: t2 ? 6 : 4, idle: 0,
         enemies: [], arrows: [], pickups: [], parts: [], texts: [], queue: 0, spawnT: 0, spawnGap: 1, banner: null,
-        hint: !t2, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 760, fx: CX - 760, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
+        hint: !t2, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, t3: false, hot: false, t3day: 0, melt: 0, cut: null, lair: { n: 0, st: 'idle' }, flag: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 760, fx: CX - 760, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
   R = { s: t2 ? 10 : 0, f: t2 ? 6 : 10, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: t2 ? 3 : 1, d: t2 ? 3 : 2, v: 0, t: 0, m: 0 };
   P = { light: false, ship2: false, rowers: false, cannon: false, bigsail: false, carry: null, x: CX - 70, vx: 0, face: 1, inv: 0, bob: 0, cd: 0, aimT: 0 };
   if (keep) Object.assign(P, keep);
   slots = [mk(0, 'lh', 1)];
   (t2 ? SLOTS2 : SLOTS1).forEach(([o, k, r, ru]) => { const s = mk(o, k, 0, r); if (ru != null) s.ruin = ru; slots.push(s); });
+  if (t2) SLOTS3.forEach(([o, k, r, ru]) => { const s = mk(o, k, 0, r); s.ruin = ru; s.t3 = true; slots.push(s); });
   for (const sd of [-1, 1]) { let lw = null; slots.filter(s => s.side === sd).sort((a, b) => Math.abs(a.x - CX) - Math.abs(b.x - CX)).forEach(s => { s.dep = lw; if (s.kind === 'wall') lw = s; }); }
   if (!t2) { const a3 = mk(ADM_X + 235 - CX, 'sal', 0, 3); a3.r3 = true; slots.push(a3); }
   slots.forEach(s => { s.hp = maxHp(s); });
@@ -379,7 +401,7 @@ function newGame(tier = 1, keep = null) {
     [[937, 'floe', 30], [1870, 'floe', 30], [2690, 'floe', 30], [-1145, 'floe', 30], [-2265, 'floe', 30], [1145, 'deep', 6], [2175, 'deep', 6], [-960, 'deep', 6], [-2480, 'deep', 6], [440, 'tree', 125], [1355, 'tree', 125]]
       .forEach(([o, k, n]) => sites.push({ x: CX + o, kind: k, stock: n, max: n, rg: 0, res: 0, order: null }));
     [140, 215, 330].forEach(o => sites.push({ x: CX + o, kind: 'crate', stock: 2, max: 2, temp: true, res: 0 }));
-    sites.push({ x: CX - 1750, kind: 'dark2', res: 0 }, ...ruinSites(), { x: CX - 1930, kind: 'sunken', res: 0 }, { x: DUTCH_X, kind: 'dutch', res: 0 }, { x: CX + 5050, kind: 'icebound', res: 0 });
+    sites.push({ x: CX - 1750, kind: 'dark2', res: 0 }, ...ruinSites(), { x: CX - 1930, kind: 'sunken', res: 0 }, { x: DUTCH_X, kind: 'dutch', res: 0 }, { x: CX + 5050, kind: 'icebound', res: 0 }, ...t3Sites());
   }
   planRafts();
   camX = CX - VW / 2;
@@ -550,11 +572,11 @@ const slotOf = kind => slots.find(s => s.kind === kind);
 const lhLvl = () => slotOf('lh').lvl;
 const crewCap = () => 9999;
 const maxLvl = s => COSTS[s.kind].length - 1;
-const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark' || o.kind === 'dark2' || o.kind === 'dutch' ? 70 : o.kind === 'wreck' ? 18 : o.kind === 'tree' || o.kind === 'shelter' || o.kind === 'isle' || o.kind === 'rowers' || o.kind === 'slip' || o.kind === 'ruin' || o.kind === 'icebound' || o.kind === 'sunken' ? 30 : sh(o);
+const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark' || o.kind === 'dark2' || o.kind === 'dutch' ? 70 : o.kind === 'wheel' ? 34 : o.kind === 'beacon' ? 120 : o.kind === 'wreck' ? 18 : o.kind === 'tree' || o.kind === 'shelter' || o.kind === 'isle' || o.kind === 'rowers' || o.kind === 'slip' || o.kind === 'ruin' || o.kind === 'icebound' || o.kind === 'sunken' ? 30 : sh(o);
 const ruinGone = k => { const q = sites.find(r => r.kind === 'ruin' && r.k === k); return !q || q.gone; };
-const visible = s => s.lvl > 0 || (s.req <= lhLvl() && (!s.dep || s.dep.lvl > 0) && (s.ruin == null || ruinGone(s.ruin)) && !(s.r3 && nRel() < 3) && !(s.kind === 'expl' && G.lost));
-const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark' || q.kind === 'dutch' || (q.kind === 'dark2' && q.x >= G.front - 20) || (q.kind === 'ruin' && !q.gone && q.x >= G.front - 6) || (q.kind === 'icebound' && !q.taken) || (q.kind === 'sunken' && !q.taken && ruinGone(3))));
-const whyText = w => w === 'raider' ? 'Needs a ruin raider' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
+const visible = s => s.lvl > 0 || (s.req <= lhLvl() && (!s.dep || s.dep.lvl > 0) && (s.ruin == null || ruinGone(s.ruin)) && !(s.r3 && nRel() < 3) && !(s.kind === 'expl' && G.lost) && !(s.t3 && !G.t3));
+const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark' || (q.kind === 'dutch' && !q.gone) || (q.kind === 'beacon' && G.t3 && !G.over) || (q.kind === 'wheel' && G.t3 && !q.taken && ruinGone(9)) || (q.kind === 'dark2' && q.x >= G.front - 20) || (q.kind === 'ruin' && !q.gone && q.x >= G.front - 6 && (!q.t3 || G.t3)) || (q.kind === 'icebound' && !q.taken) || (q.kind === 'sunken' && !q.taken && ruinGone(3))));
+const whyText = w => w === 'raider' ? 'Needs a ruin raider' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'flag' ? 'Bring the Flying Dutchman' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
 
 function nearObj(range = 36) {
   let b = null, bd = range;
@@ -633,13 +655,16 @@ function actsFor(o) {
   if (k === 'ruin') { const v = slotOf('vet'); if (!o.ordered) a.space = act('s', {}, 0, () => { o.ordered = true; snd('bell'); }, { instant: true, why: v && v.lvl > 0 ? '' : 'raider' }); return a; }
   if (k === 'admiral') { a.space = admiralAct(); return a; }
   if (k === 'dark' || k === 'dark2') { a.space = darkAct(); return a; }
-  if (k === 'dutch') { a.space = admiralAct(); return a; }
+  if (k === 'beacon') { a.space = lairAct(); return a; }
+  if (k === 'wheel') { if (!P.carry) a.space = act('up', {}, 0, () => { P.carry = 'wheel'; o.taken = true; splash(o.x, 12); snd('relic'); spark(o.x, 24, 16, K.gold); banner('The steering wheel', 'Bring it to the Flying Dutchman.'); }, { instant: true }); return a; }
+  if (k === 'dutch') { if (P.carry === 'wheel' && G.melt >= 1) a.space = act('up', {}, 0, () => giveFlagship(o), { instant: true }); else a.space = admiralAct(); return a; }
   a.space = upAct(o);
   if (k === 'sal' && o.lvl > 0) a.q = convertAct(o);
   if (BOATS.includes(k) || WORKERS.includes(k)) a.e = hireAct(o);
   if (k === 'wall') { a.e = guardAct(o); a.q = lampAct(o); }
   else if (k === 'barr') { a.q = trAct(o, 'tarch'); a.e = trAct(o, 'tmel'); if (o.lvl >= 3 && !a.space) a.space = trAct(o, 'tadm'); }
   else if (k === 'gun') { a.q = trAct(o, 'tcan'); }
+  else if (k === 'adm') { a.space = o.lvl > 0 ? trAct(o, 'tadm') : a.space; }
   else if (k === 'ship' && o.lvl > 0) { a.q = fleetAct(); }
   else if (k === 'forge') { if (o.lvl > 0 && !G.tech.expl) a.q = act('def', { c: 16, i: 6, b: 4, t: 8, h: 6 }, 5, () => { G.tech.expl = true; spark(o.x, 30, 20, '#ffb040'); banner('Explosive tips', ''); }); }
   else if (k === 'acad' || k === 'yard') { const t = techActs(o); a.q = t[0]; a.e = t[1]; if (k === 'yard' && o.lvl > 0 && P.carry) a.space = fitAct(o); }
@@ -687,13 +712,13 @@ function press(o, key) {
   payMore(o); G.hint = false;
 }
 function doKey(key) {
-  if (!G.started || G.over || paused) return;
+  if (!G.started || G.over || paused || G.cut) return;
   const o = nearObj(); if (o) press(o, key);
 }
 
 /* ---------- monsters, shots, day cycle ---------- */
 function spawn(tiny) {
-  const t2 = G.tier === 2, wantL = t2 ? G.nest : nRel() < 3, wantR = t2 || !G.won;
+  const t2 = G.tier === 2, wantL = t2 ? G.nest : nRel() < 3, wantR = t2 ? !G.t3 : !G.won;
   if (!wantL && !wantR) { if (tiny) G.tinyQ--; else G.queue--; return; }
   const left = wantL && wantR ? Math.random() < 0.5 : wantL, rs = 1 + 0.2 * nRel();
   const force = !tiny && G.bigLeft > 0 && (G.queue <= 1 || Math.random() < 0.2);
@@ -703,7 +728,7 @@ function spawn(tiny) {
   const big = !tiny && G.day >= 11 && G.bigN[bi] < bcap && (force || Math.random() < 0.18 + Math.min(0.2, G.day * 0.015));
   if (big) G.bigN[bi]++;
   const hp = (2 + Math.floor(G.day / 3)) * (big ? 3 : 1) * 0.75 * rs * hpF(G.day);
-  G.enemies.push({ x: t2 ? (left ? CX - 1750 : DUTCH_X) : left ? ADM_X - 40 : DK_X + 40, hp: tiny ? 0.6 * rs : hp, max: tiny ? 0.6 * rs : hp, big, tiny, bounty: force ? 4 : 0, sp: (tiny ? 1.15 : 1) * ((big ? 34 : 48) + Math.min(30, G.day * 3) + Math.random() * 10) * 0.7 * (1 + 0.06 * nRel()) * (t2 ? 1 : 1.15),
+  G.enemies.push({ x: t2 ? (left ? (G.t3 ? T3_LAIR + 30 : CX - 1750) : DUTCH_X) : left ? ADM_X - 40 : DK_X + 40, hp: tiny ? 0.6 * rs : hp, max: tiny ? 0.6 * rs : hp, big, tiny, bounty: force ? 4 : 0, sp: (tiny ? 1.15 : 1) * ((big ? 34 : 48) + Math.min(30, G.day * 3) + Math.random() * 10) * 0.7 * (1 + 0.06 * nRel()) * (t2 ? (G.t3 ? 1.6 : 1) : 1.15),
                    dmg: big ? 1 : tiny ? 0.25 : 0.5, cd: 0.3, anim: Math.random() * 6, flash: 0, lunge: 0, sink: 0 });
   (G.glows || (G.glows = [])).push({ x: G.enemies[G.enemies.length - 1].x, t: 0 });
   if (tiny) G.tinyQ--; else G.queue--;
@@ -721,7 +746,7 @@ function dawn() {
   snd('dawn'); G.queue = 0; G.tinyQ = 0; G.fog = false; G.green = false; G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
   if (G.day === 6) for (let i = G.crew + sites.filter(q => q.kind === 'cast').length; i < 8; i++) { const sd = Math.random() < 0.5 ? -1 : 1; sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 }); }
   G.cloudy = Math.random() < 0.5; G.shoot = false;
-  G.pink = G.nextPink; G.nextPink = false; G.dayLen = DAY + (G.pink ? 10 : 0);
+  G.pink = G.nextPink && !G.t3; G.hot = G.t3 && G.nextPink; G.nextPink = false; G.dayLen = DAY + (G.pink ? 10 : 0);
   let tax = 0;
   for (const s of slots) {
     if (s.lvl > 0) s.hp = maxHp(s);
@@ -747,7 +772,7 @@ function dawn() {
   if (G.tree.e >= 3 && tax > 0) { gainCoins(tax); msg += ` Harbour tax +${tax}.`; }
   G.hp = Math.min(G.maxHp, G.hp + 4);
   planRafts();
-  banner(`Day ${G.day}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
+  banner(G.hot ? `Day ${G.day} - scorching dawn` : `Day ${G.day}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
 }
 const DAYF = [1, 0.45, 0.5, 0.6, 0.75, 0.85];
 const amtF = d => d < 8 ? 0.6 : d < 11 ? 0.8 : d < 14 ? 0.9 : 1;
@@ -755,7 +780,7 @@ const hpF = d => d <= 7 ? 0.67 : d >= 14 ? 1 : 0.67 + 0.33 * (d - 7) / 7;
 const coinMul = () => 1 / DAYF[Math.min(G.day, 5)];
 function hitPlayer(e) {
   P.inv = 0.2; snd('hurt');
-  const lose = Math.min(G.coins, !e ? 2 : e.big ? (e.guard ? 8 : 6) : e.tiny ? 1 : 2);
+  const lose = Math.min(G.coins, !e ? 2 : e.colossus ? 16 : e.big ? (e.guard ? 8 : 6) : e.tiny ? 1 : 2);
   G.coins -= lose;
   let kept = 0;
   for (let i = 0; i < lose; i++) { if (Math.random() < 0.5) { kept++; drop(P.x, (Math.random() - 0.5) * 160, 170 + Math.random() * 60); } }
@@ -791,8 +816,8 @@ function giveRelic() {
 function spawnGuards(tag, home, smalls, bigs, boss) {
   const n = nRel(), tot = smalls + bigs;
   for (let i = 0; i < tot; i++) {
-    const big = i >= smalls, hp = (big ? 24 + 10 * n : 6 + 3 * n) + (tag === 'dk' ? (big ? 10 : 3) : 0), x = home + (Math.random() - 0.5) * 260;
-    G.enemies.push({ x, hp, max: hp, big, guard: tag, home, prov: !!(G.sp && G.sp.run), bounty: big && boss && i === tot - 1 ? 4 : big ? 1 : 0, sp: (big ? 36 : 50) + n * 4, dmg: big ? 2 : 1, cd: 0.6 + Math.random(), anim: Math.random() * 6, flash: 0, lunge: 0, sink: 0, face: 1, seed: Math.random() * 6 });
+    const big = i >= smalls, col = tag === 'lair' && boss && i === tot - 1, hp0 = (big ? 24 + 10 * n : 6 + 3 * n) + (tag === 'dk' ? (big ? 10 : 3) : tag === 'lair' ? (big ? 16 : 6) : 0), hp = col ? hp0 * 5 : hp0, x = home + (Math.random() - 0.5) * 260;
+    G.enemies.push({ x, hp, max: hp, big, colossus: col, guard: tag, home, prov: !!(G.sp && G.sp.run), bounty: big && boss && i === tot - 1 ? 4 : big ? 1 : 0, sp: ((big ? 36 : 50) + n * 4) * (col ? 0.25 : 1), dmg: col ? 4 : big ? 2 : 1, cd: 0.6 + Math.random(), anim: Math.random() * 6, flash: 0, lunge: 0, sink: 0, face: 1, seed: Math.random() * 6 });
     splash(x, 8);
   }
 }
@@ -804,12 +829,13 @@ function guardAI(e, dt) {
   const dd = tx - e.x; if (Math.abs(dd) > 4) e.face = Math.sign(dd);
   const sp = e.sp * (tgt ? 1.5 : 0.6) * (Math.abs(dd) > 14 ? 1 : 0);
   e.x += Math.sign(dd) * Math.min(Math.abs(dd), sp * dt);
-  if (tgt && tgt !== 'p' && Math.abs(tgt.x - e.x) < 24 && e.cd <= 0) { e.cd = 0.9; e.lunge = 0.25; tgt.hp -= e.dmg; splash(tgt.x, 3); snd('thud', e.x, 80); }
+  if (tgt && tgt !== 'p' && Math.abs(tgt.x - e.x) < 24 && e.cd <= 0) { e.cd = 0.9; e.lunge = 0.25; tgt.hp -= e.dmg; splash(tgt.x, 3); snd('thud', e.x, 80); if (e.colossus) { for (const o of G.troops) if (o !== tgt && o.hp > 0 && Math.abs(o.x - tgt.x) < 70) { o.hp -= e.dmg * 0.1; splash(o.x, 3); } splash(tgt.x, 10); } }
   if (Math.abs(e.x - P.x) < 16 && (e.pcd || 0) <= 0) { e.pcd = 1; hitPlayer(e); }
 }
 const SP_COL = ['#6a2fa8', '#a3182a', '#000000'];
 const WAVES = {
   adm: [[[5, 0], [7, 0], [8, 1]], [[7, 0], [8, 1], [9, 1], [10, 2]], [[8, 1], [10, 2], [12, 2], [10, 3], [14, 4]]],
+  lair: [[[10, 2], [12, 3], [14, 3]], [[12, 3], [14, 4], [16, 4], [14, 5]], [[14, 4], [16, 5], [18, 6], [16, 6], [22, 8]]],
   dk: [[[8, 1], [10, 2], [12, 2]], [[10, 2], [12, 3], [14, 3], [12, 4]], [[12, 3], [14, 4], [16, 4], [14, 5], [18, 6]]]
 };
 function startSpecial(tag, k, name) {
@@ -823,7 +849,7 @@ function endChecks() {
     sp.pre -= G._dt || 0.016;
     if (sp.pre <= 0) {
       sp.run = true; G.phase = 'night'; G.t = 0; G.queue = 0; G.tinyQ = 0; G.fog = false; G.green = false; G.shoot = false;
-      snd('night'); banner(sp.tag === 'adm' ? (G.tier === 2 ? 'The Dutchman awakens' : 'The wreck awakens') : 'The ruins awaken', 'Hold until the last wave is down.');
+      snd('night'); banner(sp.tag === 'lair' ? 'The Crimson Gate awakens' : sp.tag === 'adm' ? (G.tier === 2 ? 'The Dutchman awakens' : 'The wreck awakens') : 'The ruins awaken', 'Hold until the last wave is down.');
     }
     return;
   }
@@ -833,12 +859,13 @@ function endChecks() {
   if (sp.wi < sp.waves.length) {
     if (sp.age > 1.5 && (sp.since >= 16 || (!alive && sp.since >= 3))) {
       const [sm, bg] = sp.waves[sp.wi]; sp.wi++; sp.since = 0;
-      spawnGuards(sp.tag, sp.tag === 'adm' ? ADMX() : DKX(), sm, bg, sp.tag === 'dk' && sp.k === 2 && sp.wi === sp.waves.length);
+      spawnGuards(sp.tag, sp.tag === 'adm' ? ADMX() : sp.tag === 'lair' ? T3_LAIR + 70 : DKX(), sm, bg, (sp.tag === 'dk' || sp.tag === 'lair') && sp.k === 2 && sp.wi === sp.waves.length);
       banner(`Wave ${sp.wi} of ${sp.waves.length}`, ''); snd('thud', P.x, 0);
     }
   } else if (!alive) {
     G.sp = null; G.t = NIGHT - 5;
-    if (sp.tag === 'adm') { G.admDive = false; G.admRelic = true; banner('The relic rises', 'Claim it from the wreck.'); snd('relic'); }
+    if (sp.tag === 'lair') { G.lair.n++; G.lair.st = 'idle'; snd('dawn'); if (G.lair.n >= 3) winOld(); else banner(`Gate ${G.lair.n} of 3 broken`, 'The reef stirs again. Ring the beacon once more.'); }
+    else if (sp.tag === 'adm') { G.admDive = false; G.admRelic = true; banner('The relic rises', 'Claim it from the wreck.'); snd('relic'); }
     else { G.dk.st = 'build'; banner('The ruins are quiet', 'Rebuild the next piece of the lighthouse.'); snd('dawn'); }
   }
 }
@@ -867,14 +894,50 @@ function darkAct() {
   const w = D.pieces + 1;
   return act('storm', {}, 0, () => { D.st = 'fight'; startSpecial('dk', w - 1, `Storm the ruins (${w} of 3)`); }, { instant: true });
 }
+function lairAct() {
+  const L = G.lair, ship = G.troops.find(t => t.kind === 'tflag' && t.hp > 0);
+  if (G.sp || L.st === 'fight') return act('storm', {}, 0, () => {}, { instant: true, why: 'fight' });
+  if (!ship || Math.abs(ship.x - (T3_LAIR + 70)) > 700) return act('storm', {}, 0, () => {}, { instant: true, why: 'flag' });
+  if (!specialOk()) return act('storm', {}, 0, () => {}, { instant: true, why: 'day' });
+  return act('storm', {}, 0, () => { L.st = 'fight'; startSpecial('lair', L.n, `Ring the beacon (${L.n + 1} of 3)`); }, { instant: true });
+}
 function win() {
-  G.won = true; snd('dawn'); saveBest(G.day); if (G.tier === 2) { winOld(); return; } banner('The light is restored', 'Step inside the lighthouse.'); saveGame(false);
+  G.won = true; snd('dawn'); saveBest(G.day); if (G.tier === 2) { startCut(); return; } banner('The light is restored', 'Step inside the lighthouse.'); saveGame(false);
+}
+/* ---------- tier 3: the light returns, the ice melts, the sun comes up ---------- */
+const ease = x => x * x * (3 - 2 * x);
+function startCut() { G.cut = { t: 0, heat: 0 }; G.enemies = G.enemies.filter(e => !e.guard); P.vx = 0; G.hint = false; banner('The old light burns again', ''); }
+function heatTarget() {
+  if (G.cut) return G.cut.heat; if (!G.t3) return 0;
+  if (G.phase === 'day') return G.hot ? Math.max(0.3, Math.min(1, 1 - (G.t - 0.1 * G.dayLen) / (G.dayLen * 0.5))) : 0.12;
+  const r = NIGHT - G.t; return G.nextPink && r < 9 ? 1 - r / 9 : 0.12 * (1 - Math.min(1, G.t / 6));
+}
+function updateCut(dt) {
+  const C = G.cut; C.t += dt; G._dt = dt; P.vx = 0;
+  const a = DKX(), b = DUTCH_X;
+  G.camOv = C.t < 2.5 ? a : C.t < 7 ? a + (b - a) * ease((C.t - 2.5) / 4.5) : C.t < 12 ? b : C.t < 16.5 ? b + (P.x - b) * ease((C.t - 12) / 4.5) : P.x;
+  if (C.t < 3 && Math.random() < dt * 14) spark(a, 100 + Math.random() * 30, 3, K.lamp);
+  if (C.t >= 7 && C.t < 11.5) { G.melt = Math.min(1, (C.t - 7) / 4); if (Math.random() < dt * 30) { splash(b + (Math.random() - 0.5) * 260, 3); spark(b + (Math.random() - 0.5) * 220, 4, 2, '#cfeaf7'); } if (C.t < 7.1) snd('die', b, 300); }
+  if (C.t >= 11.5) G.melt = 1;
+  C.heat = sm(11, 19, C.t); G.hx = C.heat; C.flash = Math.max(0, 1 - Math.abs(C.t - 11.5) / 0.8);
+  if (C.t >= 11.5 && !C.col) { C.col = true; Object.assign(K, K3); }
+  if (C.t > 11.2 && !C.sun) { C.sun = true; banner('The sun rises', 'It burns.'); snd('dawn'); }
+  if (C.t >= 20) endCut();
+}
+function endCut() {
+  G.cut = null; G.camOv = null; Object.assign(K, K3); G.t3 = true; G.t3day = G.day; G.nest = true; G.front = T3_END; G.chart = 3; G.melt = 1;
+  banner('Tier 3: The Burning Sea', ''); saveGame(false);
+}
+function giveFlagship(q) {
+  P.carry = null; q.gone = true; G.flag = true; const hp = 160 * (hasR('banner') ? 1.5 : 1);
+  G.troops.push({ kind: 'tflag', slot: null, x: q.x, home: q.x, hp, max: hp, cd: 2, face: -1, anim: 0, lunge: 0, ofs: 0, vol: 0, vcd: 0 });
+  banner('The Flying Dutchman', 'Your flagship. Five cannons, slow and mighty.'); snd('relic'); spark(q.x, 60, 40, '#9fe6ff'); splash(q.x, 16);
 }
 function winOld() {
   G.won = true; G.over = true; snd('dawn'); clearSave(); refreshCont();
   saveBest(G.day);
   document.getElementById('vTitle').textContent = 'The light is restored';
-  document.getElementById('vText').textContent = `The old lighthouse burns again and the sea falls quiet. You did it in ${G.day} ${G.day === 1 ? "day" : "days"}.` + (G.tier === 2 ? ' The Frozen Sea rests, for now. More is coming.' : '');
+  document.getElementById('vText').textContent = `The old lighthouse burns again and the sea falls quiet. You did it in ${G.day} ${G.day === 1 ? "day" : "days"}.` + (G.tier === 2 ? ' The Crimson Reef falls silent and the fleet comes home.' : '');
   document.getElementById('vList').hidden = true;
   document.getElementById('vBtn').textContent = 'Play again';
   document.getElementById('veil').hidden = false;
@@ -884,7 +947,7 @@ function winOld() {
 const troopCap = s => (s.kind === 'barr' ? 2 * s.lvl : s.lvl) + (slotOf('ship') && slotOf('ship').spec === 'fleet' ? (s.kind === 'barr' ? 3 : 1) : 0);
 function trAct(s, kind) {
   if (s.lvl < 1) return null;
-  const why = G.idle < 1 ? 'crew' : kind === 'tadm' ? (G.troops.some(t => t.kind === 'tadm') ? 'full' : '') : G.troops.filter(t => t.slot === s && t.kind !== 'tadm').length >= troopCap(s) ? 'full' : '';
+  const why = G.idle < 1 ? 'crew' : kind === 'tadm' ? (G.troops.some(t => t.kind === 'tadm' && t.slot === s) ? 'full' : '') : G.troops.filter(t => t.slot === s && t.kind !== 'tadm').length >= troopCap(s) ? 'full' : '';
   return act(kind === 'tarch' ? 'hire' : kind === 'tmel' ? 'guard' : kind === 'tadm' ? 'relic' : 'def', TR[kind], 0, () => {
     G.crew--; const hp = { tarch: 6, tmel: 12, tcan: 9, tadm: 32 }[kind] * (hasR('banner') ? 1.5 : 1);
     G.troops.push({ kind, slot: s, x: s.x, home: s.x, hp, max: hp, cd: 1, face: 1, anim: Math.random() * 6, lunge: 0, ofs: (Math.random() - 0.5) * 90 });
@@ -898,18 +961,21 @@ function toggleCall() {
 }
 const ADM_AURA = 92;
 function updateTroops(dt) {
-  const bn = hasR('banner'), admT = G.troops.find(t => t.kind === 'tadm' && t.hp > 0), others = G.troops.filter(t => t.kind !== 'tadm');
+  const bn = hasR('banner'), admT = G.troops.find(t => t.kind === 'tadm' && t.hp > 0), others = G.troops.filter(t => t.kind !== 'tadm' && t.kind !== 'tflag');
   G.troops.forEach((t, i) => {
     const adm = admT && t.kind !== 'tadm' && Math.abs(t.x - admT.x) <= ADM_AURA;
     if (t.kind !== 'tadm') { if (adm && !t.boost) { t.boost = true; t.max *= 1.33; t.hp *= 1.33; } else if (!adm && t.boost) { t.boost = false; t.max /= 1.33; t.hp = Math.min(t.hp, t.max); } }
     t.anim += dt; t.cd -= dt * (G.cheat ? 5 : 1) * (adm ? 1.25 : 1); t.lunge = Math.max(0, t.lunge - dt);
-    const rng = t.kind === 'tadm' ? 360 : t.kind === 'tcan' ? 330 : t.kind === 'tarch' ? 250 : 130, en = nearest(t.x, rng);
+    const rng = t.kind === 'tflag' ? 825 : t.kind === 'tadm' ? 360 : t.kind === 'tcan' ? 330 : t.kind === 'tarch' ? 250 : 130, en = nearest(t.x, rng);
     let tx = G.call ? P.x - P.face * (36 + i * 20) : t.kind === 'tadm' && others.length ? others.reduce((a, o) => a + o.x, 0) / others.length : t.home + t.ofs;
     if (t.kind === 'tmel' && en && (G.call || Math.abs(en.x - t.home) < 230)) tx = en.x - Math.sign(en.x - t.x) * 12;
-    const dd = tx - t.x; if (Math.abs(dd) > 3) { t.x += Math.sign(dd) * Math.min(Math.abs(dd), 64 * dt); t.face = Math.sign(dd); }
-    t.x = Math.max(CX - EDGE + 12, Math.min(CX + EDGE - 12, t.x));
+    if (t.kind === 'tflag') { const base = G.call ? P.x : others.length ? others.reduce((a, o) => a + o.x, 0) / others.length : CX - 500; tx = Math.max(T3_END + 200, base + (CX - base >= 0 ? 1 : -1) * 170); }
+    const dd = tx - t.x; if (Math.abs(dd) > 3) { t.x += Math.sign(dd) * Math.min(Math.abs(dd), (t.kind === 'tflag' ? 26 : 64) * dt); if (t.kind !== 'tflag') t.face = Math.sign(dd); }
+    t.x = Math.max((G.t3 ? T3_END : CX - EDGE) + 12, Math.min(CX + EDGE_R() - 12, t.x));
+    if (t.kind === 'tflag' && t.vol > 0) { t.vcd -= dt; if (t.vcd <= 0 && en) { t.vcd = 0.28; t.vol--; G.arrows.push({ x: t.x + t.face * (4 + t.vol * 7), y: 16, t: en, dmg: 4 + (bn ? 1 : 0), ang: 0, ball: true }); snd('thud', t.x, 220); splash(t.x + t.face * (10 + t.vol * 6), 5); } }
     if (!en) return;
     const dx = en.x - t.x;
+    if (t.kind === 'tflag') { t.face = Math.sign(dx) || t.face; if (t.cd <= 0 && !(t.vol > 0)) { t.vol = 5; t.vcd = 0; t.cd = 6; } return; }
     if (t.kind === 'tadm') return;
     if (t.kind !== 'tmel') t.face = Math.sign(dx) || t.face;
     if (t.kind === 'tarch' && t.cd <= 0) { t.cd = 1.5 * (bn ? 0.8 : 1); G.arrows.push({ x: t.x, y: 14, t: en, dmg: 1 + (bn ? 1 : 0), ang: 0 }); snd('bow', t.x, 90); }
@@ -987,8 +1053,8 @@ function drawDark(q, wy, force) {
 }
 
 /* ---------- local save ---------- */
-const SAVE_KEY = 'dusk-keep-save-v3';
-const SKIP_G = ['storm', 'enemies', 'arrows', 'pickups', 'parts', 'texts', 'banner', 'life', 'sp', 'troops'];
+const SAVE_KEY = 'dusk-keep-save-v4';
+const SKIP_G = ['cut', 'camOv', 'storm', 'enemies', 'arrows', 'pickups', 'parts', 'texts', 'banner', 'life', 'sp', 'troops'];
 function refundOrder(od, g, r) {
   if (!od) return;
   g.coins += (od.paid && od.paid.c) || 0;
@@ -1009,7 +1075,7 @@ function snapshot() {
   return { v: 1, day: G.day, g, r, p: Object.assign({}, P, { vx: 0, inv: 0 }), sl, st, tr };
 }
 function saveGame(manual) {
-  if (G.storm) return false;
+  if (G.storm || G.cut) return false;
   if (!G.started || G.over) return false;
   if (G.phase !== 'day' || G.sp || G.enemies.some(e => !e.sink && e.hp > 0)) { if (manual) addText(P.x, 66, 'Saves are made by day', K.muted); return false; }
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); if (manual) addText(P.x, 66, 'Saved', K.good); return true; } catch (e) { if (manual) addText(P.x, 66, 'Cannot save here', K.foe); return false; }
@@ -1019,9 +1085,11 @@ function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 function loadGame() {
   const d = readSave(); if (!d) return false;
   newGame(d.g.tier || 1); Object.assign(G, d.g); R = Object.assign({ v: 0, t: 0, m: 0 }, d.r); P = Object.assign(P, d.p);
+  if (G.t3) Object.assign(K, K3);
   d.sl.forEach((c, i) => Object.assign(slots[i], c));
   slots.forEach((s, i) => { if (!d.sl[i]) return; const k = d.sl[i].dep; s.dep = k >= 0 ? slots[k] : null; });
   sites = d.st; haulers = []; jobs = [];
+  if (G.tier === 2) { for (const q of ruinSites()) if (q.k >= 5 && !sites.some(r => r.kind === 'ruin' && r.k === q.k)) sites.push(q); for (const q of t3Sites()) if (!sites.some(r => r.kind === q.kind && r.x === q.x)) sites.push(q); }
   G.troops = d.tr.map(t => Object.assign({}, t, { slot: t.slot >= 0 ? slots[t.slot] : null }));
   G.enemies = []; G.arrows = []; G.pickups = []; G.parts = []; G.texts = []; G.sp = null; G.started = true; G.over = false;
   camX = Math.max(0, Math.min(WORLD - VW, P.x - VW / 2));
@@ -1061,13 +1129,15 @@ function beginTier2() {
 }
 function updateVet(s, dt) {
   const v = s.vs || (s.vs = { st: 'dock', x: s.x + 14, t: 3, face: -1, tx: CX - 880, sp: 70 });
-  if (G.phase === 'night' && v.st !== 'dock' && v.st !== 'back') { if (v.st === 'work') v.ruinDay = true; v.st = 'back'; v.face = 1; v.target = null; }
+  const farT = v.target && Math.abs(v.target.x - s.x) > 1500;
+  if (G.phase === 'night' && v.st !== 'dock' && v.st !== 'back' && !farT) { if (v.st === 'work') v.ruinDay = true; v.st = 'back'; v.face = 1; v.target = null; }
   if (v.st === 'dock') {
     v.x = s.x + 14; v.t -= dt;
-    if (v.t <= 0 && G.phase === 'day') {
-      const ord = sites.filter(q => q.kind === 'ruin' && q.ordered && !q.gone && q.x >= G.front - 6).sort((a, b) => Math.abs(b.x - s.x) - Math.abs(a.x - s.x))[0];
+    if (v.t <= 0) {
+      const ord = sites.filter(q => q.kind === 'ruin' && q.ordered && !q.gone && q.x >= G.front - 6 && (!q.t3 || G.t3)).sort((a, b) => Math.abs(b.x - s.x) - Math.abs(a.x - s.x))[0];
       const idleX = G.front - 360, dist = Math.abs((ord ? ord.x : idleX) - s.x), sp = ord ? Math.max(70, dist / 14) : 70, trip = 2 * dist / sp + (ord ? 14 : 6);
-      if (G.t < DAY - trip - 4) { v.st = 'out'; v.face = -1; v.target = ord || null; v.tx = ord ? ord.x + 34 : idleX; v.big = false; v.ruinDay = false; v.sp = sp; }
+      const farO = ord && Math.abs(ord.x - s.x) > 1500;
+      if (farO || (G.phase === 'day' && G.t < DAY - trip - 4)) { v.st = 'out'; v.face = -1; v.target = ord || null; v.tx = ord ? ord.x + 34 : idleX; v.big = false; v.ruinDay = false; v.sp = sp; }
     }
   } else if (v.st === 'out') {
     v.x -= v.sp * dt; v.face = -1;
@@ -1076,12 +1146,12 @@ function updateVet(s, dt) {
     const q = v.target; q.prog = (q.prog || 0) + dt; v.ruinDay = true;
     if (Math.random() < dt * 6) { spark(q.x + (Math.random() - 0.5) * 50, 16, 3, '#9aa6b0'); snd('thud', q.x, 120); }
     if (q.prog >= q.need) { q.gone = true; q.ordered = false; splash(q.x, 18); spark(q.x, 24, 22, K.wood); snd('die', q.x, 120); v.target = null; v.st = 'back'; v.face = 1; }
-    else if (G.t > G.dayLen - Math.abs(q.x - s.x) / v.sp - 6) { v.target = null; v.st = 'back'; v.face = 1; }
+    else if (!farT && G.t > G.dayLen - Math.abs(q.x - s.x) / v.sp - 6) { v.target = null; v.st = 'back'; v.face = 1; }
   } else if (v.st === 'away') { v.t -= dt; if (v.t <= 0) { v.st = 'back'; v.face = 1; } }
   else if (v.st === 'back') { v.x += v.sp * dt; v.face = 1; if (v.x >= s.x + 14) { v.x = s.x + 14; v.st = 'dock'; v.t = 3 + Math.random() * 4; vetLoot(s, v.big ? 'big' : v.ruinDay ? 'ruin' : 'idle'); v.big = false; v.ruinDay = false; } }
 }
 function updateExpl(s, dt) {
-  if (G.lost) return;
+  if (G.lost || G.t3) return;
   const e = s.es || (s.es = { st: 'dock', x: s.x, face: -1, t: 2, x0: s.x, tx: s.x });
   if (e.st === 'dock') {
     const tx = Math.min(e.x0, ...slots.filter(w => w.side === -1 && w.kind === 'wall' && w.lvl > 0).map(w => w.x - 65));
@@ -1102,7 +1172,7 @@ function updateExpl(s, dt) {
 }
 function vetLoot(s, mode) {
   const big = mode === 'big', k2 = mode === 'idle' ? 1 : 2, m = (s.lvl >= 2 ? 1.5 : 1) * (big ? 3 : 1) * k2, rn = () => Math.random(), got = [];
-  const add = (k, n) => { if (n > 0) { R[k] += n; got.push(n); } };
+  const add = (k, n) => { n = heatN(n); if (n > 0) { R[k] += n; got.push(n); } };
   const ch = p => rn() < Math.min(0.95, p);
   const c = Math.round((1 + rn() * 2) * m); for (let i = 0; i < c; i++) drop(s.x + 14, (Math.random() - 0.5) * 70, 120 + Math.random() * 40); got.push(c);
   add('s', Math.round((2 + rn() * 2) * m));
@@ -1148,7 +1218,7 @@ function staff() {
 function pickSite(kinds, x) {
   let best = null, bd = 1e9;
   for (const q of sites) {
-    if (!kinds.includes(q.kind) || q.stock - q.res * 2 <= 0) continue;
+    if (!kinds.includes(q.kind) || q.stock - q.res * 2 <= 0 || (q.t3 && !G.t3)) continue;
     const d = Math.abs(q.x - x);
     if (d < bd) { bd = d; best = q; }
   }
@@ -1218,7 +1288,7 @@ function finishWork(s, b) {
 function unload(s, b) {
   if (!b.cargo) return;
   let n = 0;
-  for (const k in b.cargo) { if (k === 'c') { G.coins += b.cargo.c; addText(s.x + 12, sh(s) + 34, `+${b.cargo.c}`, K.gold); continue; } addStock(s, k, b.cargo[k]); n += b.cargo[k]; }
+  for (const k in b.cargo) { if (k === 'c') { G.coins += b.cargo.c; addText(s.x + 12, sh(s) + 34, `+${b.cargo.c}`, K.gold); continue; } const m = heatN(b.cargo[k]); if (m > 0) addStock(s, k, m); n += m; }
   if (n) addText(s.x, sh(s) + 22, `+${n}`, K.gold);
   b.cargo = null;
 }
@@ -1361,6 +1431,8 @@ function produce(dt) {
 
 function update(dt) {
   if (G.storm) { updateStorm(dt); return; }
+  if (G.cut) { updateCut(dt); return; }
+  G.hx = (G.hx || 0) + (heatTarget() - (G.hx || 0)) * Math.min(1, dt * 0.6);
   if (G.glows) { for (const g of G.glows) g.t += dt; G.glows = G.glows.filter(g => g.t < 0.7); }
   if (G.tier === 1 && nRel() >= 3 && !sites.some(q => q.adm3)) sites.push({ x: ADM_X + 130, kind: 'wreck', stock: 500, max: 500, rg: 0, res: 0, order: null, adm3: true });
   if (G.tier === 2) { if (G.fx == null) G.fx = G.front; G.fx += (G.front - G.fx) * Math.min(1, dt * 1.2); }
@@ -1374,13 +1446,13 @@ function update(dt) {
 
   if (G.phase === 'day') {
     if (G.t >= G.dayLen) {
-      G.nextPink = Math.random() < 0.05;
+      G.nextPink = Math.random() < 0.15;
       G.shoot = Math.random() < 0.2; G.shootT = 6 + Math.random() * (NIGHT - 18); G.shx = 0.1 + Math.random() * 0.5; G.shy = 0.05 + Math.random() * 0.25;
       G.green = G.day >= 11 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0; G.bigN = [0, 0];
       snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + G.day * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(G.day, 5)] * 1.15 * amtF(G.day) * (1 + 0.12 * nRel()) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (G.day <= 3 ? 1.5 : G.day <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4;
       G.fog = G.day >= 2 && Math.random() < 0.35;
-      if (G.tier === 2) { G.fog = false; G.cold = G.day >= 3 && Math.random() < 1 / 3; }
-      const quiet = G.tier === 2 && G.day < 3; if (quiet) { G.queue = 0; G.tinyQ = 0; G.fog = false; G.green = false; }
+      if (G.tier === 2) { G.fog = false; G.cold = G.day >= 3 && !G.t3 && Math.random() < 1 / 3; }
+      const quiet = G.tier === 2 && (G.day < 3 || (G.t3 && G.day < G.t3day + 2)); if (quiet) { G.queue = 0; G.tinyQ = 0; G.fog = false; G.green = false; }
       if (quiet) banner(`Night ${G.day}`, ''); else if (G.cold) banner(`Cold night ${G.day}`, ''); else banner(G.green ? `Green night ${G.day}` : `Night ${G.day}`, G.green ? 'The sea glows sick green. More of them, and a great one.' : G.fog ? 'Fog rolls in. Musketeers see less.' : 'Something stirs in the deep. They come from both sides.');
     }
   } else {
@@ -1576,6 +1648,7 @@ function update(dt) {
 
 /* ---------- drawing: scenery ---------- */
 function pinkAmt() {
+  if (G.t3) return 0;
   if (G.phase === 'day') return G.pink ? Math.max(0, Math.min(1, 1 - (G.t - 0.1 * G.dayLen) / (G.dayLen * 0.45))) : 0;
   const r = NIGHT - G.t; return G.nextPink && r < 9 ? 1 - r / 9 : 0;
 }
@@ -1589,13 +1662,21 @@ function light() {
   return l * l * (3 - 2 * l);
 }
 function drawSky(L) {
-  const pa = pinkAmt(), ga = greenAmt();
-  const top = mix(mix(mix(K['sky-n-top'], K['sky-d-top'], L), G.tier === 2 ? '#2f7886' : '#7e2a5a', pa * 0.85), '#0b3a2a', ga * 0.85);
+  const pa = pinkAmt(), ga = greenAmt(), hx = G.hx || 0;
+  const top = mix(mix(mix(mix(K['sky-n-top'], K['sky-d-top'], L), G.tier === 2 ? '#2f7886' : '#7e2a5a', pa * 0.85), '#0b3a2a', ga * 0.85), '#8c2412', hx * 0.8);
   const bot0 = mix(K['sky-n-bot'], K['sky-d-bot'], L);
-  const bot = mix(mix(mix(bot0, K['sky-warm'], (1 - Math.abs(2 * L - 1)) * 0.6), G.tier === 2 ? '#a9f0ea' : '#ff5f6a', pa * 0.9), '#2f9a62', ga * 0.8);
+  const bot = mix(mix(mix(mix(bot0, K['sky-warm'], (1 - Math.abs(2 * L - 1)) * 0.6), G.tier === 2 ? '#a9f0ea' : '#ff5f6a', pa * 0.9), '#2f9a62', ga * 0.8), '#ff7a38', hx * 0.9);
   const g = ctx.createLinearGradient(0, 0, 0, waterY);
   g.addColorStop(0, top); g.addColorStop(1, bot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, waterY + 4);
+  if (hx > 0.02) {
+    const e = hx * hx * (3 - 2 * hx), sx = VW * 0.72, sy = waterY + 34 - waterY * 0.78 * e;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, waterY + 4); ctx.clip();
+    const gl = ctx.createRadialGradient(sx, sy, 4, sx, sy, 150); gl.addColorStop(0, 'rgba(255,214,140,0.85)'); gl.addColorStop(0.35, 'rgba(255,120,50,0.38)'); gl.addColorStop(1, 'rgba(255,70,20,0)');
+    ctx.fillStyle = gl; ctx.fillRect(sx - 150, sy - 150, 300, 300);
+    const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 30); sg.addColorStop(0, '#fff6d0'); sg.addColorStop(0.6, '#ffc060'); sg.addColorStop(1, '#ff7a2a');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 7); ctx.fill(); ctx.restore();
+  }
   if (L < 0.95) {
     ctx.fillStyle = K.bone;
     const spx = VW * 0.55, spy = waterY * 0.3, RR = Math.hypot(VW * 0.55, waterY * 0.75) + 10;
@@ -1637,6 +1718,9 @@ function drawSky(L) {
   }
 }
 const sky = { bx: 0, by: 0 };
+const smoothS = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* tier 3 scenery: jungle left of the wreck of the Admiral, bare rock around the old lighthouse, snow towards the east */
+const biomeJungle = gx => smoothS(ADM_X + 300, ADM_X - 300, gx), biomeSnow = gx => smoothS(CX - 1500, CX + 2200, gx);
 function isles(f, base, amp, color) {
   ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, base + 30);
   for (let sx = 0; sx <= VW + 8; sx += 6) {
@@ -1645,13 +1729,23 @@ function isles(f, base, amp, color) {
     ctx.lineTo(sx, base - Math.max(0, n * (G.tier === 2 ? 1.6 : 1)));
   }
   ctx.lineTo(VW + 8, base + 30); ctx.closePath(); ctx.fill();
+  const t3 = G.tier === 2 && (G.t3 || (G.cut && G.cut.col));
   if (G.tier === 2) {
     ctx.fillStyle = '#eef6fb'; ctx.globalAlpha = 0.9; ctx.beginPath(); const tops = [];
     for (let sx = 0; sx <= VW + 8; sx += 6) { const wx = sx + camX * f, n = (Math.abs(Math.sin(wx * 0.006)) * amp + Math.abs(Math.sin(wx * 0.017 + 2)) * amp * 0.5 - amp * 0.45) * 1.6; tops.push([sx, base - Math.max(0, n), n]); }
     const th = n => Math.max(0, Math.min(amp * 0.55, (n - amp * 0.35) * 0.7));
     tops.forEach(([sx, y], i) => i ? ctx.lineTo(sx, y) : ctx.moveTo(sx, y));
-    for (let i = tops.length - 1; i >= 0; i--) { const [sx, y, n] = tops[i]; ctx.lineTo(sx, y + th(n)); }
+    for (let i = tops.length - 1; i >= 0; i--) { const [sx, y, n] = tops[i]; ctx.lineTo(sx, y + th(n) * (t3 ? biomeSnow(camX + sx) : 1)); }
     ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    if (t3) {
+      const L = light(), jc = mix(mix('#07140c', '#1f6a36', L), color, 0.15), jd = mix(mix('#040c07', '#16502a', L), color, 0.1);
+      tops.forEach(([sx, y, n], i) => {
+        const gx = camX + sx, j = biomeJungle(gx); if (j < 0.03 || y > base + 2) return; const wx = sx + camX * f, bump = Math.sin(wx * 0.11) * 2.4 + Math.sin(wx * 0.29) * 1.8 + 4;
+        ctx.globalAlpha = j * 0.95; ctx.fillStyle = jc; ctx.fillRect(sx - 3, y - bump, 6, Math.min(amp * 0.7, base + 4 - y + bump));
+        if (i % 5 === 2) { const h = 8 + hsh(Math.floor(wx / 30)) * 9; ctx.fillStyle = jd; ctx.fillRect(sx - 0.8, y - bump - h, 1.6, h); for (let k = 0; k < 5; k++) { const a = -2.9 + k * 0.7; ctx.beginPath(); ctx.moveTo(sx, y - bump - h); ctx.quadraticCurveTo(sx + Math.cos(a) * 6, y - bump - h + Math.sin(a) * 5 - 2, sx + Math.cos(a) * 10, y - bump - h + Math.sin(a) * 4 + 4); ctx.lineWidth = 1.6; ctx.strokeStyle = jd; ctx.stroke(); } }
+      });
+      ctx.globalAlpha = 1;
+    }
   }
 }
 function wavePath() {
@@ -1927,10 +2021,10 @@ function person(x, y, col, s) {
 function drawBld(s) {
   const x = s.x, g = waterY, lv = s.lvl, k = s.kind, ac = k === 'acad';
   const st = { wh: [46, 12, 'barn'], sal: [20, 16, 'lean'], wood: [22, 16, 'gable'], farm: [28, 8, 'flat'], dive: [18, 18, 'dome'], harp: [15, 30, 'tower'], yard: [42, 10, 'gable'],
-    barr: [34, 14, 'barn'], gun: [26, 16, 'lean'], shop: [24, 16, 'gable'], spin: [22, 14, 'gable'], tan: [26, 12, 'lean'], acad: [28, 28, 'dome'] }[k] || [22, 14, 'gable'];
+    barr: [34, 14, 'barn'], adm: [38, 20, 'dome'], gun: [26, 16, 'lean'], shop: [24, 16, 'gable'], spin: [22, 14, 'gable'], tan: [26, 12, 'lean'], acad: [28, 28, 'dome'] }[k] || [22, 14, 'gable'];
   const w = st[0] + lv * 3, h = st[1] + lv * 4, top = g - 8 - h, roof = st[2];
   const wallC = { wh: K.wood, sal: mix(K.wood, K.stone, 0.3), wood: mix(K.wood, K['wood-deep'], 0.4), farm: mix(K.wood, K.good, 0.25), dive: K['stone-deep'], harp: K['wood-deep'], yard: K['wood-deep'],
-    barr: mix(K.wood, K.foe, 0.3), gun: K['stone-deep'], shop: K['stone-deep'], spin: mix(K.wood, K.rust, 0.3), tan: K['wood-deep'], acad: K['stone-deep'] }[k] || K.wood;
+    barr: mix(K.wood, K.foe, 0.3), adm: mix(K['stone-deep'], K.gold, 0.25), gun: K['stone-deep'], shop: K['stone-deep'], spin: mix(K.wood, K.rust, 0.3), tan: K['wood-deep'], acad: K['stone-deep'] }[k] || K.wood;
   ctx.fillStyle = K['wood-deep'];
   for (const px of [x - w / 2 + 2, x + w / 2 - 5]) piling(px, g);
   ctx.fillRect(x - w / 2 - 6, g - 8, w + 12, 3);
@@ -2051,12 +2145,14 @@ function drawCon(s) {
 
 function drawSites() {
   for (const q of sites) {
+    if (q.t3 && !G.t3) continue; if (q.kind === 'dutch' && q.gone) continue;
     const wy = waterY + wave(q.x), sx = q.x - camX;
     const cu = q.kind === 'dutch' ? 380 : 170;
     if (sx < -cu || sx > VW + cu) continue;
     if (q.kind === 'admiral') drawAdmiral(q, wy);
     else if (q.kind === 'dark') drawDark(q, wy);
     else if (q.kind === 'dutch') drawDutchman(q, wy);
+    else if (q.kind === 'wheel') { if (ruinGone(9) && !q.taken) drawWheelSite(q, wy); }
     else if (q.kind === 'floe' || q.kind === 'tree' || q.kind === 'barrier' || q.kind === 'slip' || q.kind === 'icebound' || q.kind === 'sunken' || q.kind === 'dark2' || q.kind === 'ruin') drawTier2Site(q, wy);
     else if (q.kind === 'deep') {
       const a = (q.stock > 0 ? 0.5 : 0.15) * (0.6 + 0.4 * Math.sin(time * 2 + q.x));
@@ -2237,7 +2333,7 @@ function drawWorkBoats() {
       } else drawSmall(b.x, b.face || 1, s.kind, b);
     }
   }
-  for (const t of G.troops) { drawSmall(t.x, t.face, t.kind, { manned: true, st: t.lunge > 0 ? 'work' : '', t: 0 }, t.kind === 'tadm' ? 1.4 : t.kind === 'tcan' ? 1.15 : 1); if (t.hp < t.max) bar(t.x, waterY - 24, 16, t.hp / t.max, K.good); }
+  for (const t of G.troops) { if (t.kind === 'tflag') { drawFlagship(t); if (t.hp < t.max) bar(t.x, waterY - 74, 40, t.hp / t.max, K.good); continue; } drawSmall(t.x, t.face, t.kind, { manned: true, st: t.lunge > 0 ? 'work' : '', t: 0 }, t.kind === 'tadm' ? 1.4 : t.kind === 'tcan' ? 1.15 : 1); if (t.hp < t.max) bar(t.x, waterY - 24, 16, t.hp / t.max, K.good); }
   for (const sl of G.sailors) {
     drawSmall(sl.x, sl.face, 'haul', { manned: true, cargo: sl.load ? {} : null }, 0.9);
     if (sl.load) {
@@ -2284,7 +2380,7 @@ function drawSlot0(s) {
 
 /* ---------- drawing: monsters, player ---------- */
 function drawEnemy(e) {
-  const s = e.big ? 1.5 : e.tiny ? 0.6 : 1, d = e.face || (e.x < CX ? 1 : -1), sk = e.sink ? Math.min(1, e.sink / 2.4) : 0;
+  const s = e.colossus ? 2.7 : e.big ? 1.5 : e.tiny ? 0.6 : 1, d = e.face || (e.x < CX ? 1 : -1), sk = e.sink ? Math.min(1, e.sink / 2.4) : 0;
   const g = waterY + wave(e.x) + sk * 30 * s;
   const x = e.x + d * Math.sin(e.lunge / 0.25 * Math.PI) * 6, bob = Math.sin(e.anim * 3) * 1.2;
   ctx.save(); ctx.globalAlpha = 1 - sk * 0.75;
@@ -2317,12 +2413,13 @@ function drawEnemy(e) {
 }
 function drawEyes(e, L) {
   if (e.sink) return;
-  const s = e.big ? 1.5 : e.tiny ? 0.6 : 1, d = e.face || (e.x < CX ? 1 : -1), g = waterY + wave(e.x);
+  const s = e.colossus ? 2.7 : e.big ? 1.5 : e.tiny ? 0.6 : 1, d = e.face || (e.x < CX ? 1 : -1), g = waterY + wave(e.x);
   const x = e.x + d * Math.sin(e.lunge / 0.25 * Math.PI) * 6;
+  const bossCol = e.colossus ? (() => { const ph = (time * 0.45) % 3, i = Math.floor(ph), f = ph - i, c = ['#a24dff', '#3da0ff', '#ff2a1a']; return mix(c[i], c[(i + 1) % 3], f * f * (3 - 2 * f)); })() : null;
   for (const o of [2, 7]) {
     const ex = x + d * o * s, ey = g - 7 * s;
-    ctx.fillStyle = G.tier === 2 ? '#6fd6ff' : K.foe; ctx.globalAlpha = 0.08 + (1 - L) * 0.16; ctx.beginPath(); ctx.arc(ex, ey, 3.4 * s, 0, 7); ctx.fill();
-    ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(ex, ey, 1.2 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = bossCol || (G.t3 ? '#ff2a1a' : G.tier === 2 ? '#6fd6ff' : K.foe); ctx.globalAlpha = G.t3 ? 0.22 + (1 - L) * 0.2 : 0.08 + (1 - L) * 0.16; ctx.beginPath(); ctx.arc(ex, ey, 3.4 * s, 0, 7); ctx.fill();
+    ctx.globalAlpha = G.t3 ? 1 : 0.7; ctx.beginPath(); ctx.arc(ex, ey, (G.t3 ? 1.5 : 1.2) * s, 0, 7); ctx.fill();
   }
 }
 function drawPlayer() {
@@ -2450,22 +2547,11 @@ function drawVet(s) {
 function drawCarry() {
   const wy = waterY + wave(P.x), f = P.face || 1;
   if (P.cannon) { ctx.save(); ctx.translate(P.x + f * 13, wy - 8); ctx.fillStyle = '#1b1e23'; ctx.fillRect(f > 0 ? 0 : -9, -2, 9, 4); ctx.fillStyle = '#2f343b'; ctx.beginPath(); ctx.arc(f * -2, 1, 2.6, 0, 7); ctx.fill(); ctx.restore(); }
-  if (P.carry) { const y = wy - 44 + Math.sin(time * 3) * 1.5; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(P.x, y, 8, 0, 7); ctx.fill(); if (P.carry === 'cannon') { ctx.fillStyle = '#3a4048'; ctx.fillRect(P.x - 5, y - 2, 10, 4); ctx.beginPath(); ctx.arc(P.x - 4, y, 3, 0, 7); ctx.fill(); } else { ctx.fillStyle = K.bone; ctx.beginPath(); ctx.moveTo(P.x - 4, y - 5); ctx.lineTo(P.x - 4, y + 5); ctx.lineTo(P.x + 5, y + 4); ctx.closePath(); ctx.fill(); } }
+  if (P.carry) { const y = wy - 44 + Math.sin(time * 3) * 1.5; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(P.x, y, 8, 0, 7); ctx.fill(); if (P.carry === 'wheel') { ctx.strokeStyle = K.gold; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(P.x, y, 5, 0, 7); ctx.stroke(); for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(P.x + Math.cos(i * 0.785) * 7.5, y + Math.sin(i * 0.785) * 7.5); ctx.lineTo(P.x - Math.cos(i * 0.785) * 7.5, y - Math.sin(i * 0.785) * 7.5); ctx.stroke(); } } else if (P.carry === 'cannon') { ctx.fillStyle = '#3a4048'; ctx.fillRect(P.x - 5, y - 2, 10, 4); ctx.beginPath(); ctx.arc(P.x - 4, y, 3, 0, 7); ctx.fill(); } else { ctx.fillStyle = K.bone; ctx.beginPath(); ctx.moveTo(P.x - 4, y - 5); ctx.lineTo(P.x - 4, y + 5); ctx.lineTo(P.x + 5, y + 4); ctx.closePath(); ctx.fill(); } }
 }
 
-function drawDutchman(q, wy) {
-  const X = q.x, night = G.phase === 'night', pulse = 0.5 + 0.5 * Math.sin(time * 1.3), gl = (night ? 1 : 0.65) * (0.7 + 0.3 * pulse);
-  // the iceberg, reaching deep and fading away
-  { const g = ctx.createLinearGradient(0, wy, 0, wy + 260); g.addColorStop(0, 'rgba(214,234,244,0.92)'); g.addColorStop(0.3, 'rgba(120,165,190,0.6)'); g.addColorStop(1, 'rgba(15,45,70,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X - 120, wy + 2); ctx.lineTo(X - 160, wy + 70); ctx.lineTo(X - 110, wy + 150); ctx.lineTo(X - 60, wy + 260); ctx.lineTo(X + 60, wy + 260); ctx.lineTo(X + 125, wy + 140); ctx.lineTo(X + 170, wy + 66); ctx.lineTo(X + 120, wy + 2); ctx.closePath(); ctx.fill(); }
-  // the part above water: jagged peaks the ship rests on
-  ctx.fillStyle = '#b9d6e6'; ctx.beginPath(); ctx.moveTo(X - 132, wy + 3); ctx.lineTo(X - 118, wy - 14); ctx.lineTo(X - 92, wy - 30); ctx.lineTo(X - 70, wy - 26); ctx.lineTo(X - 46, wy - 46); ctx.lineTo(X - 10, wy - 40); ctx.lineTo(X + 30, wy - 52); ctx.lineTo(X + 64, wy - 38); ctx.lineTo(X + 100, wy - 24); ctx.lineTo(X + 128, wy - 10); ctx.lineTo(X + 140, wy + 3); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#eaf6fc'; ctx.beginPath(); ctx.moveTo(X - 92, wy - 30); ctx.lineTo(X - 46, wy - 46); ctx.lineTo(X - 10, wy - 40); ctx.lineTo(X - 40, wy - 26); ctx.lineTo(X - 70, wy - 24); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#7fa8c0'; ctx.beginPath(); ctx.moveTo(X + 30, wy - 52); ctx.lineTo(X + 64, wy - 38); ctx.lineTo(X + 100, wy - 24); ctx.lineTo(X + 128, wy - 10); ctx.lineTo(X + 140, wy + 3); ctx.lineTo(X + 50, wy + 3); ctx.closePath(); ctx.fill();
-  // blue glow around the ship
-  { const rg = ctx.createRadialGradient(X, wy - 95, 10, X, wy - 95, 190); rg.addColorStop(0, 'rgba(120,220,255,' + 0.5 * gl + ')'); rg.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = rg; ctx.fillRect(X - 200, wy - 290, 400, 300); }
-  // the ship, lifted high and tilted, bow up
-  ctx.save(); ctx.translate(X - 6, wy - 52); ctx.rotate(-0.14);
+function drawDutchShip(X, wy, gl, pulse, lift, tilt, sc, fl) {
+  ctx.save(); ctx.translate(X - 6 * sc * fl, wy - lift); ctx.rotate(tilt * fl); ctx.scale(sc * fl, sc);
   ctx.fillStyle = '#14202c'; ctx.beginPath(); ctx.moveTo(-96, -26); ctx.lineTo(-84, -22); ctx.quadraticCurveTo(-84, 8, -56, 16); ctx.lineTo(60, 16); ctx.quadraticCurveTo(100, 6, 118, -30); ctx.lineTo(96, -22); ctx.lineTo(-60, -22); ctx.lineTo(-62, -48); ctx.lineTo(-96, -48); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(111,214,255,' + 0.45 * gl + ')'; ctx.lineWidth = 1; for (const yy of [-16, -8, 0, 8]) { ctx.beginPath(); ctx.moveTo(-80 + Math.abs(yy) * 0.4, yy); ctx.lineTo(100 - yy * -1, yy - 2); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(150,235,255,' + 0.7 * gl + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-96, -26); ctx.lineTo(-84, -22); ctx.quadraticCurveTo(-84, 8, -56, 16); ctx.lineTo(60, 16); ctx.quadraticCurveTo(100, 6, 118, -30); ctx.stroke();
@@ -2484,10 +2570,32 @@ function drawDutchman(q, wy) {
   });
   ctx.strokeStyle = 'rgba(111,214,255,' + 0.35 * gl + ')'; ctx.lineWidth = 0.7; ctx.beginPath(); for (const [mx, mh] of masts) { ctx.moveTo(mx, -22 - mh); ctx.lineTo(-90, -30); ctx.moveTo(mx, -22 - mh); ctx.lineTo(112, -28); } ctx.stroke();
   ctx.restore();
+}
+function drawDutchman(q, wy) {
+  const X = q.x, night = G.phase === 'night', pulse = 0.5 + 0.5 * Math.sin(time * 1.3), m = G.melt || 0, gl = (night ? 1 : 0.65) * (0.7 + 0.3 * pulse);
+  if (m < 1) {
+    ctx.save(); ctx.globalAlpha = 1 - m; ctx.translate(X, wy); ctx.scale(1, 1 - 0.9 * m); ctx.translate(-X, -wy);
+  // the iceberg, reaching deep and fading away
+  { const g = ctx.createLinearGradient(0, wy, 0, wy + 260); g.addColorStop(0, 'rgba(214,234,244,0.92)'); g.addColorStop(0.3, 'rgba(120,165,190,0.6)'); g.addColorStop(1, 'rgba(15,45,70,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X - 120, wy + 2); ctx.lineTo(X - 160, wy + 70); ctx.lineTo(X - 110, wy + 150); ctx.lineTo(X - 60, wy + 260); ctx.lineTo(X + 60, wy + 260); ctx.lineTo(X + 125, wy + 140); ctx.lineTo(X + 170, wy + 66); ctx.lineTo(X + 120, wy + 2); ctx.closePath(); ctx.fill(); }
+  // the part above water: jagged peaks the ship rests on
+  ctx.fillStyle = '#b9d6e6'; ctx.beginPath(); ctx.moveTo(X - 132, wy + 3); ctx.lineTo(X - 118, wy - 14); ctx.lineTo(X - 92, wy - 30); ctx.lineTo(X - 70, wy - 26); ctx.lineTo(X - 46, wy - 46); ctx.lineTo(X - 10, wy - 40); ctx.lineTo(X + 30, wy - 52); ctx.lineTo(X + 64, wy - 38); ctx.lineTo(X + 100, wy - 24); ctx.lineTo(X + 128, wy - 10); ctx.lineTo(X + 140, wy + 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#eaf6fc'; ctx.beginPath(); ctx.moveTo(X - 92, wy - 30); ctx.lineTo(X - 46, wy - 46); ctx.lineTo(X - 10, wy - 40); ctx.lineTo(X - 40, wy - 26); ctx.lineTo(X - 70, wy - 24); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7fa8c0'; ctx.beginPath(); ctx.moveTo(X + 30, wy - 52); ctx.lineTo(X + 64, wy - 38); ctx.lineTo(X + 100, wy - 24); ctx.lineTo(X + 128, wy - 10); ctx.lineTo(X + 140, wy + 3); ctx.lineTo(X + 50, wy + 3); ctx.closePath(); ctx.fill();
+  ctx.restore(); }
+  // blue glow around the ship
+  { const rg = ctx.createRadialGradient(X, wy - 95, 10, X, wy - 95, 190); rg.addColorStop(0, 'rgba(120,220,255,' + 0.5 * gl + ')'); rg.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = rg; ctx.fillRect(X - 200, wy - 290, 400, 300); }
+  drawDutchShip(X, wy, gl, pulse, 52 * (1 - m) - 4 * m - Math.sin(time * 1.4) * 2 * m, -0.14 * (1 - m), 1, 1);
   // drifting blue wisps
   for (let i = 0; i < 5; i++) { const ph = (time * 0.12 + i / 5) % 1; ctx.globalAlpha = 0.28 * (1 - ph) * gl; ctx.fillStyle = '#9fe6ff'; ctx.beginPath(); ctx.arc(X - 110 + i * 55 + Math.sin(ph * 6 + i) * 8, wy - 40 - ph * 120, 3 + ph * 7, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('the Flying Dutchman', X, wy + 34, '#9fe6ff'); }
+}
+function drawFlagship(t) {
+  const wy = waterY + wave(t.x), pulse = 0.5 + 0.5 * Math.sin(time * 1.3 + t.x * 0.01), gl = 0.9, night = G.phase === 'night';
+  drawDutchShip(t.x, wy, gl, pulse, -2 - Math.sin(time * 1.4 + t.x * 0.02) * 1.5, 0, 0.6, t.face >= 0 ? 1 : -1);
+  { const rg = ctx.createRadialGradient(t.x, wy - 40, 6, t.x, wy - 40, 110); rg.addColorStop(0, 'rgba(120,220,255,' + (night ? 0.32 : 0.18) + ')'); rg.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = rg; ctx.fillRect(t.x - 110, wy - 150, 220, 220); }
+  if (t.vol > 0) { ctx.fillStyle = '#ffd890'; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.arc(t.x + t.face * (10 + t.vol * 7), wy - 14, 3 + t.vol * 0.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
 }
 let BERGS = null;
 function makeBergs() {
@@ -2692,6 +2800,7 @@ function drawTier2Site(q, wy) {
   } else if (k === 'ruin') {
     if (q.gone || q.x < G.front - 6) return;
     const f = 1 - 0.6 * Math.min(1, (q.prog || 0) / (q.need || 1)), X = q.x;
+    if (q.adm) { ctx.save(); ctx.translate(X, wy); ctx.scale(1, 0.55 + 0.45 * f); ctx.translate(-X, -wy); drawAdmiral(q, wy); ctx.restore(); if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('wreck of the Admiral', X, wy + 26, K.bone); } if (q.ordered) { ctx.fillStyle = K.rust; ctx.fillRect(X + 2, wy - 66, 1.4, 30); ctx.beginPath(); ctx.moveTo(X + 3.4, wy - 66); ctx.lineTo(X + 13, wy - 62.5); ctx.lineTo(X + 3.4, wy - 59); ctx.fill(); if (q.prog > 0) bar(X, wy - 76, 40, q.prog / q.need, K.gold); } return; }
     (q.items || []).forEach(([dx, kd], i) => { if (X + dx >= G.front - 6) drawRuinItem(kd, X + dx, wy, f, q.k * 9 + i); });
     if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('old ruins', X, wy + 26, K.bone); }
     if (q.ordered) {
@@ -2862,6 +2971,105 @@ function drawIceEnd(xe) {
   const g = ctx.createLinearGradient(0, wy - 40, 0, VH); g.addColorStop(0, 'rgba(242,248,252,0.9)'); g.addColorStop(0.25, 'rgba(160,200,222,0.7)'); g.addColorStop(1, 'rgba(60,110,140,0.9)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(xe + 6, wy + 6); for (const [dx, dy] of pk) ctx.lineTo(xe + 10 + dx, wy + dy + 6); ctx.lineTo(xe + 2150, VH); ctx.lineTo(xe + 6, VH); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 9; i++) { ctx.moveTo(xe + 30 + i * 90, wy - 30 - (i % 3) * 20); ctx.lineTo(xe + 50 + i * 90, VH); } ctx.stroke();
+}
+
+/* ---------- tier 3: the wheel, the reef and the lair of the monsters ---------- */
+function drawWheelSite(q, wy) {
+  const X = q.x, p = 0.5 + 0.5 * Math.sin(time * 2);
+  ctx.save(); ctx.fillStyle = '#2a1d12';
+  ctx.save(); ctx.translate(X - 18, wy + 2); ctx.rotate(-0.5); ctx.fillRect(-14, -3, 30, 4); ctx.restore();
+  ctx.save(); ctx.translate(X + 20, wy + 3); ctx.rotate(0.35); ctx.fillRect(-12, -2, 26, 3); ctx.restore();
+  ctx.fillRect(X - 6, wy - 7, 12, 9);
+  const by = wy - 20 + Math.sin(time * 1.6) * 1.5, g = ctx.createRadialGradient(X, by, 2, X, by, 34); g.addColorStop(0, rgba(K.gold, 0.55 + 0.25 * p)); g.addColorStop(1, rgba(K.gold, 0));
+  ctx.fillStyle = g; ctx.fillRect(X - 34, by - 34, 68, 68);
+  ctx.strokeStyle = '#d8b450'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(X, by, 9, 0, 7); ctx.stroke();
+  ctx.lineWidth = 1.6; for (let i = 0; i < 8; i++) { const a = i * 0.785 + time * 0.15; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 3, by + Math.sin(a) * 3); ctx.lineTo(X + Math.cos(a) * 14, by + Math.sin(a) * 14); ctx.stroke(); }
+  ctx.fillStyle = '#d8b450'; ctx.beginPath(); ctx.arc(X, by, 3, 0, 7); ctx.fill();
+  ctx.restore();
+  if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('steering wheel', X, wy + 24, K.gold); }
+}
+function palmTree(x, y, h, lean, sd, sc) {
+  const j = i => hsh(sd * 7 + i * 3.1), sw = Math.sin(time * 1.1 + sd) * 1.6;
+  ctx.strokeStyle = '#5a3d22'; ctx.lineWidth = 3.4 * sc; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + lean * 0.3, y - h * 0.55, x + lean, y - h); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = '#3a2814'; for (let i = 1; i < 5; i++) { const t = i / 5, px = x + lean * t * t * 0.9 + lean * 0.3 * t, py = y - h * t; ctx.beginPath(); ctx.moveTo(px - 2 * sc, py); ctx.lineTo(px + 2 * sc, py - 1); ctx.stroke(); }
+  const tx = x + lean, ty = y - h; ctx.lineCap = 'butt';
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI + i * (Math.PI / 6) + (j(i) - 0.5) * 0.3, L = (20 + j(i + 3) * 10) * sc;
+    ctx.fillStyle = i % 2 ? '#1f7a36' : '#2a9140'; ctx.beginPath(); ctx.moveTo(tx, ty);
+    ctx.quadraticCurveTo(tx + Math.cos(a) * L * 0.6, ty + Math.sin(a) * L * 0.6 - 7 * sc + sw, tx + Math.cos(a) * L, ty + Math.sin(a) * L * 0.5 + 8 * sc + sw);
+    ctx.quadraticCurveTo(tx + Math.cos(a) * L * 0.55, ty + Math.sin(a) * L * 0.55 - 2 * sc, tx, ty + 1); ctx.fill();
+  }
+  ctx.fillStyle = '#6b4a2a'; ctx.beginPath(); ctx.arc(tx - 1, ty + 2, 2 * sc, 0, 7); ctx.arc(tx + 2, ty + 3, 2 * sc, 0, 7); ctx.fill();
+}
+function coralHead(x, wy, sd, a) {
+  const j = i => hsh(sd * 5 + i * 2.3), pal = [['#ff6f8e', '#ffb1c1'], ['#ff9a3c', '#ffd08a'], ['#a85cd6', '#d9a8f0'], ['#35c9b8', '#9af0e0']][Math.floor(j(1) * 4)], ty = Math.floor(j(2) * 3);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, wy + 4);
+  if (ty === 0) { ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.ellipse(0, 6, 11 + j(3) * 6, 7 + j(4) * 3, 0, Math.PI, 7); ctx.fill(); ctx.strokeStyle = pal[1]; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(-3, 4, 3, 0, 4); ctx.arc(3, 3, 2.4, 0, 4); ctx.stroke(); }
+  else if (ty === 1) { ctx.strokeStyle = pal[0]; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const ax = (i - 2) * 5, h = 10 + j(i + 6) * 12; ctx.beginPath(); ctx.moveTo(ax, 10); ctx.quadraticCurveTo(ax + (i - 2) * 2, 10 - h * 0.6, ax + (i - 2) * 4, 10 - h); ctx.stroke(); ctx.strokeStyle = pal[1]; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax + (i - 2) * 4, 10 - h); ctx.lineTo(ax + (i - 2) * 4 + 2, 10 - h - 3); ctx.stroke(); ctx.strokeStyle = pal[0]; ctx.lineWidth = 2.4; } }
+  else { ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.moveTo(-14, 10); ctx.quadraticCurveTo(-18, -6, 0, -10); ctx.quadraticCurveTo(18, -6, 14, 10); ctx.closePath(); ctx.fill(); ctx.strokeStyle = pal[1]; ctx.lineWidth = 0.8; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 1.5, 10); ctx.lineTo(i * 4.2, -8 + Math.abs(i)); ctx.stroke(); } }
+  ctx.restore();
+}
+function drawT3Scenery() {
+  if (!G.t3) return;
+  const x0 = T3_LAIR - 700, x1 = T3_LAIR + 2200, lo = Math.max(x0, camX - 60), hi = Math.min(x1, camX + VW + 60);
+  if (hi <= lo) return;
+  for (let i = Math.floor((lo - x0) / 150); i <= Math.floor((hi - x0) / 150); i++) {
+    const x = x0 + i * 150 + (hsh(i * 1.3) - 0.5) * 90, near = Math.max(0, 1 - Math.abs(x - T3_LAIR) / 2300), wy = waterY + wave(x);
+    if (hsh(i * 2.7) < 0.35 + 0.5 * near) coralHead(x, wy, i, 0.35 + 0.35 * near);
+    if (hsh(i * 4.1) < 0.1 + 0.4 * near && x < T3_LAIR + 1500) {
+      const w = 26 + hsh(i) * 30;
+      ctx.fillStyle = '#d9c28a'; ctx.beginPath(); ctx.ellipse(x + 40, wy + 2, w, 7, 0, Math.PI, 7); ctx.fill();
+      ctx.fillStyle = '#b79c64'; ctx.beginPath(); ctx.ellipse(x + 40, wy + 3, w * 0.8, 4, 0, 0, Math.PI); ctx.fill();
+      palmTree(x + 36, wy, 34 + hsh(i + 5) * 16, (hsh(i + 9) - 0.5) * 22, i, 0.8);
+    }
+  }
+}
+function drawLair() {
+  if (!G.t3) return;
+  const X = T3_LAIR, sx = X - camX; if (sx < -700 || sx > VW + 700) return;
+  const wy = waterY + wave(X), night = G.phase === 'night', pulse = 0.5 + 0.5 * Math.sin(time * 1.7), hot = night ? 1 : 0.55;
+  // red haze over the reef
+  { const g = ctx.createRadialGradient(X + 60, wy - 50, 20, X + 60, wy - 50, 380); g.addColorStop(0, `rgba(255,50,30,${0.28 * hot})`); g.addColorStop(1, 'rgba(255,50,30,0)'); ctx.fillStyle = g; ctx.fillRect(X - 320, wy - 430, 760, 560); }
+  // jungle island on the far side
+  ctx.fillStyle = '#0f3d1f'; ctx.beginPath(); ctx.moveTo(X - 470, wy + 4); ctx.quadraticCurveTo(X - 440, wy - 70, X - 360, wy - 96); ctx.quadraticCurveTo(X - 280, wy - 150, X - 190, wy - 110); ctx.quadraticCurveTo(X - 120, wy - 90, X - 90, wy + 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#17572c'; ctx.beginPath(); ctx.moveTo(X - 440, wy + 4); ctx.quadraticCurveTo(X - 410, wy - 50, X - 330, wy - 66); ctx.quadraticCurveTo(X - 250, wy - 100, X - 170, wy - 70); ctx.quadraticCurveTo(X - 120, wy - 50, X - 110, wy + 4); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 16; i++) { const bx = X - 450 + i * 22 + hsh(i) * 10, by = wy - 30 - Math.sin(i * 0.5 + 0.3) * 60 - hsh(i + 3) * 20; ctx.fillStyle = i % 3 ? '#1e7a38' : '#2b9a46'; ctx.beginPath(); ctx.arc(bx, by, 14 + hsh(i + 7) * 8, 0, 7); ctx.fill(); }
+  palmTree(X - 400, wy - 20, 62, -14, 1, 1.1); palmTree(X - 330, wy - 52, 78, 10, 2, 1.25); palmTree(X - 250, wy - 80, 70, -8, 3, 1.15); palmTree(X - 170, wy - 56, 58, 16, 4, 1.05); palmTree(X - 120, wy - 8, 44, 12, 5, 0.9);
+  // watching eyes in the jungle
+  for (let i = 0; i < 7; i++) { const ex = X - 430 + i * 48 + hsh(i * 9) * 20, ey = wy - 36 - hsh(i * 5) * 46, bl = Math.sin(time * 1.3 + i * 2.1) > 0.92 ? 0 : 1; ctx.fillStyle = '#ff2a1a'; ctx.globalAlpha = (0.5 + 0.5 * pulse) * bl * hot; ctx.beginPath(); ctx.arc(ex, ey, 1.8, 0, 7); ctx.arc(ex + 6, ey, 1.8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  // ribs of a leviathan arching out of the water
+  ctx.strokeStyle = '#d9cfb4'; ctx.lineCap = 'round';
+  for (const [rx, rh, rw] of [[X - 40, 70, 60], [X + 190, 64, 52], [X + 260, 50, 44]]) { ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(rx - rw, wy + 4); ctx.quadraticCurveTo(rx - rw * 0.8, wy - rh * 1.5, rx, wy - rh); ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#a89c80'; ctx.beginPath(); ctx.moveTo(rx - rw + 4, wy + 4); ctx.quadraticCurveTo(rx - rw * 0.8 + 4, wy - rh * 1.5 + 2, rx + 2, wy - rh + 3); ctx.stroke(); ctx.strokeStyle = '#d9cfb4'; }
+  ctx.lineCap = 'butt';
+  // the skull: the gate the monsters come through
+  ctx.save(); ctx.translate(X + 70, wy);
+  ctx.fillStyle = '#e7ddc4'; ctx.beginPath(); ctx.moveTo(-82, 2); ctx.quadraticCurveTo(-96, -60, -52, -100); ctx.quadraticCurveTo(0, -128, 52, -100); ctx.quadraticCurveTo(96, -60, 82, 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c9bd9e'; ctx.beginPath(); ctx.moveTo(30, -112); ctx.quadraticCurveTo(84, -90, 80, 0); ctx.lineTo(60, 0); ctx.quadraticCurveTo(66, -70, 30, -112); ctx.fill();
+  ctx.fillStyle = '#e7ddc4'; for (const [hx, hh] of [[-44, 26], [-6, 36], [34, 28]]) { ctx.beginPath(); ctx.moveTo(hx - 9, -104); ctx.lineTo(hx + 1, -104 - hh); ctx.lineTo(hx + 10, -100); ctx.fill(); }
+  // moss and coral growing on the bone
+  ctx.fillStyle = '#2b8f45'; ctx.beginPath(); ctx.moveTo(-60, -92); ctx.quadraticCurveTo(-20, -126, 30, -112); ctx.quadraticCurveTo(0, -100, -20, -96); ctx.quadraticCurveTo(-40, -86, -60, -92); ctx.fill();
+  ctx.strokeStyle = '#1e7a38'; ctx.lineWidth = 1.4; for (let i = 0; i < 6; i++) { const vx = -46 + i * 17; ctx.beginPath(); ctx.moveTo(vx, -96 + (i % 2) * 6); ctx.quadraticCurveTo(vx + 3 + Math.sin(time + i) * 1.5, -78, vx - 2, -62 - (i % 3) * 8); ctx.stroke(); }
+  ctx.fillStyle = '#ff6f8e'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(70 - i * 5, -20 - i * 14, 4 + (i % 2) * 2, 0, 7); ctx.fill(); }
+  // the beacon on the crown of the skull: it burns brighter with every gate broken
+  { const n = G.lair ? G.lair.n : 0, fl = (G.lair && G.lair.st === 'fight' ? 1.3 : 0.55 + 0.3 * n), fy = -138; ctx.fillStyle = '#2a2018'; ctx.beginPath(); ctx.moveTo(-14, fy + 8); ctx.lineTo(14, fy + 8); ctx.lineTo(9, fy + 16); ctx.lineTo(-9, fy + 16); ctx.closePath(); ctx.fill(); const gg = ctx.createRadialGradient(0, fy, 2, 0, fy, 46 * fl); gg.addColorStop(0, `rgba(255,120,50,${0.6 * fl})`); gg.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = gg; ctx.fillRect(-60, fy - 60, 120, 120); ctx.fillStyle = '#ff5a22'; ctx.beginPath(); ctx.moveTo(-9, fy + 8); ctx.quadraticCurveTo(-8, fy - 8 * fl, 0, fy - 18 * fl - 3 * pulse); ctx.quadraticCurveTo(8, fy - 8 * fl, 9, fy + 8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffc060'; ctx.beginPath(); ctx.moveTo(-4, fy + 8); ctx.quadraticCurveTo(-3, fy - 3, 0, fy - 9 * fl); ctx.quadraticCurveTo(3, fy - 3, 4, fy + 8); ctx.closePath(); ctx.fill(); }
+  // eye sockets glowing red
+  for (const ex of [-30, 28]) {
+    ctx.fillStyle = '#240606'; ctx.beginPath(); ctx.ellipse(ex, -64, 15, 19, ex < 0 ? 0.12 : -0.12, 0, 7); ctx.fill();
+    const g = ctx.createRadialGradient(ex, -62, 1, ex, -62, 17); g.addColorStop(0, `rgba(255,${90 + 100 * pulse | 0},50,${0.95 * hot})`); g.addColorStop(1, 'rgba(255,30,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, -62, 17, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#240606'; ctx.beginPath(); ctx.moveTo(-5, -42); ctx.lineTo(3, -42); ctx.lineTo(0, -30); ctx.closePath(); ctx.fill();
+  // the mouth: a dark gate, glowing from inside
+  ctx.fillStyle = '#12040a'; ctx.beginPath(); ctx.moveTo(-58, 2); ctx.lineTo(-52, -26); ctx.lineTo(52, -26); ctx.lineTo(58, 2); ctx.closePath(); ctx.fill();
+  { const g = ctx.createLinearGradient(0, -26, 0, 4); g.addColorStop(0, 'rgba(255,40,20,0)'); g.addColorStop(1, `rgba(255,70,30,${(0.5 + 0.35 * pulse) * hot})`); ctx.fillStyle = g; ctx.fillRect(-52, -26, 104, 30); }
+  ctx.fillStyle = '#f3ecd8'; for (let i = 0; i < 9; i++) { const tx = -54 + i * 13.5; ctx.beginPath(); ctx.moveTo(tx - 4, -27); ctx.lineTo(tx, -27 + 12 + (i % 2) * 5); ctx.lineTo(tx + 4, -27); ctx.fill(); }
+  for (let i = 0; i < 6; i++) { const tx = -46 + i * 18; ctx.beginPath(); ctx.moveTo(tx - 4, 4); ctx.lineTo(tx, -9 - (i % 2) * 4); ctx.lineTo(tx + 4, 4); ctx.fill(); }
+  ctx.restore();
+  // embers drifting up from the gate
+  for (let i = 0; i < 12; i++) { const ph = (time * 0.22 + i / 12) % 1, ex = X + 70 + Math.sin(i * 7.1 + ph * 5) * 40, ey = wy - 10 - ph * 150; ctx.globalAlpha = (1 - ph) * 0.8 * hot; ctx.fillStyle = i % 3 ? '#ff6a2a' : '#ffb04a'; ctx.fillRect(ex, ey, 1.8, 1.8); }
+  ctx.globalAlpha = 1;
+  // reef fringe in front
+  for (let i = 0; i < 12; i++) coralHead(X - 350 + i * 62 + hsh(i * 1.7) * 20, wy, 100 + i, 0.75);
+  if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('the Crimson Reef', X + 70, wy + 30, '#ff8a70'); }
 }
 function coinGlyph(x, y, r) {
   ctx.fillStyle = K.gold; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -3101,7 +3309,7 @@ function render() {
   ctx.save(); ctx.translate(-camX, 0); drawLife(L); ctx.restore();
 
   ctx.save(); ctx.translate(-camX, 0);
-  drawFishShadows(L); drawBergs(); drawSites();
+  drawFishShadows(L); drawBergs(); drawT3Scenery(); drawLair(); drawSites();
   drawLighthouse(L);
   slots.forEach(drawSlot);
   drawWorkBoats();
@@ -3196,8 +3404,10 @@ function render() {
   for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.life * 2); outlined(t.str, t.x, waterY - t.h, t.color); }
   ctx.globalAlpha = 1;
   ctx.restore();
-  if (STX) drawStormFx(); else if (G.tier === 2) drawSnow(0);
+  if (STX) drawStormFx(); else if (G.tier === 2 && !G.t3 && !(G.cut && G.cut.heat > 0.25)) drawSnow(0);
 
+  if (G.cut && G.cut.flash > 0.01) { ctx.fillStyle = '#fff4d8'; ctx.globalAlpha = 0.85 * G.cut.flash; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  { const hx = G.hx || 0; if (hx > 0.01) { ctx.fillStyle = '#ff4a10'; ctx.globalAlpha = 0.17 * hx; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { const pa = pinkAmt(); if (pa > 0.01) { ctx.fillStyle = G.tier === 2 ? '#8fe8e2' : '#ff4f6e'; ctx.globalAlpha = (G.tier === 2 ? 0.2 : 0.16) * pa; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { const ca = coldAmt(); if (ca > 0.01) { ctx.fillStyle = '#8fd0ff'; ctx.globalAlpha = 0.13 * ca; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; drawSnow(0.35 * ca); const cg = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.4, VW / 2, VH / 2, VW * 0.65); cg.addColorStop(0, 'rgba(200,236,255,0)'); cg.addColorStop(1, 'rgba(200,236,255,0.5)'); ctx.globalAlpha = ca; ctx.fillStyle = cg; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { const ga = greenAmt(); if (ga > 0.01) { ctx.fillStyle = '#35d07a'; ctx.globalAlpha = 0.13 * ga; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
@@ -3350,7 +3560,7 @@ let last = performance.now(), DEVSPD = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
   if (G.started && !G.over && !paused) { const n = DEVSPD ? 5 : 1; for (let i = 0; i < n; i++) update(DEVSPD ? dt * 0.5 : dt); }
-  const target = Math.max(0, Math.min(WORLD - VW, (G.started ? P.x : CX) - VW / 2));
+  const target = Math.max(0, Math.min(WORLD - VW, (G.started ? (G.cut && G.camOv != null ? G.camOv : P.x) : CX) - VW / 2));
   camX += (target - camX) * Math.min(1, dt * 6);
   render();
   requestAnimationFrame(frame);
@@ -3387,6 +3597,9 @@ const ENC = [
   { n: 'Smokehouse', k: 'smoke', t2: 1, b: 'Smokes one fish into one smoked fish. On a cold night a smoked fish feeds a crew member in place of two fish.', lv: ['One smoked fish every 7 seconds. Stores 16.', 'Every 4 seconds. Stores 24.'] },
   { n: 'Harpoon boat', k: 'tower', t2: 1, b: 'The icebound version of the musket boat.', lv: ['A small harpoon boat.', 'Bigger, with more throwers.', 'The largest harpoon boat.'] },
   { n: 'Glacier wall', k: 'wall', t2: 1, b: 'A net that freezes a little more with each level, until it is a solid wall of ice.', lv: ['An ice chunk with a net.', 'A broad ice sheet hung with icicles.', 'A solid wall of ice.'] },
+  { n: 'Admiralty', k: 'adm', t2: 1, b: 'Tier 3. It has its own recruit slot and does not share with the Longhouse: it trains the Admiral, who toughens the fleet around him.', lv: ['Train the Admiral. He needs iron, fur and a little bronze.'] },
+  { n: 'Gunnery', k: 'gun', t2: 1, b: 'Tier 3. Casts cannons for the fleet. Cannoneers fire slow, heavy shots that splash. It has its own recruit slots.', lv: ['One cannoneer.', 'A second cannoneer.'] },
+  { n: 'Flying Dutchman', k: 'ship', t2: 1, b: 'Bring the steering wheel from the wreck of the Admiral to the ghost ship. It joins the fleet as a slow, tough flagship with five cannons and a very long range. It stays behind the fleet. The fleet must follow you to the Crimson Reef before the beacon can be rung.', lv: ['A ghostly flagship with five cannons.'] },
   { n: 'Longhouse', k: 'barr', t2: 1, b: 'The northern admiralty: trains the fleet, and at level 3 the Admiral.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the Admiral, who strengthens the whole fleet.'] },
   { n: 'Wintering ship', k: 'ship', t2: 1, b: 'A weathered wooden ship in the style of the Nova Zembla expeditions: a floating bunkhouse that also carries the fleet call.', lv: ['An old wooden expedition ship. 4 sailors join at once.', 'Two masts. 4 more sailors join.', 'Three masts. 4 more sailors join. Then choose: a larger crew (6 sailors at once) or a war room (3 fleet slots, 1 cannoneer slot).'] },
   { n: 'Ruin raider', k: 'vet', t2: 1, b: 'Salvages the old ruins you order him to, sailing out each morning and back before dusk. A ruin takes 2 to 3 days of work, and every day he returns with twice what a scouting trip brings. Without an order he scouts past the buoy. He is your main source of iron and brass, and also brings timber, salvage, coins, harpoons, rods, rope, sails and now and then a survivor.', lv: ['A raider and a small boat.', 'Better loot, about one and a half times as much.'] },
