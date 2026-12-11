@@ -150,10 +150,11 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vCont" type="button" hidden>Continue</button>
       <button class="btn" id="vCheat" type="button">Begin with cheats</button>
       <button class="btn" id="vEnd" type="button">Start from end of tier 1</button>
+      <button class="btn" id="vEnd2" type="button">Start from end of tier 2</button>
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v98</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v99</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -741,8 +742,8 @@ function spawn(tiny) {
   const force = !tiny && G.bigLeft > 0 && (G.queue <= 1 || Math.random() < 0.2);
   if (force) G.bigLeft--;
   if (!G.bigN) G.bigN = [0, 0];
-  const bcap = G.day >= 18 ? 99 : G.day >= 14 ? 2 : 1, bi = left ? 0 : 1;
-  const big = !tiny && G.day >= 11 && G.bigN[bi] < bcap && (force || Math.random() < 0.18 + Math.min(0.2, G.day * 0.015));
+  const bcap = G.day >= 18 ? 3 : G.day >= 14 ? 2 : 1, bi = left ? 0 : 1;
+  const big = !tiny && G.day >= 11 && G.bigN[0] + G.bigN[1] < bcap && (force || Math.random() < 0.18 + Math.min(0.2, G.day * 0.015));
   if (big) G.bigN[bi]++;
   const hp = (2 + Math.floor(G.day / 3)) * (big ? 3 : 1) * 0.75 * rs * hpF(G.day);
   G.enemies.push({ x: t2 ? (left ? (G.t3 ? T3_LAIR + 30 : CX - 1750) : DUTCH_X) : left ? ADM_X - 40 : DK_X + 40, hp: tiny ? 0.6 * rs : hp, max: tiny ? 0.6 * rs : hp, big, tiny, bounty: force ? 4 : 0, sp: (tiny ? 1.15 : 1) * ((big ? 34 : 48) + Math.min(30, G.day * 3) + Math.random() * 10) * 0.7 * (1 + 0.06 * nRel()) * (t2 ? (G.t3 ? 1.6 : 1) : 1.15),
@@ -3613,6 +3614,17 @@ document.getElementById('vEnd').addEventListener('click', () => {
   P.ship2 = true; P.rowers = true; devSpeedBtn(false);
   const dk = sites.find(q => q.kind === 'dark'); if (dk) P.x = dk.x;
   camX = Math.max(0, Math.min(WORLD - VW, P.x - VW / 2));
+  document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false; cv.focus();
+});
+document.getElementById('vEnd2').addEventListener('click', () => {
+  newGame(2, { ship2: true, rowers: true, light: P.light, cannon: true, bigsail: true }); G.started = true; paused = false; G.day = 25; G.crew = 40; G.coins = 40; G.coinCap = Math.max(G.coinCap || 0, 40);
+  for (const k of KEYS) if (k !== 'c') R[k] = 120;
+  for (const s of slots) { if (s.t3) continue; const mx = (SH[s.kind] || [0, 0, 0, 0]).length - 1; s.lvl = Math.max(s.lvl, Math.min(3, mx)); if (s.kind === 'lh') s.lvl = 3; s.hp = maxHp(s); }
+  for (const q of sites) if (q.kind === 'ruin' && !q.t3 || q.kind === 'sunken') q.gone = true;
+  while (G.relics.length < 3) giveRelic();
+  G.nest = true; G.hint = false; G.banner = null; P.carry = null;
+  const dk = sites.find(q => q.kind === 'dark2'); if (dk) P.x = dk.x + 220;
+  camX = Math.max(0, Math.min(WORLD - VW, P.x - VW / 2)); devSpeedBtn(false);
   document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false; cv.focus();
 });
 document.getElementById('vBtn').focus();
