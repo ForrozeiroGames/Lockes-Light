@@ -159,7 +159,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v142</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v144</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -406,12 +406,12 @@ function newGame(tier = 1, keep = null) {
   slots.forEach(s => { s.hp = maxHp(s); });
   sites = []; haulers = []; jobs = [];
   if (!t2) {
-    [[-440, 'wreck', 50], [1550, 'wreck', 50], [950, 'wreck', 50], [600, 'deep', 6], [1100, 'deep', 6], [-650, 'deep', 6], [-1050, 'deep', 6]]
+    [[-440, 'wreck', 100], [1550, 'wreck', 100], [950, 'wreck', 175], [600, 'deep', 6], [1100, 'deep', 6], [-650, 'deep', 6], [-1050, 'deep', 6]]
       .forEach(([o, k, n]) => sites.push({ x: CX + o, kind: k, stock: n, max: n, rg: 0, res: 0, order: null }));
     [-120, 140, -300, 215].forEach(o => sites.push({ x: CX + o, kind: 'crate', stock: 2, max: 2, temp: true, res: 0 }));
     sites.push({ x: CX - 2380, kind: 'isle', res: 0 }, { x: CX + 2480, kind: 'shelter', res: 0 }, { x: ADM_X, kind: 'admiral', res: 0 }, { x: CX - 3820, kind: 'rowers', res: 0 }, { x: DK_X, kind: 'dark', res: 0 });
   } else {
-    [[937, 'floe', 30], [1870, 'floe', 30], [2690, 'floe', 30], [-1145, 'wreck', 40], [-2265, 'wreck', 40], [1145, 'deep', 6], [2175, 'deep', 6], [-960, 'deep', 6], [-2480, 'deep', 6], [440, 'tree', 125], [1355, 'tree', 125]]
+    [[937, 'floe', 30], [1870, 'floe', 30], [2690, 'floe', 30], [-1145, 'wreck', 80], [-2265, 'wreck', 80], [1145, 'deep', 6], [2175, 'deep', 6], [-960, 'deep', 6], [-2480, 'deep', 6], [440, 'tree', 125], [1355, 'tree', 125]]
       .forEach(([o, k, n]) => sites.push({ x: CX + o, kind: k, stock: n, max: n, rg: 0, res: 0, order: null }));
     [140, 215, 330].forEach(o => sites.push({ x: CX + o, kind: 'crate', stock: 2, max: 2, temp: true, res: 0 }));
     sites.push({ x: CX - 1750, kind: 'dark2', res: 0 }, ...ruinSites(), { x: CX - 1930, kind: 'sunken', res: 0 }, { x: DUTCH_X, kind: 'dutch', res: 0 }, { x: CX + 5050, kind: 'icebound', res: 0 }, ...t3Sites());
@@ -777,7 +777,9 @@ function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || 
 
 function dawn() {
   if (G.tier === 2) for (const q of sites) if (q.kind === 'floe') q.stock = Math.min(q.max, q.stock + 14);
-  snd('dawn'); G.queue = 0; G.tinyQ = 0; G.giants = []; G.fog = false; G.green = false; G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
+  snd('dawn'); G.queue = 0; G.tinyQ = 0; G.giants = [];
+  // a floating crate of salvage (3) may drift in on each side, 20% per night
+  for (const sd of [-1, 1]) if (Math.random() < 0.2) sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'crate', stock: 3, max: 3, temp: true, res: 0 }); G.fog = false; G.green = false; G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
   if (G.day === 6) for (let i = G.crew + sites.filter(q => q.kind === 'cast').length; i < 8; i++) { const sd = Math.random() < 0.5 ? -1 : 1; sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 }); }
   G.cloudy = Math.random() < 0.5; G.shoot = false;
   G.pink = G.nextPink && !G.t3; G.hot = G.t3 && G.nextPink; G.nextPink = false; G.dayLen = DAY + (G.pink ? 10 : 0) + (hasR('glass') ? 12 : 0);
@@ -1514,7 +1516,7 @@ function update(dt) {
   if (G.cut) { updateCut(dt); return; }
   G.hx = (G.hx || 0) + (heatTarget() - (G.hx || 0)) * Math.min(1, dt * 0.6);
   if (G.glows) { for (const g of G.glows) g.t += dt; G.glows = G.glows.filter(g => g.t < 0.7); }
-  if (G.tier === 1 && nRel() >= 3 && !sites.some(q => q.adm3)) sites.push({ x: ADM_X + 130, kind: 'wreck', stock: 500, max: 500, rg: 0, res: 0, order: null, adm3: true });
+  if (G.tier === 1 && nRel() >= 3 && !sites.some(q => q.adm3)) sites.push({ x: ADM_X + 130, kind: 'wreck', stock: 1000, max: 1000, rg: 0, res: 0, order: null, adm3: true });
   if (G.tier === 2) { if (G.fx == null) G.fx = G.front; G.fx += (G.front - G.fx) * Math.min(1, dt * 1.2); }
   if (STX) { stxStep(dt); if (STX.t > 12) STX = null; }
   G.t += dt; G._dt = dt;
