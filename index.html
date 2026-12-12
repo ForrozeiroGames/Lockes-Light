@@ -160,7 +160,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v148</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v150</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -234,7 +234,7 @@ const FGROUND = [CX + 335, CX - 765, CX - 1650];
 /* how far the player may row, per lighthouse level */
 const LIM = [null, { l: -400, r: 300 }, { l: -1230, r: 1110 }, { l: -1730, r: 1730 }];
 const DOCK = [24, 42, -24];
-const SH = { smoke: [8, 26, 32], forge: [8, 28], expl: [8, 40], vet: [8, 26, 32, 38], wall: [8, 14, 20, 26], tower: [8, 26, 46, 64], bld: [8, 26, 32, 38], lh: [0, 118, 118, 118], harp: [8, 40, 44, 48], dive: [8, 32, 36, 40], wh: [8, 24, 28, 32], farm: [8, 16, 18, 20], yard: [8, 20, 24, 28], sal: [8, 26, 30, 34], wood: [8, 26, 30, 34], ship: [8, 40, 46, 52], barr: [8, 24, 28, 32], gun: [8, 26, 30], adm: [8, 34] };
+const SH = { smoke: [8, 26, 32], forge: [8, 28], expl: [8, 40], vet: [8, 26, 32, 38], wall: [8, 14, 20, 26], tower: [8, 26, 46, 64], bld: [8, 26, 32, 38], lh: [0, 118, 118, 118], harp: [8, 40, 44, 48], dive: [8, 32, 36, 40], wh: [8, 24, 28, 32, 46, 60], farm: [8, 16, 18, 20], yard: [8, 20, 24, 28], sal: [8, 26, 30, 34], wood: [8, 26, 30, 34], ship: [8, 40, 46, 52], barr: [8, 24, 28, 32], gun: [8, 26, 30], adm: [8, 34] };
 const ORG = [0, 16, 35, 51];
 const TCD = [0, 1.0417, 0.8333, 0.6667], TDMG = [0, 1, 1, 2];
 /* resource keys: c coins, s salvage, f fish, w weed, r rope, l sail, p pearl, i iron, b brass, h harpoon, d rod */
@@ -247,7 +247,7 @@ const COSTS = {
   farm: [null, { c: 2, s: 3 }, { c: 3, s: 4 }, { c: 4, s: 5 }],
   dive: [null, { c: 3, s: 4 }, { c: 4, s: 5, p: 1 }, { c: 5, s: 6, p: 2, b: 2 }],
   harp: [null, { c: 2, s: 3 }, { c: 3, s: 4 }, { c: 4, s: 5 }],
-  wh: [null, { c: 2, s: 2 }, { c: 3, s: 4 }, { c: 5, s: 6 }],
+  wh: [null, { c: 2, s: 2 }, { c: 3, s: 4 }, { c: 5, s: 6 }, { c: 7, s: 8 }, { c: 9, s: 10 }],
   ship: [null, { c: 4, s: 5 }, { c: 5, s: 6, r: 1 }, { c: 6, s: 7, r: 2, l: 1 }],
   acad: [null, { c: 4, s: 5 }, { c: 6, s: 7, p: 1 }],
   yard: [null, { c: 4, s: 5 }, { c: 6, s: 7 }],
@@ -269,8 +269,10 @@ const WORKERS = ['spin', 'tan', 'shop', 'smoke'];
 const TECH = [
   { id: 'rods', at: 'acad', t: 1, icon: 'd', c: { c: 3, s: 4 } },
   { id: 'hooks', at: 'acad', t: 1, icon: 's', c: { c: 3, s: 4 } },
+  { id: 'lungs', at: 'acad', t: 1, icon: 'p', c: { c: 4, s: 4, p: 1 } },
+  { id: 'rods2', at: 'acad', t: 2, icon: 'd', c: { c: 5, s: 6, i: 1 }, needs: 'rods' },
   { id: 'plat2', at: 'acad', t: 2, icon: 'guard', c: { c: 4, s: 5, i: 1 } },
-  { id: 'lungs', at: 'acad', t: 2, icon: 'p', c: { c: 4, s: 4, p: 1 } },
+  { id: 'dive2', at: 'acad', t: 2, icon: 'eco', c: { c: 5, s: 5, p: 1 } },
   { id: 'hull', at: 'yard', t: 1, icon: 'def', c: { c: 4, s: 6 } },
   { id: 'sails', at: 'yard', t: 1, icon: 'l', c: { c: 3, s: 2, l: 2 } }
 ];
@@ -307,7 +309,7 @@ function mk(off, kind, lvl, req) {
 }
 function planRafts() {
   G.castQ = [];
-  for (const side of (G.tier === 2 ? [1] : [-1, 1])) for (let i = 0; i < 2; i++) if (Math.random() < 0.495) G.castQ.push({ t: 3 + Math.random() * (DAY - 20), side });
+  for (const side of (G.tier === 2 ? [1] : [-1, 1])) for (let i = 0; i < 2; i++) if (Math.random() < 0.57) G.castQ.push({ t: 3 + Math.random() * (DAY - 20), side });
 }
 const T1_NAMES = Object.assign({}, NAMES), T1_COSTS = JSON.parse(JSON.stringify(COSTS)), K1 = Object.assign({}, K);
 T1_COSTS.vet = [null, { c: 3, s: 3 }, { c: 4, s: 4 }];
@@ -320,7 +322,7 @@ const T2_COSTS = {
   sal: [null, { c: 2, s: 3 }, { c: 3, s: 4, v: 1 }, { c: 4, s: 5, v: 2 }],
   dive: [null, { c: 3, s: 4 }, { c: 4, s: 5, v: 1 }, { c: 5, s: 6, v: 2, p: 1 }],
   harp: [null, { c: 2, s: 3 }, { c: 3, s: 4, v: 1 }, { c: 4, s: 5, v: 2 }],
-  wh: [null, { c: 2, s: 2 }, { c: 3, s: 4, v: 1 }, { c: 5, s: 6, v: 2 }],
+  wh: [null, { c: 2, s: 2 }, { c: 3, s: 4, v: 1 }, { c: 5, s: 6, v: 2 }, { c: 7, s: 8, v: 3 }, { c: 9, s: 10, v: 4 }],
   ship: [null, { c: 6, s: 8, v: 3, r: 2 }, { c: 8, s: 10, v: 4, i: 3, r: 3 }, { c: 10, s: 12, v: 6, i: 5, b: 2, r: 4 }],
   shop: [null, { c: 3, s: 4 }, { c: 4, s: 5, v: 1 }],
   vet: [null, { c: 3, s: 3 }, { c: 4, s: 4, v: 2 }],
@@ -601,6 +603,12 @@ function nearObj(range = 36) {
 }
 
 const act = (icon, cost, T, done, extra) => Object.assign({ icon, cost, T, done }, extra);
+// once the Great Light burns (tier 1), musket boats and nets can be raised straight to level 2 for the two levels' cost together
+function direct2Act(s) {
+  if (s.lvl !== 0 || G.tier !== 1 || G.t3 || !G.final || (s.kind !== 'tower' && s.kind !== 'wall')) return null;
+  const tab = costTab(s), cost = {}; for (const k in tab[1]) cost[k] = (cost[k] || 0) + tab[1][k]; for (const k in tab[2]) cost[k] = (cost[k] || 0) + tab[2][k];
+  return act('up', cost, 3 + 2 * 1.2 + 1.2, () => { s.lvl = 2; s.hp = maxHp(s); s.flash = 0.3; }, { why: lhLvl() < 2 ? 'lh2' : '' });
+}
 function upAct(s) {
   if (s.lvl >= maxLvl(s)) return null;
   const n = s.lvl + 1, cost = costTab(s)[n];
@@ -624,9 +632,9 @@ function sellAct() { const g = G.tree.e >= 2 ? 4 : 3; return act('sell', { f: 5 
 function recruitAct() { return act('hire', { f: 3 }, 0, () => { G.crew++; }, { instant: true, why: G.crew >= crewCap() ? 'full' : '' }); }
 function techActs(s) {
   if (s.lvl < 1) return [null, null];
-  const list = TECH.filter(t => t.at === s.kind && !G.tech[t.id] && t.t <= s.lvl);
+  const list = TECH.filter(t => t.at === s.kind && !G.tech[t.id] && t.t <= s.lvl && (!t.needs || G.tech[t.needs]));
   const mkA = t => act(t.icon, t.c, 2.5, () => { G.tech[t.id] = true; if (t.id === 'hull') slots.forEach(x => { x.hp = maxHp(x); }); });
-  return [list[0] ? mkA(list[0]) : null, list[1] ? mkA(list[1]) : null];
+  return [list[0] ? mkA(list[0]) : null, list[1] ? mkA(list[1]) : null, list[2] ? mkA(list[2]) : null];
 }
 function linkKelp(q) {
   const used = sites.filter(o => o !== q && o.link != null).map(o => o.link);
@@ -683,12 +691,13 @@ function actsFor(o) {
   else if (k === 'adm') { a.space = o.lvl > 0 ? trAct(o, 'tadm') : a.space; }
   else if (k === 'ship' && o.lvl > 0) { a.q = fleetAct(); }
   else if (k === 'forge') { if (o.lvl > 0 && !G.tech.expl) a.q = act('def', { c: 16, i: 6, b: 4, t: 8, h: 6 }, 5, () => { G.tech.expl = true; spark(o.x, 30, 20, '#ffb040'); banner('Explosive tips', ''); }); }
-  else if (k === 'acad' || k === 'yard') { const t = techActs(o); a.q = t[0]; a.e = t[1]; if (k === 'yard' && o.lvl > 0 && P.carry) a.space = fitAct(o); }
+  else if (k === 'acad' || k === 'yard') { const t = techActs(o); a.q = t[0]; a.e = t[1]; if (k === 'acad') a.space = t[2]; if (k === 'yard' && o.lvl > 0 && P.carry) a.space = fitAct(o); }
   else if (k === 'lh' && o.lvl >= 3) {
     a.q = treeAct('d'); a.e = treeAct('e');
     if (G.tree.d >= 3 && G.tree.e >= 3 && !G.final) a.space = act('up', G.tier === 2 ? { c: 25, s: 14, i: 6, b: 4, p: 4, t: 10, v: 8 } : { c: 30, s: 16, i: 4, p: 4, l: 3, b: 3 }, 6, () => { G.final = true; G.maxHp += 25; G.hp = G.maxHp; o.flash = 0.6; spark(CX, 80, 40, K.gold); splash(CX, 16); banner(G.tier === 2 ? 'Aurora lamp' : 'The Great Light', 'The lighthouse blazes: a stronger beam, a tougher keep, faster mending.'); snd('relic'); });
   }
   const sp = specActs(o); if (sp) { a.space = sp[0]; a.q = sp[1]; } else { const s2 = spec2Act(o); if (s2) a.space = s2; }
+  if (!a.q) a.q = direct2Act(o);
   if (k === 'lh' && G.tier === 2) {
     const ch = act('u', {}, 0, () => { for (const kk of KEYS) if (kk !== 'c') R[kk] = (R[kk] || 0) + 200; G.crew += 20; G.coinCap = 200; G.coins = 200; snd('bell'); banner('Test cheat', '+200 of each resource, 200 coins, +20 crew'); }, { instant: true });
     if (!a.q) a.q = ch; else if (!a.e) a.e = ch;
@@ -1255,6 +1264,7 @@ function staff() {
     const need = NEED[s.kind];
     if (BOATS.includes(s.kind)) for (const b of s.boats) { b.manned = free >= need; if (b.manned) free -= need; }
     if (WORKERS.includes(s.kind)) { s.wm = 0; for (let i = 0; i < s.ready; i++) if (free >= 1) { free--; s.wm++; } }
+    if (s.kind === 'wh' && s.lvl > 0) { s.whm = Math.min(free, s.lvl); free -= s.whm; }
     if (s.kind === 'tower') { s.tm = 0; for (let i = 0; i < s.lvl + (s.spec === 'mast' ? 2 : 0); i++) if (free >= 1) { free--; s.tm++; } s.sn = 0; if (s.spec2 === 'sniper') for (let i = 0; i < 2; i++) if (free >= 1) { free--; s.sn++; } }
     if (s.kind === 'wall') { s.gm = 0; for (let i = 0; i < s.gready; i++) if (free >= 1) { free--; s.gm++; } }
   }
@@ -1302,7 +1312,7 @@ const fishHaul = () => { const r = Math.random(); return r < 0.5 ? 1 : r < 0.8 ?
 const haul1 = () => { const r = Math.random(); return r < 0.01 ? 3 : r < 0.16 + (G.pink ? 0.25 : 0) ? 2 : 1; };
 function finishWork(s, b) {
   b.st = 'back';
-  if (s.kind === 'fish') { const n = fishHaul(); if (n === 4) { for (let i = 0; i < 2; i++) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40); } b.cargo = { f: n + (G.pink && Math.random() < 0.25 ? 1 : 0) + (G.tech.rods ? 1 : 0) + (hasR('compass') ? 1 : 0) }; if (G.tier === 2 && Math.random() < 0.4) b.cargo.t = 1; return; }
+  if (s.kind === 'fish') { const n = fishHaul(); if (n === 4) { for (let i = 0; i < 2; i++) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40); } b.cargo = { f: n + (G.pink && Math.random() < 0.25 ? 1 : 0) + (G.tech.rods ? 1 : 0) + (G.tech.rods2 ? 1 : 0) + (hasR('compass') ? 1 : 0) }; if (G.tier === 2 && Math.random() < 0.4) b.cargo.t = 1; return; }
   const q = b.site; b.site = null;
   if (!q) return;
   if (s.kind === 'wood') {
@@ -1326,6 +1336,7 @@ function finishWork(s, b) {
       c[t] = (c[t] || 0) + 1;
     }
     if (Math.random() < 0.5) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
+    if (G.tech.dive2) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
     if (Math.random() < 0.1) for (let i = 0; i < 4; i++) drop(b.x, (Math.random() - 0.5) * 90, 120 + Math.random() * 50); // a lucky dive: 4 coins
     if (G.day >= 13 && !G.sack && Math.random() < 0.01) { G.sack = true; G.coinCap = 30; banner('A sack of coins', 'The diver found a sack. You can now carry 30 coins.'); snd('bell'); }
     if (Object.keys(c).length) b.cargo = c;
@@ -1389,7 +1400,7 @@ function updateHaulers(dt) {
   const wh0 = slotOf('wh'), wh = { kind: 'wh', x: wh0.lvl > 0 ? wh0.x : CX, lvl: Math.max(1, wh0.lvl) };
   const want = Math.max(0, G.idle);
   const whL = slots.filter(s => s.kind === 'wh' && s.lvl > 0), fl = G.troops.find(t => t.kind === 'tflag' && t.hp > 0), whX = whL.map(s => s.x).concat(fl ? [fl.x] : []), nearWh = x => whX.length ? whX.reduce((b, v) => Math.abs(v - x) < Math.abs(b - x) ? v : b) : CX;
-  const nded = whL.reduce((a, s) => a + s.lvl, 0);
+  const nded = whL.reduce((a, s) => a + 2 * (s.whm == null ? s.lvl : s.whm), 0);
   for (const dd of [false, true]) {
     const w2 = dd ? nded : want;
     while (haulers.filter(h => !!h.ded === dd).length < w2) haulers.push({ x: wh.x + 30, st: 'idle', job: null, cargo: null, face: 1, anim: 0, ded: dd });
@@ -2209,6 +2220,15 @@ function drawBld(s) {
     ctx.fillStyle = K['rust-deep']; ctx.fillRect(x - w / 4, top - 10, w / 2, 2);
   } else {
     ctx.fillStyle = k === 'shop' ? K['stone-deep'] : K['rust-deep']; ctx.beginPath(); ctx.moveTo(x - w / 2 - 4, top); ctx.lineTo(x, top - (k === 'yard' ? 7 : 10)); ctx.lineTo(x + w / 2 + 4, top); ctx.closePath(); ctx.fill();
+  }
+  if (k === 'wh' && lv >= 4) { // a second storey on the warehouse: a small loft at level 4, a larger one with a hoist at level 5
+    const uh = lv === 4 ? 9 : 17, uw = w * (lv === 4 ? 0.34 : 0.48), ub = top - 9, ut = ub - uh;
+    ctx.fillStyle = wallC; ctx.fillRect(x - uw / 2, ut, uw, uh + 1);
+    ctx.fillStyle = K['wood-deep']; for (let i = 1; i < (lv === 4 ? 2 : 4); i++) ctx.fillRect(x - uw / 2, ut + i * uh / (lv === 4 ? 2 : 4), uw, 1);
+    ctx.fillStyle = mix(K.stone, K.lamp, 0.45 + (G.phase === 'night' ? 0.5 : 0)); ctx.fillRect(x - 2.5, ut + 3, 5, lv === 4 ? 4 : 6);
+    ctx.fillStyle = K.rust; ctx.beginPath(); ctx.moveTo(x - uw / 2 - 4, ut); ctx.lineTo(x - uw / 4, ut - 7); ctx.lineTo(x + uw / 4, ut - 7); ctx.lineTo(x + uw / 2 + 4, ut); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = K['rust-deep']; ctx.fillRect(x - uw / 4, ut - 7, uw / 2, 1.6);
+    if (lv >= 5) { ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + uw / 2, ut + 5); ctx.lineTo(x + uw / 2 + 12, ut + 3); ctx.stroke(); ctx.strokeStyle = K.muted; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x + uw / 2 + 11, ut + 3); ctx.lineTo(x + uw / 2 + 11, ut + 12 + Math.sin(time * 1.5) * 1); ctx.stroke(); ctx.fillStyle = K.wood; ctx.fillRect(x + uw / 2 + 8.5, ut + 12 + Math.sin(time * 1.5) * 1, 5, 4); }
   }
   const rx = x + w / 2 + 3;
   if (k === 'wh') {
@@ -4602,9 +4622,9 @@ document.getElementById('vBtn').addEventListener('click', () => {
 function devSpeedBtn(on) {
   DEVSPD = on ? 2.5 : 0; const db = document.getElementById('devSpd'); db.hidden = false;
   let d5 = document.getElementById('devSpd5'); if (!d5) { d5 = document.createElement('button'); d5.id = 'devSpd5'; d5.type = 'button'; db.parentNode.appendChild(d5); }
-  const sync = () => { db.classList.toggle('on', DEVSPD === 2.5); d5.classList.toggle('on', DEVSPD === 5); db.textContent = 'Speed x2.5: ' + (DEVSPD === 2.5 ? 'on' : 'off'); d5.textContent = 'Speed x5: ' + (DEVSPD === 5 ? 'on' : 'off'); };
+  const sync = () => { db.classList.toggle('on', DEVSPD === 2.5); d5.classList.toggle('on', DEVSPD === 3.5); db.textContent = 'Speed x2.5: ' + (DEVSPD === 2.5 ? 'on' : 'off'); d5.textContent = 'Speed x3.5: ' + (DEVSPD === 3.5 ? 'on' : 'off'); };
   db.onclick = () => { DEVSPD = DEVSPD === 2.5 ? 0 : 2.5; sync(); cv.focus(); };
-  d5.onclick = () => { DEVSPD = DEVSPD === 5 ? 0 : 5; sync(); cv.focus(); };
+  d5.onclick = () => { DEVSPD = DEVSPD === 3.5 ? 0 : 3.5; sync(); cv.focus(); };
   sync();
 }
 document.getElementById('vDev').addEventListener('click', () => {
@@ -4705,7 +4725,7 @@ const costTxt = c => !c ? 'Free' : Object.keys(c).map(k => `${c[k]} ${RN[k] || k
 const ENC = [
   { g: 'Tier 1 · The Dark Sea' },
   { n: 'Lighthouse', k: 'lh', b: 'Your light on the dark sea. Everything you gather is kept here until a warehouse takes over the hauling.', lv: ['Its beam sweeps the water and burns monsters that stray close. You may only row a short way from it.', 'Opens the second stretch on both sides, so you can row farther and build more.', 'Opens the third stretch and the two upgrade trees, defence and economy. Finish both and the Great Light can be lit.'] },
-  { n: 'Warehouse', k: 'wh', b: 'The storeroom of the harbour. Haulers carry goods between huts, the warehouse and building sites.', lv: ['One dedicated hauler, 25% faster than an idle crew member.', 'A second dedicated hauler.', 'A third dedicated hauler.'], note: 'Idle crew also haul when nobody else is free, just a little slower.' },
+  { n: 'Warehouse', k: 'wh', b: 'The storeroom of the harbour. Haulers carry goods between huts, the warehouse and building sites.', lv: ['Two dedicated haulers for one crew member, 25% faster than idle crew.', 'Four dedicated haulers, two crew.', 'Six dedicated haulers, three crew.', 'Eight dedicated haulers, four crew.', 'Ten dedicated haulers, five crew.'], note: 'Idle crew also haul when nobody else is free, just a little slower.' },
   { n: 'Fishing hut', k: 'fish', b: 'Fish feed the crew every dawn. A hungry crew leaves, so never let the fish run out.', lv: ['Hire one fisher. A boat brings back 1 to 4 fish a trip.', 'Hire a second fisher.', 'Hire a third fisher.'] },
   { n: 'Salvage hut', k: 'sal', b: 'Salvage is what almost everything is built from. Salvagers row out to crates and wrecks.', lv: ['One salvager. About one trip in six brings back double, and a coin sometimes floats up from the work.', 'A second salvager.', 'A third salvager, and every trip carries one extra piece.'], note: 'A wreck holds 50 salvage. The great wreck at the old admiral grave holds 500, once the third relic is yours. Each trip has a 15% chance of bringing seaweed instead, 20% once a third is cleared and 25% after two thirds. Picked clean, a wreck grows seaweed and is linked to its nearest salvage hut, which alone can be converted into a seaweed farm.' },
   { n: 'Seaweed farm', k: 'farm', b: 'Farmers harvest the kelp that grows where wrecks once lay. Seaweed becomes rope and sails.', lv: ['One farmer.', 'A second farmer.', 'A third farmer.'], note: 'About one trip in seven also brings back a piece of salvage.' },
@@ -4717,7 +4737,7 @@ const ENC = [
   { n: 'Musket boat', k: 'tower', b: 'The backbone of your night defence. Musketeers shoot from boats parked along the line.', lv: ['A small boat with a lone musketeer.', 'A bigger boat with more guns and a quicker reload.', 'The largest boat. Needs a shipwright. After the Great Light it may get a tall mast or a searchlight.'] },
   { n: 'Net', k: 'wall', b: 'Monsters have to chew through nets before they reach anything behind them.', lv: ['A simple net.', 'Sturdier. A guard may stand on it and a lamp can be hung from it.', 'The thickest net. After the Great Light it can be reinforced.'] },
   { n: 'Sleeping ship', k: 'ship', b: 'Where the crew sleep. More bunks, more hands. It also carries the fleet call.', lv: ['Each upgrade brings 4 new sailors straight away. There is no crew limit.', '12 sailors.', '16 sailors. Then choose one path: a larger crew (6 sailors join at once) or a war room (3 more fleet slots and 1 more cannoneer slot). You still recruit the fleet at the Admiralty and Gunnery.'] },
-  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish) and salvage hooks (+1 salvage).', 'Platforms for a second guard on nets, and deep lungs for divers.'] },
+  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish), salvage hooks (+1 salvage) and deep lungs for divers.', 'Fishing rods II (another +1 fish), platforms for a second guard on nets, and lucky divers (+1 coin per dive).'] },
   { n: 'Shipwright', k: 'yard', b: 'Builds sturdier hulls and bigger sails. Required for the largest musket boats.', lv: ['Stronger hulls, which also heal your buildings.', 'Bigger sails.'] },
   { n: 'Admiralty', k: 'barr', b: 'Trains a fleet that fights beside you: musketeers and swordsmen, two per level. Hold the call to make them follow you.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the one Admiral: a heavy flagship that does not shoot, but it stays among the fleet and gives a faint glow. Fleet members near it, about twice the reach of your lantern, have 33% more health and attack 25% faster.'] },
   { n: 'Gunnery', k: 'gun', b: 'Casts cannons for the fleet. Cannoneers fire slow, heavy shots that splash.', lv: ['Train cannoneers. They need iron.'] },
