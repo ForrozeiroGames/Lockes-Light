@@ -160,7 +160,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v151</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v154</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -397,7 +397,7 @@ function newGame(tier = 1, keep = null) {
   const t2 = tier === 2;
   G = { started: false, over: false, tier, coins: t2 ? 10 : 9, day: 1, phase: 'day', t: 0, hp: 20, maxHp: 20, crew: t2 ? 6 : 4, idle: 0,
         enemies: [], arrows: [], pickups: [], parts: [], texts: [], queue: 0, spawnT: 0, spawnGap: 1, banner: null,
-        hint: !t2, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, t3: false, hot: false, lh2: 0, t3day: 0, melt: 0, cut: null, lair: { n: 0, st: 'idle' }, flag: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 760, fx: CX - 760, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
+        hint: !t2, pre: 0, preTot: 0, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, t3: false, hot: false, lh2: 0, t3day: 0, melt: 0, cut: null, lair: { n: 0, st: 'idle' }, flag: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 760, fx: CX - 760, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
   R = { s: t2 ? 10 : 0, f: t2 ? 6 : 10, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: t2 ? 3 : 1, d: t2 ? 3 : 2, v: 0, t: 0, m: 0 };
   P = { light: false, ship2: false, rowers: false, cannon: false, bigsail: false, carry: null, x: CX - 70, vx: 0, face: 1, inv: 0, bob: 0, cd: 0, aimT: 0 };
   if (keep) Object.assign(P, keep);
@@ -412,6 +412,7 @@ function newGame(tier = 1, keep = null) {
     [[-440, 'wreck', 300], [1550, 'wreck', 300], [950, 'wreck', 525], [600, 'deep', 6], [1100, 'deep', 6], [-650, 'deep', 6], [-1050, 'deep', 6]]
       .forEach(([o, k, n]) => sites.push({ x: CX + o, kind: k, stock: n, max: n, rg: 0, res: 0, order: null }));
     [-120, 140, -300, 215].forEach(o => sites.push({ x: CX + o, kind: 'crate', stock: 2, max: 2, temp: true, res: 0 }));
+    sites.push({ x: CX + 400, kind: 'chest', stock: 6, max: 6, res: 0 }); // a floating chest of coins for the opening days
     sites.push({ x: CX - 2380, kind: 'isle', res: 0 }, { x: CX + 2480, kind: 'shelter', res: 0 }, { x: ADM_X, kind: 'admiral', res: 0 }, { x: CX - 3820, kind: 'rowers', res: 0 }, { x: DK_X, kind: 'dark', res: 0 });
   } else {
     [[937, 'floe', 30], [1870, 'floe', 30], [2690, 'floe', 30], [-1145, 'wreck', 240], [-2265, 'wreck', 240], [1145, 'deep', 6], [2175, 'deep', 6], [-960, 'deep', 6], [-2480, 'deep', 6], [440, 'tree', 125], [1355, 'tree', 125]]
@@ -669,7 +670,7 @@ function treeAct(p) {
   });
 }
 function actsFor(o) {
-  const a = { space: null, q: null, e: null }, k = o.kind;
+  const a = { space: null, q: null, e: null, r: null }, k = o.kind;
   if (k === 'wreck') { a.space = plantAct(o); return a; }
   if (k === 'shelter') { if (!P.light && !P.ship2) a.space = act('lamp', { c: 10 }, 0, () => { P.light = true; addText(P.x, 54, 'You carry a light', K.lamp); }, { instant: true }); return a; }
   if (k === 'isle') { if (!P.ship2) a.space = act('up', {}, 0, () => { P.ship2 = true; P.light = false; splash(P.x, 14); banner('A new ship', 'Its lantern burns and bites the dark.'); }, { instant: true, why: P.light ? '' : 'light' }); return a; }
@@ -691,7 +692,7 @@ function actsFor(o) {
   else if (k === 'adm') { a.space = o.lvl > 0 ? trAct(o, 'tadm') : a.space; }
   else if (k === 'ship' && o.lvl > 0) { a.q = fleetAct(); }
   else if (k === 'forge') { if (o.lvl > 0 && !G.tech.expl) a.q = act('def', { c: 16, i: 6, b: 4, t: 8, h: 6 }, 5, () => { G.tech.expl = true; spark(o.x, 30, 20, '#ffb040'); banner('Explosive tips', ''); }); }
-  else if (k === 'acad' || k === 'yard') { const t = techActs(o); a.q = t[0]; a.e = t[1]; if (k === 'acad' && t[2] && !a.space) a.space = t[2]; if (k === 'yard' && o.lvl > 0 && P.carry) a.space = fitAct(o); }
+  else if (k === 'acad' || k === 'yard') { const t = techActs(o); a.q = t[0]; a.e = t[1]; if (k === 'acad') a.r = t[2]; if (k === 'yard' && o.lvl > 0 && P.carry) a.space = fitAct(o); }
   else if (k === 'lh' && o.lvl >= 3) {
     a.q = treeAct('d'); a.e = treeAct('e');
     if (G.tree.d >= 3 && G.tree.e >= 3 && !G.final) a.space = act('up', G.tier === 2 ? { c: 25, s: 14, i: 6, b: 4, p: 4, t: 10, v: 8 } : { c: 30, s: 16, i: 4, p: 4, l: 3, b: 3 }, 6, () => { G.final = true; G.maxHp += 25; G.hp = G.maxHp; o.flash = 0.6; spark(CX, 80, 40, K.gold); splash(CX, 16); banner(G.tier === 2 ? 'Aurora lamp' : 'The Great Light', 'The lighthouse blazes: a stronger beam, a tougher keep, faster mending.'); snd('relic'); });
@@ -769,7 +770,7 @@ function spawn(tiny, giant, forced) {
   const bi = left ? 0 : 1, big = !!giant;
   if (big) G.bigN[bi]++;
   const sx = t2 ? (left ? (G.t3 ? T3_LAIR + 30 : CX - 1750) : DUTCH_X) : left ? ADM_X - 40 : DK_X + 40;
-  const key = big ? (ntPickGiant(G.day) || 'sloop') : tiny ? (G.tier === 2 && Math.random() < 0.1 ? 'cabin' : 'swimmer') : ntPickNormal(G.day);
+  const key = big ? (ntPickGiant(ed()) || 'sloop') : tiny ? (G.tier === 2 && Math.random() < 0.1 ? 'cabin' : 'swimmer') : ntPickNormal(ed());
   const en = ntSpawn(key, sx + (big ? (left ? -1 : 1) * 60 : 0), { bounty: force ? 2 : 0 });
   (G.glows || (G.glows = [])).push({ x: en.x, t: 0 });
   if (giant) return;
@@ -785,11 +786,15 @@ function nearest(x, range) {
 }
 function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || (n.kind === 'tower' && n.spec === 'beam')) && n.lvl > 0 && Math.abs(n.x - s.x) < 130); }
 
+// the four easy opening nights of tier 1 are counted on top of the day number the balance is built on
+const dayN = () => G.day + (G.preTot || 0) - (G.pre || 0);
+// the day number the enemy balance runs on: tier 1 now ramps 25% slower per night (shown night 20 plays like the old night 15)
+const ed = () => G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
 function dawn() {
   if (G.tier === 2) for (const q of sites) if (q.kind === 'floe') q.stock = Math.min(q.max, q.stock + 14);
   snd('dawn'); G.queue = 0; G.tinyQ = 0; G.giants = [];
   // a floating crate of salvage (3) may drift in on each side, 20% per night
-  for (const sd of [-1, 1]) if (Math.random() < 0.2) sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'crate', stock: 3, max: 3, temp: true, res: 0 }); G.fog = false; G.green = false; G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
+  for (const sd of [-1, 1]) if (Math.random() < 0.2) sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'crate', stock: 3, max: 3, temp: true, res: 0 }); G.fog = false; G.green = false; if (G.pre > 0) G.pre--; else G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
   if (G.day === 6) for (let i = G.crew + sites.filter(q => q.kind === 'cast').length; i < 8; i++) { const sd = Math.random() < 0.5 ? -1 : 1; sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 }); }
   G.cloudy = Math.random() < 0.5; G.shoot = false;
   G.pink = G.nextPink && !G.t3; G.hot = G.t3 && G.nextPink; G.nextPink = false; G.dayLen = DAY + (G.pink ? 10 : 0) + (hasR('glass') ? 12 : 0);
@@ -818,7 +823,7 @@ function dawn() {
   if (G.tree.e >= 3 && tax > 0) { gainCoins(tax); msg += ` Harbour tax +${tax}.`; }
   G.hp = Math.min(G.maxHp, G.hp + 4);
   planRafts();
-  banner(G.hot ? `Day ${G.day} - scorching dawn` : `Day ${G.day}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
+  banner(G.hot ? `Day ${dayN()} - scorching dawn` : `Day ${dayN()}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
 }
 const DAYF = [1, 0.45, 0.5, 0.6, 0.75, 0.85];
 const amtF = d => d < 8 ? 0.6 : d < 11 ? 0.8 : d < 14 ? 0.9 : 1;
@@ -862,7 +867,7 @@ function giveRelic() {
 function spawnGuards(tag, home, smalls, bigs, boss) {
   const bonus = tag === 'dk' ? [3, 10] : tag === 'lair' ? [6, 16] : [0, 0], k = G.sp ? G.sp.k : 0;
   for (let i = 0; i < smalls + bigs; i++) {
-    const big = i >= smalls, key = big ? (ntPickGiant(G.day) || 'sloop') : (Math.random() < 0.4 ? 'swimmer' : ntPickNormal(G.day));
+    const big = i >= smalls, key = big ? (ntPickGiant(ed()) || 'sloop') : (Math.random() < 0.4 ? 'swimmer' : ntPickNormal(ed()));
     const e = ntSpawnGuard(key, tag, home, home + (Math.random() - 0.5) * 260, big, bonus); splash(e.x, 8);
   }
   const bk = !boss ? null : tag === 'lair' ? (k === 2 ? 'flag' : null) : tag === 'adm' ? (G.tier === 2 ? 'barque' : 'galleon') : (G.tier === 2 ? 'frigate' : 'mother');
@@ -955,7 +960,7 @@ function lairAct() {
   return act('storm', {}, 0, () => { L.st = 'fight'; startSpecial('lair', L.n, `Ring the beacon (${L.n + 1} of 3)`); }, { instant: true });
 }
 function win() {
-  G.won = true; snd('dawn'); saveBest(G.day); if (G.tier === 2) { startCut(); return; } banner('The light is restored', 'Step inside the lighthouse.'); saveGame(false);
+  G.won = true; snd('dawn'); saveBest(dayN()); if (G.tier === 2) { startCut(); return; } banner('The light is restored', 'Step inside the lighthouse.'); saveGame(false);
 }
 /* ---------- tier 3: the light returns, the ice melts, the sun comes up ---------- */
 const ease = x => x * x * (3 - 2 * x);
@@ -988,9 +993,9 @@ function giveFlagship(q) {
 }
 function winOld() {
   G.won = true; G.over = true; snd('dawn'); clearSave(); refreshCont();
-  saveBest(G.day);
+  saveBest(dayN());
   document.getElementById('vTitle').textContent = 'The light is restored';
-  document.getElementById('vText').textContent = `The old lighthouse burns again and the sea falls quiet. You did it in ${G.day} ${G.day === 1 ? "day" : "days"}.` + (G.tier === 2 ? ' The drowned fleet sinks back into silence and the fleet comes home.' : '');
+  document.getElementById('vText').textContent = `The old lighthouse burns again and the sea falls quiet. You did it in ${dayN()} ${dayN() === 1 ? "day" : "days"}.` + (G.tier === 2 ? ' The drowned fleet sinks back into silence and the fleet comes home.' : '');
   document.getElementById('vList').hidden = true;
   document.getElementById('vBtn').textContent = 'Play again';
   document.getElementById('veil').hidden = false;
@@ -1308,7 +1313,7 @@ function arrive(s, b, dock) {
   b.st = 'work'; b.t = b.work; b.t0 = b.work;
   if (s.kind === 'dive') splash(b.x, 6);
 }
-const fishHaul = () => { const r = Math.random(); return r < 0.5 ? 1 : r < 0.8 ? 2 : r < 0.95 ? 3 : 4; };
+const fishHaul = () => { const r = Math.random(); return r < 0.3 ? 1 : r < 0.63 ? 2 : r < 0.88 ? 3 : 4; };
 const haul1 = () => { const r = Math.random(); return r < 0.01 ? 3 : r < 0.16 + (G.pink ? 0.25 : 0) ? 2 : 1; };
 function finishWork(s, b) {
   b.st = 'back';
@@ -1513,7 +1518,7 @@ function sweepHit(e, lx) {
     const a0 = th + s2 * Math.PI, f = Math.max(0, Math.sin(a0)); if (f < 0.08) continue;
     const pw = 2.5 + 88 * Math.pow(f, 0.8);
     if (Math.abs(Math.cos(a0) * reach - dx) < pw * 0.7) {
-      e.bs = time + 2.5; const q = ntUnit(G.day) * 0.34 * (e.nt && NT[e.nt].big ? 0.5 : 1); dstat('lighthouse sweep', q, e); e.hp -= q; e.flash = Math.max(e.flash, 0.12); spark(e.x, 12, 3, K.lamp); return;
+      e.bs = time + 2.5; const q = ntUnit(ed()) * 0.34 * (e.nt && NT[e.nt].big ? 0.5 : 1); dstat('lighthouse sweep', q, e); e.hp -= q; e.flash = Math.max(e.flash, 0.12); spark(e.x, 12, 3, K.lamp); return;
     }
   }
 }
@@ -1543,12 +1548,17 @@ function update(dt) {
     if (G.t >= G.dayLen) {
       G.nextPink = Math.random() < 0.15;
       G.shoot = Math.random() < 0.2; G.shootT = 6 + Math.random() * (NIGHT - 18); G.shx = 0.1 + Math.random() * 0.5; G.shy = 0.05 + Math.random() * 0.25;
-      G.green = G.day >= 11 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0; G.bigN = [0, 0];
-      snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + G.day * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(G.day, 5)] * 1.15 * amtF(G.day) * (1 + 0.12 * nRel()) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (G.day <= 3 ? 1.5 : G.day <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4; G.gT = 0; G.giants = planGiants(G.queue, G.day);
+      G.green = ed() >= 11 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0; G.bigN = [0, 0];
+      snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + ed() * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(Math.round(ed()), 5)] * 1.15 * amtF(ed()) * (1 + 0.12 * nRel()) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (ed() <= 3 ? 1.5 : ed() <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4; G.gT = 0; G.giants = planGiants(G.queue, ed());
+      if (G.pre > 0 && G.tier === 1) { // opening nights: 1-2, 3-4, then a little under the old first night
+        const pn = G.preTot - G.pre + 1;
+        G.queue = pn === 1 ? 1 + (Math.random() < 0.5 ? 1 : 0) : pn === 2 ? 3 + (Math.random() < 0.5 ? 1 : 0) : Math.max(1, Math.round(G.queue * (pn === 3 ? 0.8 : 0.9)));
+        G.spawnGap = 30 / G.queue; G.tinyQ = pn <= 2 ? 0 : Math.ceil(G.queue * 1.5); G.tinyGap = 40 / Math.max(1, G.tinyQ); G.giants = [];
+      }
       G.fog = G.day >= 2 && Math.random() < 0.35;
       if (G.tier === 2) { G.fog = false; G.cold = G.day >= 3 && !G.t3 && Math.random() < 1 / 3; }
       const quiet = G.tier === 2 && (G.day < 3 || (G.t3 && G.day < G.t3day + 2)); if (quiet) { G.queue = 0; G.tinyQ = 0; G.giants = []; G.fog = false; G.green = false; }
-      if (quiet) banner(`Night ${G.day}`, ''); else if (G.cold) banner(`Cold night ${G.day}`, ''); else banner(G.green ? `Green night ${G.day}` : `Night ${G.day}`, G.green ? 'The sea glows sick green. More of them, and a great one.' : G.fog ? 'Fog rolls in. Musketeers see less.' : 'Something stirs in the deep. They come from both sides.');
+      if (quiet) banner(`Night ${dayN()}`, ''); else if (G.cold) banner(`Cold night ${dayN()}`, ''); else banner(G.green ? `Green night ${dayN()}` : `Night ${dayN()}`, G.green ? 'The sea glows sick green. More of them, and a great one.' : G.fog ? 'Fog rolls in. Musketeers see less.' : 'Something stirs in the deep. They come from both sides.');
     }
   } else {
     if (G.queue > 0) {
@@ -1586,6 +1596,14 @@ function update(dt) {
     if (q.kind === 'deep') { q.rg += dt; if (q.rg > 25) { q.rg = 0; if (q.stock < q.max) q.stock++; } }
     else if (q.kind === 'kelp') { q.rg += dt; if (q.rg > 12) { q.rg = 0; if (q.stock < q.max) q.stock++; } }
     else if (q.kind === 'crate' && Math.abs(q.x - P.x) < 22) { R.s += q.stock; addText(q.x, 40, `+${q.stock}`, K.lamp); q.gone = true; }
+    else if (q.kind === 'chest') {
+      if (q.warn > 0) q.warn -= dt;
+      if (Math.abs(q.x - P.x) < 26) {
+        const take = Math.min(q.stock, Math.max(0, (G.coinCap || 10) - G.coins));
+        if (take > 0) { G.coins += take; q.stock -= take; addText(q.x, 44, `+${take}`, K.gold); spark(q.x, 14, 10, K.gold); snd('bell'); if (q.stock <= 0) q.gone = true; }
+        else if (!(q.warn > 0)) { addText(q.x, 44, 'Coins full', K.muted); q.warn = 2; }
+      }
+    }
     else if (q.kind === 'cast' && Math.abs(q.x - P.x) < 26) { addText(q.x, 50, 'Saved!', K.good); sendSailor(q.x, CX, () => { G.crew++; addText(CX, 50, '+1', K.good); }); q.gone = true; }
     stepOrder(q, dt);
   }
@@ -2369,6 +2387,15 @@ function drawSites() {
     } else if (q.kind === 'crate') {
       ctx.save(); ctx.translate(q.x, wy - 1 + Math.sin(time * 1.6 + q.x) * 1.2); ctx.rotate(Math.sin(time + q.x) * 0.08);
       ctx.fillStyle = K.wood; ctx.fillRect(-6, -9, 12, 10); ctx.fillStyle = K['wood-deep']; ctx.fillRect(-6, -5, 12, 1.5); ctx.fillRect(-1, -9, 2, 10);
+      ctx.restore();
+    } else if (q.kind === 'chest') {
+      ctx.save(); ctx.translate(q.x, wy - 1 + Math.sin(time * 1.4 + q.x) * 1.4); ctx.rotate(Math.sin(time * 0.9 + q.x) * 0.06);
+      ctx.fillStyle = mix(K['wood-deep'], K.ink, 0.35); ctx.fillRect(-12, -9, 24, 11);
+      ctx.beginPath(); ctx.moveTo(-12, -9); ctx.bezierCurveTo(-12, -24, 12, -24, 12, -9); ctx.closePath(); ctx.fillStyle = K.wood; ctx.fill();
+      ctx.fillStyle = K['gold-deep']; for (const bx of [-8.5, 5.9]) { ctx.beginPath(); ctx.moveTo(bx, 2); ctx.lineTo(bx, -9); ctx.lineTo(bx, -17.2 + Math.abs(bx) * 0.3); ctx.lineTo(bx + 2.6, -17.2 + Math.abs(bx) * 0.3); ctx.lineTo(bx + 2.6, 2); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle = K.ink; ctx.fillRect(-12, -9.7, 24, 1.3); ctx.fillStyle = K.gold; ctx.fillRect(-12, 0.2, 24, 1.8);
+      ctx.fillStyle = K.gold; ctx.fillRect(-3, -12, 6, 7); ctx.fillStyle = K.ink; ctx.beginPath(); ctx.arc(0, -9.4, 1.1, 0, 7); ctx.fill(); ctx.fillRect(-0.5, -9.4, 1, 2.6);
+      const gl = Math.max(0, Math.sin(time * 2.2 + q.x)); if (gl > 0.2) { ctx.globalAlpha = gl; ctx.fillStyle = K.bone; ctx.fillRect(8, -23, 1.4, 4); ctx.fillRect(6.7, -21.7, 4, 1.4); ctx.globalAlpha = 1; }
       ctx.restore();
     } else if (q.kind === 'cast') {
       ctx.save(); ctx.translate(q.x, wy);
@@ -3608,7 +3635,7 @@ function drawPrompts() {
     }
     else {
       const a = actsFor(o);
-      for (const key of ['space', 'q', 'e']) {
+      for (const key of ['space', 'q', 'e', 'r']) {
         const act = a[key]; if (!act) continue;
         if (act.why && (act.why === 'yard' || act.why.startsWith('lh'))) continue;
         const rw = act.why ? { key, icon: act.icon, why: shortWhy(act.why) } : { key, icon: act.icon, items: itemsOf(act.cost, null, act.instant) };
@@ -3672,8 +3699,8 @@ function drawHud() {
   ctx.fillStyle = K.ink; ctx.fillRect(rx - kw + 46, 18, 62, 10);
   ctx.fillStyle = G.hp / G.maxHp > 0.35 ? K.good : K.foe; ctx.fillRect(rx - kw + 46, 18, 62 * Math.min(1, G.hp / G.maxHp), 10);
   let msg;
-  if (G.phase === 'day') msg = `Day ${G.day} · dusk in ${Math.ceil(G.dayLen - G.t)}s`;
-  else { const left = G.queue + G.tinyQ + G.enemies.filter(e => !e.sink && !e.guard).length; msg = left > 0 ? `Night ${G.day}${G.fog ? ' · fog' : ''}${G.green ? ' · green' : ''}` : `Dawn in ${Math.ceil(NIGHT - G.t)}s`; }
+  if (G.phase === 'day') msg = `Day ${dayN()} · dusk in ${Math.ceil(G.dayLen - G.t)}s`;
+  else { const left = G.queue + G.tinyQ + G.enemies.filter(e => !e.sink && !e.guard).length; msg = left > 0 ? `Night ${dayN()}${G.fog ? ' · fog' : ''}${G.green ? ' · green' : ''}` : `Dawn in ${Math.ceil(NIGHT - G.t)}s`; }
   if (G.sp) msg = G.sp.run ? `Wave ${Math.max(1, G.sp.wi)} of ${G.sp.waves.length}` : `The night comes in ${Math.ceil(Math.max(0, G.sp.pre))}s`;
   ctx.font = `600 12px ${FD}`; ctx.textAlign = 'center'; const mw = ctx.measureText(msg).width + 22;
   chipBox(rx - mw, 42, mw); ctx.fillStyle = G.phase === 'night' ? K.foe : K.bone; ctx.fillText(msg, rx - mw / 2, 55.5);
@@ -3682,7 +3709,7 @@ function drawHud() {
     ctx.globalAlpha = a; ctx.font = `700 30px ${FD}`; ctx.textAlign = 'center'; outlined(b.a, VW / 2, waterY * 0.42 + 34, K.bone);
     ctx.font = `500 13px ${FD}`; outlined(b.b, VW / 2, waterY * 0.42 + 60, K.bone); ctx.globalAlpha = 1;
   }
-  if (G.hint && G.day === 1 && G.phase === 'day') {
+  if (G.hint && G.day === 1 && (G.pre || 0) === (G.preTot || 0) && G.phase === 'day') {
     ctx.font = `500 12px ${FD}`; ctx.textAlign = 'center';
     outlined(TOUCH ? 'Drag left to row. Tap to fill a diamond with coins.' : 'Row over crates for salvage. Space on a diamond fills its coins.', VW / 2, VH - 16, K.bone);
   }
@@ -4105,7 +4132,7 @@ function ntPickGiant(n) { const a = []; if (n >= 11) a.push('sloop'); if (n >= 1
 function ntPickSmall(n) { if (Math.random() < 0.4) return 'swimmer'; return ntPickNormal(n); }
 const ntSkinNow = () => G.testEnv ? NTS.skin : G.t3 ? 'burning' : G.tier === 2 ? 'frozen' : 'dark';
 function ntSpawn(key, x, o) {
-  const t = NT[key], n = G.day || 1, skin = (o && o.skin) || ntSkinNow(), sk = NT_SK[skin] || NT_SK.dark, live = !G.testEnv;
+  const t = NT[key], n = ed() || 1, skin = (o && o.skin) || ntSkinNow(), sk = NT_SK[skin] || NT_SK.dark, live = !G.testEnv;
   const dd = ntDD(skin), rs = live ? 1 + 0.2 * nRel() : 1, nr = live ? nRel() : (n > 29 ? 3 : 2);
   const sx = live ? (1 + 0.06 * nRel()) * (G.tier === 2 ? (G.t3 ? 1.6 : 1) : 1.15) : 1;
   const hp = (t.gm ? t.gm * (24 + 10 * nr) : t.hp * ntUnit(n) * rs) * sk.hp * dd, d = x < CX ? 1 : -1, df = ntDF(n) * sk.dm * dd;
@@ -4174,7 +4201,7 @@ function ntDie(e, quiet) {
   for (let i = 0; i < nc; i++) if (Math.random() < Math.min(1, p)) { G.coinGot = (G.coinGot || 0) + 1; if (!G.testEnv) drop(e.x, (Math.random() - 0.5) * 90, 120 + Math.random() * 40); }
 }
 function ntExplode(e) {
-  const R = 110, sk = NT_SK[e.skin].dm, uf = ntUnit(G.day); (G.ntFx || (G.ntFx = [])).push({ kind: 'boom', x: e.x, t: 0, dur: 0.9, R }); snd('thud', e.x, 0);
+  const R = 110, sk = NT_SK[e.skin].dm, uf = ntUnit(ed()); (G.ntFx || (G.ntFx = [])).push({ kind: 'boom', x: e.x, t: 0, dur: 0.9, R }); snd('thud', e.x, 0);
   for (const s of slots) if (s.lvl > 0 && s.kind !== 'lh' && Math.abs(s.x - e.x) < R) { const f = 1 - Math.abs(s.x - e.x) / R; ntHurtSlot(s, 0.6 * maxHp(s) * f * sk); }
   if (Math.abs(CX - e.x) < R) ntHurt('lh', 4 * (1 - Math.abs(CX - e.x) / R) * sk);
   for (const o of G.troops) if (o.hp > 0 && Math.abs(o.x - e.x) < R) { const f = 1 - Math.abs(o.x - e.x) / R; o.hp -= 14 * f * sk; o.flash = 0.2; }
@@ -4538,6 +4565,7 @@ addEventListener('keydown', e => {
     if (SPACE.includes(k)) doKey('space');
     else if (k === 'e' || k === 'E') doKey('e');
     else if (k === 'q' || k === 'Q') doKey('q');
+    else if (k === 'r' || k === 'R') doKey('r');
     if (k === 'p' || k === 'P' || k === 'Escape') togglePause();
     if (k === 'v' || k === 'V') toggleCall();
     if (k === 'm' || k === 'M') toggleMute();
@@ -4550,10 +4578,10 @@ addEventListener('keydown', e => {
       if (k === 'x' || k === 'X') { R.s += 20; addText(P.x, 54, '+20 salvage', K.lamp); }
       if (k === 'f' || k === 'F') { R.f += 20; addText(P.x, 54, '+20 fish', K['surf-d']); }
       if (k === 'z' || k === 'Z') { R.p += 5; R.i += 5; R.b += 5; R.h += 3; addText(P.x, 54, '+exotics', K.bone); }
-      if (k === 'r' || k === 'R') { R.w += 10; R.r += 4; R.l += 4; R.d += 3; addText(P.x, 54, '+plants, rope, sails', K.good); }
+      if (k === 'k' || k === 'K') { R.w += 10; R.r += 4; R.l += 4; R.d += 3; addText(P.x, 54, '+plants, rope, sails', K.good); }
     }
   }
-  if (G.started && !G.over && [...LEFT, ...RIGHT, ...UP, ...SPACE, 'q', 'Q', 'e', 'E'].includes(k)) e.preventDefault();
+  if (G.started && !G.over && [...LEFT, ...RIGHT, ...UP, ...SPACE, 'q', 'Q', 'e', 'E', 'r', 'R'].includes(k)) e.preventDefault();
 });
 addEventListener('keyup', e => {
   keys.s = e.shiftKey;
@@ -4601,19 +4629,19 @@ function drawStick() {
 
 function refreshCont() {
   const d = readSave(), b = document.getElementById('vCont');
-  b.hidden = !d; if (d) b.textContent = `Continue (day ${d.day})`;
+  b.hidden = !d; if (d) b.textContent = `Continue (day ${d.day + ((d.g && d.g.preTot) || 0) - ((d.g && d.g.pre) || 0)})`;
 }
 document.getElementById('vCont').addEventListener('click', () => {
   if (!loadGame()) return;
   paused = false; document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false;
-  banner(`Day ${G.day}`, 'Welcome back.'); cv.focus();
+  banner(`Day ${dayN()}`, 'Welcome back.'); cv.focus();
 });
 refreshCont();
 const svb = document.getElementById('bSv');
 svb.addEventListener('click', () => { saveGame(true); svb.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(false); });
 document.getElementById('vBtn').addEventListener('click', () => {
-  newGame(); G.started = true; paused = false;
+  newGame(); G.started = true; paused = false; G.pre = G.preTot = 4;
   document.getElementById('veil').hidden = true;
   document.getElementById('vList').hidden = false;
   banner('Day 1', 'A red dawn. Row to the floating crates for salvage.');
