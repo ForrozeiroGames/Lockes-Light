@@ -160,7 +160,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v156</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v157</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -296,6 +296,8 @@ const limits = () => LIM[Math.min(3, Math.max(1, slots ? slots[0].lvl : 1))];
 /* tier 3: every day is scorching, so the economy yields less */
 const heatN = n => { if (!G || !G.t3 || !G.hot || G.phase !== 'day') return n; const m = n * T3_HEAT; return Math.floor(m) + (Math.random() < m - Math.floor(m) ? 1 : 0); };
 const finalMul = () => G.final ? 1.25 : 1;
+// team attack speed: the tech bonus, and in tier 1 a 0.7x slowdown for the whole crew
+const atkM = () => (G.atkX || 1) * (G.tier === 1 ? 0.7 : 1);
 const beamIdx = () => Math.max(hasR('light') ? 1 : 0, G.tree.d >= 3 ? 2 : G.tree.d >= 1 ? 1 : 0);
 
 /* ---------- state ---------- */
@@ -765,7 +767,7 @@ function spawn(tiny, giant, forced) {
   if (G.noSpawn) { if (giant) return; if (tiny) G.tinyQ--; else G.queue--; return; }
   const t2 = G.tier === 2, wantL = t2 ? (G.nest || nRel() >= 3) : nRel() < 3, wantR = t2 ? (!G.t3 && nRel() < 3) : !G.won;
   if (!wantL && !wantR) { if (giant) return; if (tiny) G.tinyQ--; else G.queue--; return; }
-  const left = wantL && wantR ? Math.random() < 0.5 : wantL, rs = 1 + 0.2 * nRel();
+  const left = wantL && wantR ? Math.random() < (t2 ? 1 / 2.15 : 0.5) : wantL, rs = 1 + 0.2 * nRel();
   const force = !!forced;
   if (!G.bigN) G.bigN = [0, 0];
   const bi = left ? 0 : 1, big = !!giant;
@@ -790,7 +792,7 @@ function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || 
 // the four easy opening nights of tier 1 are counted on top of the day number the balance is built on
 const dayN = () => G.day + (G.preTot || 0) - (G.pre || 0);
 // the day number the enemy balance runs on: tier 1 now ramps 25% slower per night (shown night 20 plays like the old night 15)
-const ed = () => G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
+const ed = () => G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 2 / 3) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
 function dawn() {
   if (G.tier === 2) for (const q of sites) if (q.kind === 'floe') q.stock = Math.min(q.max, q.stock + 14);
   snd('dawn'); G.queue = 0; G.tinyQ = 0; G.giants = [];
@@ -1024,7 +1026,7 @@ function updateTroops(dt) {
   G.troops.forEach((t, i) => {
     const adm = admT && t.kind !== 'tadm' && Math.abs(t.x - admT.x) <= ADM_AURA;
     if (t.kind !== 'tadm') { if (adm && !t.boost) { t.boost = true; t.max *= 1.33; t.hp *= 1.33; } else if (!adm && t.boost) { t.boost = false; t.max /= 1.33; t.hp = Math.min(t.hp, t.max); } }
-    t.anim += dt; t.cd -= dt * (G.cheat ? 5 : 1) * (G.atkX || 1) * (adm ? 1.25 : 1); t.lunge = Math.max(0, t.lunge - dt);
+    t.anim += dt; t.cd -= dt * (G.cheat ? 5 : 1) * atkM() * (adm ? 1.25 : 1); t.lunge = Math.max(0, t.lunge - dt);
     const rng = t.kind === 'tflag' ? 825 : t.kind === 'tadm' ? 360 : t.kind === 'tcan' ? 330 : t.kind === 'tarch' ? 250 : 130, en = nearest(t.x, rng);
     let tx = G.call ? P.x - P.face * (36 + i * 20) : t.kind === 'tadm' && others.length ? others.reduce((a, o) => a + o.x, 0) / others.length : t.home + t.ofs;
     if (t.kind === 'tmel' && en && (G.call || Math.abs(en.x - t.home) < 230)) tx = en.x - Math.sign(en.x - t.x) * 12;
@@ -1245,7 +1247,10 @@ function vetLoot(s, mode) {
     if (ch(0.2 * m)) add('b', 1);
     if (ch(0.4 * k2)) add('r', 1);
     if (ch(0.15 * m)) add('l', 1);
-    if (ch(0.12 * m) && G.crew < crewCap()) { G.crew++; addText(s.x, sh(s) + 44, 'A survivor!', K.good); }
+  }
+  { // every trip brings home at least one survivor: 1 (57%), 2 (33%) or 3 (10%)
+    const r2 = rn(), want = r2 < 0.1 ? 3 : r2 < 0.43 ? 2 : 1, got2 = Math.max(0, Math.min(want, crewCap() - G.crew));
+    if (got2 > 0) { G.crew += got2; addText(s.x, sh(s) + 44, got2 > 1 ? `${got2} survivors!` : 'A survivor!', K.good); }
   }
   spark(s.x, 24, big ? 24 : 10, K.gold); snd('pay');
 }
@@ -1389,7 +1394,7 @@ function harpBoats(s, dt) {
     let home = s.x + (DOCK[i] || 0);
     const net = slots.filter(n => n.kind === 'wall' && n.lvl > 0 && n.side === s.side).sort((a, b) => Math.abs(b.x - CX) - Math.abs(a.x - CX))[0];
     if (net) home = net.x - s.side * (16 + (i % 6) * 15);
-    b.anim += dt; b.cd = Math.max(0, b.cd - dt * (G.cheat ? 5 : 1) * (G.atkX || 1)); b.stab = Math.max(0, (b.stab || 0) - dt);
+    b.anim += dt; b.cd = Math.max(0, b.cd - dt * (G.cheat ? 5 : 1) * atkM()); b.stab = Math.max(0, (b.stab || 0) - dt);
     if (b.hp <= 0) { b.x = home; if (G.phase === 'day' && !G.enemies.length) b.hp = 12 + (G.tech.hull ? 6 : 0); return; }
     const gap = home - b.x;
     if (Math.abs(gap) > 2) { b.x += Math.sign(gap) * Math.min(Math.abs(gap), 80 * dt); b.face = Math.sign(gap); }
@@ -1540,8 +1545,8 @@ function update(dt) {
   if (STX) { stxStep(dt); if (STX.t > 12) STX = null; }
   G.t += dt; G._dt = dt;
   if (G.tier === 2) for (const s of slots) { if (s.kind === 'vet' && s.lvl > 0) updateVet(s, dt); if (s.kind === 'expl' && s.lvl > 0) updateExpl(s, dt); }
-  if (P.cannon) { P.ccd = (P.ccd || 0) - dt * (G.cheat ? 5 : 1) * (G.atkX || 1); if (P.ccd <= 0) { const t = nearest(P.x, 200); if (t) { P.ccd = 2.4; snd('hit', P.x, 60); spark(P.x + P.face * 12, 8, 6, K.bone); G.arrows.push({ x: P.x + P.face * 12, y: 10, t, dmg: 3, ball: true, ang: 0 }); } else P.ccd = 0.3; } }
-  P.inv = Math.max(0, P.inv - dt); P.cd = Math.max(0, P.cd - dt * (G.cheat ? 5 : 1) * (G.atkX || 1)); P.aimT = Math.max(0, P.aimT - dt);
+  if (P.cannon) { P.ccd = (P.ccd || 0) - dt * (G.cheat ? 5 : 1) * atkM(); if (P.ccd <= 0) { const t = nearest(P.x, 200); if (t) { P.ccd = 2.4; snd('hit', P.x, 60); spark(P.x + P.face * 12, 8, 6, K.bone); G.arrows.push({ x: P.x + P.face * 12, y: 10, t, dmg: 3, ball: true, ang: 0 }); } else P.ccd = 0.3; } }
+  P.inv = Math.max(0, P.inv - dt); P.cd = Math.max(0, P.cd - dt * (G.cheat ? 5 : 1) * atkM()); P.aimT = Math.max(0, P.aimT - dt);
   G.fogA += ((G.fog ? 1 : 0) - G.fogA) * Math.min(1, dt * 0.7);
   updateLife(dt); updateTroops(dt); endChecks();
 
@@ -1702,7 +1707,7 @@ function update(dt) {
     if (s.kind !== 'tower' || s.spec2 !== 'sniper' || s.lvl < 1 || s.hp <= 0 || !(s.sn > 0)) continue;
     s.snf = Math.max(0, (s.snf || 0) - dt); const sc = s.scd || (s.scd = [0, 0]);
     for (let i = 0; i < s.sn; i++) {
-      sc[i] -= dt * (G.cheat ? 5 : 1) * (G.atkX || 1);
+      sc[i] -= dt * (G.cheat ? 5 : 1) * atkM();
       if (sc[i] > 0) continue;
       const rng = (G.fog && !lampNear(s) ? 135 : 290) * 2.5; let t = null, bh = -1;
       for (const e of G.enemies) if (e.hp > 0 && !e.sink && Math.abs(e.x - s.x) < rng && e.hp > bh) { bh = e.hp; t = e; }
@@ -1716,7 +1721,7 @@ function update(dt) {
   // musket boats and the lighthouse flare
   for (const s of slots) {
     if (s.kind !== 'tower' || s.lvl < 1 || !s.tm) continue;
-    s.cd -= dt * (G.cheat ? 5 : 1) * (G.atkX || 1);
+    s.cd -= dt * (G.cheat ? 5 : 1) * atkM();
     if (s.cd <= 0) {
       const t = nearest(s.x, G.fog && !lampNear(s) ? 135 : 290);
       if (t) { s.aim = t.x < s.x ? -1 : 1; { // each musketeer fires from where he stands: the nest on top, then front and back on deck
@@ -4140,7 +4145,7 @@ function ntSpawn(key, x, o) {
   const t = NT[key], n = ed() || 1, skin = (o && o.skin) || ntSkinNow(), sk = NT_SK[skin] || NT_SK.dark, live = !G.testEnv;
   const dd = ntDD(skin), rs = live ? 1 + 0.2 * nRel() : 1, nr = live ? nRel() : (n > 29 ? 3 : 2);
   const sx = live ? (1 + 0.06 * nRel()) * (G.tier === 2 ? (G.t3 ? 1.6 : 1) : 1.15) : 1;
-  const hp = (t.gm ? t.gm * (24 + 10 * nr) : t.hp * ntUnit(n) * rs) * sk.hp * dd, d = x < CX ? 1 : -1, df = ntDF(n) * sk.dm * dd;
+  const hp = (t.gm ? t.gm * (24 + 10 * nr) : t.hp * ntUnit(n) * rs) * sk.hp * dd * (t.gd ? 4 : t.big ? 2 : 1), d = x < CX ? 1 : -1, df = ntDF(n) * sk.dm * dd;
   const e = Object.assign({ x, hp, max: hp, nt: key, big: !!t.big, tiny: key === 'swimmer' || key === 'cabin', d, face: d, anim: Math.random() * 6, flash: 0, lunge: 0, cd: 0.6, sink: 0, sp: 0.7 * (48 + Math.min(30, n * 3)) * t.sp * sk.sp * dd * sx, df, dmg: (t.dmg || 0.5) * 0.5 * df, st: 'go', t0: 0, shot: 0, fireT: 0, passed: [] }, o, { skin });
   G.enemies.push(e); splash(x, 6); return e;
 }
@@ -4352,7 +4357,7 @@ function ntGuard(e, dt) {
 function ntSpawnGuard(key, tag, home, x, big, bonus) {
   const n = nRel(), sk = NT_SK[ntSkinNow()], bn = bonus || [0, 0], t = NT[key];
   const e = ntSpawn(key, x, { guard: tag, home, prov: !!(G.sp && G.sp.run), seed: Math.random() * 6, bounty: big ? 1 : 0 });
-  if (!t.gm) { const base = big ? 24 + 10 * n + bn[1] : 6 + 3 * n + bn[0]; e.hp = e.max = base * (big ? t.hp / 6 : t.hp) * sk.hp * ntDD(); e.sp = ((big ? 36 : 50) + n * 4) * t.sp * sk.sp; }
+  if (!t.gm) { const base = big ? 24 + 10 * n + bn[1] : 6 + 3 * n + bn[0]; e.hp = e.max = base * (big ? t.hp / 6 : t.hp) * sk.hp * ntDD() * (t.big ? 2 : 1); e.sp = ((big ? 36 : 50) + n * 4) * t.sp * sk.sp; }
   else e.sp = 22 * sk.sp;
   e.cd = 0.6 + Math.random(); return e;
 }
