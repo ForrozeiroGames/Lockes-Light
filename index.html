@@ -160,7 +160,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v154</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v156</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -595,7 +595,7 @@ const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark2' && G.t3 ? 128 
 const ruinGone = k => { const q = sites.find(r => r.kind === 'ruin' && r.k === k); return !q || q.gone; };
 const visible = s => s.lvl > 0 || (s.req <= lhLvl() && (!s.dep || s.dep.lvl > 0) && (s.ruin == null || ruinGone(s.ruin)) && !(s.r3 && nRel() < 3) && !(s.kind === 'expl' && G.lost) && !(s.t3 && !G.t3));
 const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark' || (q.kind === 'dutch' && !q.gone && !dutchOut()) || (q.kind === 'beacon' && G.t3 && !G.over) || (q.kind === 'wheel' && G.t3 && !q.taken && ruinGone(9)) || (q.kind === 'dark2' && q.x >= G.front - 20) || (q.kind === 'ruin' && !q.gone && q.x >= G.front - 6 && (!q.t3 || G.t3)) || (q.kind === 'icebound' && !q.taken) || (q.kind === 'sunken' && !q.taken && ruinGone(3))));
-const whyText = w => w === 'raider' ? 'Needs a ruin raider' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'flag' ? 'Bring the Flying Dutchman' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
+const whyText = w => w === 'raider' ? 'Needs a ruin raider' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'flag' ? 'Bring the Flying Dutchman' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w === 'gl' ? (G.tier === 2 ? 'Needs the Aurora lamp' : 'Needs the Great Light') : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
 
 function nearObj(range = 36) {
   let b = null, bd = range;
@@ -614,7 +614,8 @@ function upAct(s) {
   if (s.lvl >= maxLvl(s)) return null;
   const n = s.lvl + 1, cost = costTab(s)[n];
   let why = '';
-  if (s.kind !== 'lh' && n > lhLvl()) why = 'lh' + n;
+  if (s.kind === 'wh' && n >= 4) { if (!G.final) why = 'gl'; }
+  else if (s.kind !== 'lh' && n > lhLvl()) why = 'lh' + n;
   else if (s.kind === 'tower' && n === 3 && slotOf('yard') && slotOf('yard').lvl < 1) why = 'yard';
   return act('up', cost, 3 + n * 1.2, () => { s.lvl = n; s.hp = maxHp(s); s.flash = 0.3; if (s.kind === 'lh') G.hp = Math.min(G.maxHp, G.hp + 6); if (s.kind === 'ship') shipCrew(4); }, { why });
 }
@@ -2246,6 +2247,10 @@ function drawBld(s) {
     ctx.fillStyle = mix(K.stone, K.lamp, 0.45 + (G.phase === 'night' ? 0.5 : 0)); ctx.fillRect(x - 2.5, ut + 3, 5, lv === 4 ? 4 : 6);
     ctx.fillStyle = K.rust; ctx.beginPath(); ctx.moveTo(x - uw / 2 - 4, ut); ctx.lineTo(x - uw / 4, ut - 7); ctx.lineTo(x + uw / 4, ut - 7); ctx.lineTo(x + uw / 2 + 4, ut); ctx.closePath(); ctx.fill();
     ctx.fillStyle = K['rust-deep']; ctx.fillRect(x - uw / 4, ut - 7, uw / 2, 1.6);
+    if (G.tier === 2) { // frozen sea: a snow cap and icicles on the loft roof
+      ctx.fillStyle = K.bone; ctx.beginPath(); ctx.moveTo(x - uw / 2 - 4, ut); ctx.lineTo(x - uw / 4, ut - 7); ctx.lineTo(x + uw / 4, ut - 7); ctx.lineTo(x + uw / 2 + 4, ut); ctx.lineTo(x + uw / 2 + 1, ut - 1.5); ctx.lineTo(x + uw / 4 - 1, ut - 5); ctx.lineTo(x - uw / 4 + 1, ut - 5); ctx.lineTo(x - uw / 2 - 1, ut - 1.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(190,226,240,0.92)'; for (let i = 0; i < 4; i++) { const ix = x - uw / 2 - 2 + i * (uw + 4) / 3; ctx.beginPath(); ctx.moveTo(ix - 1, ut); ctx.lineTo(ix + 1, ut); ctx.lineTo(ix, ut + 3 + (i % 2) * 2); ctx.closePath(); ctx.fill(); }
+    }
     if (lv >= 5) { ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + uw / 2, ut + 5); ctx.lineTo(x + uw / 2 + 12, ut + 3); ctx.stroke(); ctx.strokeStyle = K.muted; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x + uw / 2 + 11, ut + 3); ctx.lineTo(x + uw / 2 + 11, ut + 12 + Math.sin(time * 1.5) * 1); ctx.stroke(); ctx.fillStyle = K.wood; ctx.fillRect(x + uw / 2 + 8.5, ut + 12 + Math.sin(time * 1.5) * 1, 5, 4); }
   }
   const rx = x + w / 2 + 3;
@@ -3588,7 +3593,7 @@ function keycap(x, y, key) {
   ctx.fillText(lab, x + w / 2, y + 0.5);
   return w;
 }
-const shortWhy = w => w === 'light' ? 'bring a light' : w === 'crew' ? 'no free crew' : w === 'yard' ? 'needs shipwright' : w === 'full' ? 'quarters full' : w === 'day' ? 'only by day' : w === 'fight' ? 'guardians awake' : w === 'relics3' ? 'needs 3 relics' : w.startsWith('lh') ? `lighthouse ${w.slice(2)} first` : '';
+const shortWhy = w => w === 'light' ? 'bring a light' : w === 'crew' ? 'no free crew' : w === 'yard' ? 'needs shipwright' : w === 'full' ? 'quarters full' : w === 'gl' ? (G.tier === 2 ? 'needs aurora lamp' : 'needs great light') : w === 'day' ? 'only by day' : w === 'fight' ? 'guardians awake' : w === 'relics3' ? 'needs 3 relics' : w.startsWith('lh') ? `lighthouse ${w.slice(2)} first` : '';
 /* one row: [key] [icon] then empty/filled slots, a build bar or a short refusal */
 let HITS = [];
 function drawRow(x, y, r) {
@@ -4337,25 +4342,12 @@ function ntFrame(dt) {
 }
 
 function ntGuard(e, dt) {
-  const t = NT[e.nt]; e.d = e.face || 1;
-  e.fireT = Math.max(0, e.fireT - dt); e.rt = (e.rt || 2 + Math.random() * 2) - dt;
+  // unprovoked guards idle around their gate; once the fight starts they sail for the realm like any other enemy
+  const t = NT[e.nt];
+  if (!e.prov) { e.d = e.face || 1; guardAI(e, dt); if (!e.prov) return; }
+  e.d = Math.sign(CX - e.x) || 1; e.face = e.d;
   if (t.ai === 'barque') e.dmg = 0;
-  guardAI(e, dt);
-  if (!e.prov) return;
-  const ranged = t.ai === 'musket' || t.ai === 'sloop' || t.ai === 'brig' || t.ai === 'mother' || t.ai === 'flag';
-  if (ranged && e.rt <= 0) {
-    let tg = null, bd = t.rng || 280; for (const o of G.troops) { const dd = Math.abs(o.x - e.x); if (o.hp > 0 && dd < bd && dd > 40) { bd = dd; tg = o; } }
-    const cannon = t.ai === 'brig' || t.ai === 'mother' || t.ai === 'flag';
-    if (tg) { e.d = Math.sign(tg.x - e.x) || e.d; ntShoot(e, tg, cannon ? 'cannon' : 'bullet', cannon ? 3 : 0.8); e.rt = cannon ? 4.5 : 2.4; } else e.rt = 1;
-  }
-  if (t.ai === 'mother' || t.ai === 'flag') {
-    e.lt = (e.lt === undefined ? 5 : e.lt) - dt;
-    if (e.lt <= 0 && G.enemies.filter(o => o.guard === e.guard && o.hp > 0).length < 40) {
-      e.lt = t.ai === 'flag' ? 10 : 6 + Math.random() * 6; e.lunge = 0.25;
-      const keys = t.ai === 'flag' ? ['musket', 'longboat', 'swimmer', 'swimmer'] : ['musket', 'musket', 'longboat', 'sloop'];
-      for (let i = 0; i < 2 + (Math.random() < 0.5 ? 1 : 0); i++) ntSpawnGuard(keys[Math.floor(Math.random() * keys.length)], e.guard, e.home, e.x + (e.face || 1) * (t.half + 14 + i * 20)).child = true;
-    }
-  }
+  ntAI(e, dt);
 }
 function ntSpawnGuard(key, tag, home, x, big, bonus) {
   const n = nRel(), sk = NT_SK[ntSkinNow()], bn = bonus || [0, 0], t = NT[key];
