@@ -161,7 +161,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v235</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v239</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -1237,9 +1237,11 @@ function snapshot() {
   const sl = slots.map(s => {
     const c = Object.assign({}, s); c.dep = s.dep ? si(s.dep) : -1;
     refundOrder(s.order, g, r); c.order = null;
+    if (s.kind !== 'harp') { c.stock = Object.assign({}, s.stock); for (const b of s.boats) if (b.cargo) for (const k in b.cargo) if (k !== 'c') c.stock[k] = (c.stock[k] || 0) + b.cargo[k]; } // goods still on a boat come home with the save
     c.boats = s.boats.map(b => { const nb = Object.assign({}, b); for (const k in nb) if (nb[k] && typeof nb[k] === 'object') nb[k] = null; if (s.kind !== 'harp') { nb.st = 'dock'; nb.cargo = null; nb.site = null; } return nb; });
     return c;
   });
+  for (const h of haulers) if (h.cargo) for (const k in h.cargo) if (r[k] != null) r[k] += h.cargo[k]; // goods a hauler is carrying right now go into the saved warehouse
   for (const sa of G.sailors || []) { // sailors still walking: finish their errand in the saved copy
     if (sa.done || !sa.fx) continue;
     if (sa.fx.k === 'crew') g.crew++;
@@ -1475,7 +1477,7 @@ function finishWork(s, b) {
 function unload(s, b) {
   if (!b.cargo) return;
   let n = 0;
-  for (const k in b.cargo) { if (k === 'c') { G.coins += b.cargo.c; addText(s.x + 12, sh(s) + 34, `+${b.cargo.c}`, K.gold); continue; } const m = heatN(b.cargo[k]) + (hasR('chart') && Math.random() < 0.3 ? 1 : 0); if (m > 0) addStock(s, k, m); n += m; }
+  for (const k in b.cargo) { if (k === 'c') { G.coins += b.cargo.c; addText(s.x + 12, sh(s) + 34, `+${b.cargo.c}`, K.gold); continue; } const m = heatN(b.cargo[k]) + (hasR('chart') && Math.random() < 0.3 ? 1 : 0); if (m > 0) s.stock[k] = (s.stock[k] || 0) + m; n += m; } // the hut's cap only decides whether a boat sets out again; whatever a boat brings home is never thrown away
   if (n) addText(s.x, sh(s) + 22, `+${n}`, K.gold);
   b.cargo = null;
 }
@@ -1549,14 +1551,16 @@ function updateHaulers(dt) {
   }
   for (const s of slots) {
     if (!CAP[s.kind]) continue;
-    const n = stockN(s), th = 2;
-    const taken = jobs.some(j => j.slot === s && j.kind === 'collect') || haulers.some(h => h.job && h.job.slot === s && h.job.kind === 'collect' && h.st === 'to'); // once a hauler has picked the goods up, the next one may already be sent for the next batch
-    if (n >= (G.phase === 'night' ? 1 : th) && !taken) jobs.push({ kind: 'collect', slot: s, from: s.x, to: nearWh(s.x) });
+    // 2 or more pieces waiting in a hut (at night even 1) send one hauler, who takes everything there on arrival; once he has picked up, new pieces can send the next one
+    const n = stockN(s), th = G.phase === 'night' ? 1 : 2;
+    const taken = jobs.some(j => j.slot === s && j.kind === 'collect') || haulers.some(h => h.job && h.job.slot === s && h.job.kind === 'collect' && h.st === 'to');
+    if (n >= th && !taken) jobs.push({ kind: 'collect', slot: s, from: s.x, to: nearWh(s.x) });
   }
   // nearest idle hauler takes each job (supply first), then the nearest few go to help build
   {
     const idleH = haulers.filter(h => h.st === 'idle');
-    jobs.sort((a, b) => (a.kind === 'supply' ? 0 : 1) - (b.kind === 'supply' ? 0 : 1));
+    const jp = j => j.kind === 'collect' && stockN(j.slot) >= stockCap(j.slot) ? 0 : j.kind === 'supply' ? 1 : 2; // a full hut (its boats are stuck waiting) is emptied before anything else
+    jobs.sort((a, b) => jp(a) - jp(b));
     for (let ji = 0; ji < jobs.length && idleH.length; ) {
       const j = jobs[ji]; let bi = 0;
       for (let i = 1; i < idleH.length; i++) if (Math.abs(idleH[i].x - j.from) < Math.abs(idleH[bi].x - j.from)) bi = i;
@@ -1573,7 +1577,7 @@ function updateHaulers(dt) {
   for (const h of haulers) {
     h.anim += dt; const sp = sp0 * (h.ded ? 1.25 : 1);
     if (h.st === 'idle') {
-      const si = jobs.findIndex(j => j.kind === 'supply'), pick = si >= 0 ? si : jobs.length ? 0 : -1;
+      const si = jobs.findIndex(j => j.kind === 'supply' || (j.kind === 'collect' && stockN(j.slot) >= stockCap(j.slot))), pick = si >= 0 ? si : jobs.length ? 0 : -1;
       if (pick < 0) {
         const bo = GATH && GATH.get(h);
         let gx;
@@ -1588,7 +1592,7 @@ function updateHaulers(dt) {
     const target = h.st === 'to' ? h.job.from : h.job.to, g = target - h.x;
     if (Math.abs(g) > 3) { h.x += Math.sign(g) * Math.min(Math.abs(g), sp * dt); h.face = Math.sign(g); continue; }
     if (h.st === 'to') {
-      if (h.job.kind === 'collect') { h.cargo = h.job.slot.stock; h.job.slot.stock = {}; }
+      if (h.job.kind === 'collect') { if (!stockN(h.job.slot)) { h.job = null; h.st = 'idle'; continue; } h.cargo = h.job.slot.stock; h.job.slot.stock = {}; }
       else if (R[h.job.k] > 0) { R[h.job.k]--; h.cargo = { [h.job.k]: 1 }; }
       else { h.job = null; h.st = 'idle'; continue; }
       h.st = 'carry';
