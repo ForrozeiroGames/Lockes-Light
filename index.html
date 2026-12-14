@@ -147,7 +147,8 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
         <li>Wrecks run dry. Salvage hut crews empty them, then plant seaweed for rope and sails.</li>
         <li>Crew eat fish every dawn. A sleeping ship holds more of them.</li>
       </ul>
-      <button class="btn" id="vBtn" type="button">Begin</button>
+      <button class="btn" id="vTut" type="button">Begin</button>
+      <button class="btn" id="vBtn" type="button">Begin without tutorial</button>
       <button class="btn" id="vCont" type="button" hidden>Continue</button>
       <button class="btn" id="vCheat" type="button">Begin with cheats</button>
       <button class="btn" id="vEnd" type="button">Start from end of tier 1</button>
@@ -160,7 +161,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v170</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v235</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -225,6 +226,7 @@ const RELICS2 = [
 const relicList = () => (G && G.tier === 2 ? RELICS2 : RELICS);
 const hasR = id => G.relics.includes(id), nRel = () => G.relics.length, REL_F = 1 / 3; // relics make enemies tougher at only a third of the old strength
 const T3_LAIR = ADM_X - 1900, T3_END = T3_LAIR - 600, T3_HEAT = 0.5;
+const FLAG_LIM = T3_LAIR + 170; // before tier 3 the sea ends at the Admiral's flagship (tiers 1 and 2)
 const DUTCH_X = CX + 3500, DKX = () => (G && G.tier === 2 ? CX - 1750 : DK_X), ADMX = () => (G && G.tier === 2 ? DUTCH_X : ADM_X);
 const DK_COST2 = [{ c: 6, s: 6, v: 2 }, { c: 8, s: 8, v: 4, i: 2 }, { c: 10, s: 8, v: 6, i: 3, p: 2 }];
 const DK_COST = [{ c: 6, s: 6 }, { c: 8, s: 8, i: 2 }, { c: 10, s: 8, p: 2, l: 2 }];
@@ -387,18 +389,18 @@ const RUIN_DEF = [
   [-3585, 90, ['farm', 'barr', 'tower', 'wall']],
   [-3985, 90, ['fish', 'harp', 'tower', 'wall']]];
 function ruinSites() {
-  const r = RUIN_DEF.map(([c, sp, ks], k) => ({ x: CX + c, kind: 'ruin', k, need: RUIN_NEED[k], prog: 0, res: 0, t3: k >= 5, items: ks.map((kd, i) => [((ks.length - 1) / 2 - i) * sp, kd]) }));
-  r.push({ x: ADM_X, kind: 'ruin', k: 9, need: RUIN_NEED[9], prog: 0, res: 0, t3: true, adm: true, items: [] });
+  const r = RUIN_DEF.map(([c, sp, ks], k) => ({ x: CX + c, kind: 'ruin', k, need: RUIN_NEED[k], prog: 0, res: 0, t3: k >= 4, items: ks.map((kd, i) => [((ks.length - 1) / 2 - i) * sp, kd]) }));
+  r.push({ x: ADM_X, kind: 'ruin', k: 9, need: RUIN_NEED[9], prog: 0, res: 0, adm: true, items: [] });
   return r;
 }
 /* tier-3 sites: pools for the new huts and the wheel in the admiral's wreck (hidden until tier 3) */
 function t3Sites() {
-  return [{ x: CX - 2900, kind: 'deep', stock: 6, max: 6, rg: 0, res: 0, order: null, t3: true }, { x: CX - 3300, kind: 'kelp', stock: 6, max: 6, rg: 0, res: 0, link: -1, t3: true }, { x: ADM_X, kind: 'wheel', res: 0, t3: true }, { x: T3_LAIR + 70, kind: 'beacon', res: 0, t3: true }];
+  return [{ x: CX - 2900, kind: 'deep', stock: 6, max: 6, rg: 0, res: 0, order: null, t3: true }, { x: CX - 3300, kind: 'kelp', stock: 6, max: 6, rg: 0, res: 0, link: -1, t3: true }, { x: ADM_X, kind: 'wheel', res: 0 }, { x: T3_LAIR + 70, kind: 'beacon', res: 0, t3: true }];
 }
 function newGame(tier = 1, keep = null) {
   setTier(tier);
   const t2 = tier === 2;
-  G = { started: false, over: false, tier, coins: t2 ? 10 : 9, day: 1, phase: 'day', t: 0, hp: 20, maxHp: 20, crew: t2 ? 6 : 4, idle: 0,
+  G = { started: false, over: false, tier, coins: t2 ? 10 : 15, day: 1, phase: 'day', t: 0, hp: 20, maxHp: 20, crew: t2 ? 6 : 4, idle: 0,
         enemies: [], arrows: [], pickups: [], parts: [], texts: [], queue: 0, spawnT: 0, spawnGap: 1, banner: null,
         hint: !t2, pre: 0, preTot: 0, castleCd: 1, tree: { d: 0, e: 0 }, tech: {}, pink: true, cloudy: Math.random() < 0.5, relics: [], admDive: false, admRelic: false, dk: { pieces: 0, st: 'idle' }, troops: [], call: false, sp: null, spA: 0, spCol: '#6a2fa8', final: false, won: false, t3: false, hot: false, lh2: 0, t3day: 0, melt: 0, cut: null, lair: { n: 0, st: 'idle' }, flag: false, life: [], lifeT: 12, tinyQ: 0, coinCap: 20, sack: false, front: CX - 760, fx: CX - 760, chart: 0, lost: false, nest: false, cold: false, chartDay: 0, tinyT: 0, tinyGap: 3, shoot: false, shootT: 0, nextPink: false, green: false, bigLeft: 0, dayLen: DAY + 15, sailors: [], fog: false, fogA: 0, castQ: [], dawnT: 0, repT: 0, cheat: false, storm: null };
   R = { s: t2 ? 10 : 0, f: t2 ? 6 : 10, w: 0, r: 0, l: 0, p: 0, i: 0, b: 0, h: t2 ? 3 : 1, d: t2 ? 3 : 2, v: 0, t: 0, m: 0 };
@@ -415,7 +417,6 @@ function newGame(tier = 1, keep = null) {
     [[-440, 'wreck', 300], [1550, 'wreck', 300], [950, 'wreck', 525], [600, 'deep', 6], [1100, 'deep', 6], [-650, 'deep', 6], [-1050, 'deep', 6]]
       .forEach(([o, k, n]) => sites.push({ x: CX + o, kind: k, stock: n, max: n, rg: 0, res: 0, order: null }));
     [-120, 140, -300, 215].forEach(o => sites.push({ x: CX + o, kind: 'crate', stock: 2, max: 2, temp: true, res: 0 }));
-    sites.push({ x: CX + 400, kind: 'chest', stock: 6, max: 6, res: 0 }); // a floating chest of coins for the opening days
     sites.push({ x: CX - 2380, kind: 'isle', res: 0 }, { x: CX + 2480, kind: 'shelter', res: 0 }, { x: ADM_X, kind: 'admiral', res: 0 }, { x: CX - 3820, kind: 'rowers', res: 0 }, { x: DK_X, kind: 'dark', res: 0 });
   } else {
     [[937, 'floe', 30], [1870, 'floe', 30], [2690, 'floe', 30], [-1145, 'wreck', 240], [-2265, 'wreck', 240], [1145, 'deep', 6], [2175, 'deep', 6], [-960, 'deep', 6], [-2480, 'deep', 6], [440, 'tree', 750], [1355, 'tree', 750]]
@@ -438,7 +439,8 @@ const gainCoins = n => { G.coins = Math.min(G.coinCap, G.coins + n); };
 function drop(x, vx, vy) { G.pickups.push({ x: Math.max(20, Math.min(WORLD - 20, x)), vx, y: 4, vy, age: 0 }); }
 
 /* ---------- sound (synthesised, no files) ---------- */
-let AC = null, master = null, muted = false, ambG = null, ambF = null, humG = null;
+let revIn = null, REV = false; // REV: route the next sounds through the reverb as well
+let AC = null, master = null, muted = false, ambG = null, ambF = null, humG = null, windG = null, windF = null, fireG = null;
 const lastS = {};
 function audioInit() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
@@ -455,29 +457,81 @@ function audioInit() {
     src.connect(ambF); ambF.connect(ambG); ambG.connect(master); src.start();
     const o1 = AC.createOscillator(), o2 = AC.createOscillator(); o1.type = o2.type = 'sine'; o1.frequency.value = 55; o2.frequency.value = 55.7;
     humG = AC.createGain(); humG.gain.value = 0; o1.connect(humG); o2.connect(humG); humG.connect(master); o1.start(); o2.start();
+    { const n = Math.floor(AC.sampleRate * 2.6), ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const dd = ir.getChannelData(c); for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+      const cv2 = AC.createConvolver(); cv2.buffer = ir; revIn = AC.createGain(); revIn.gain.value = 1; const rg = AC.createGain(); rg.gain.value = 1.1; revIn.connect(cv2); cv2.connect(rg); rg.connect(master); }
+    // the cold: wind with slow gusts (tier 2)
+    { const ws = AC.createBufferSource(); ws.buffer = buf; ws.loop = true; ws.playbackRate.value = 1.7;
+      windF = AC.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 520; windF.Q.value = 0.7;
+      windG = AC.createGain(); windG.gain.value = 0;
+      const gl = AC.createOscillator(), gg = AC.createGain(); gl.frequency.value = 0.07; gg.gain.value = 0.035; gl.connect(gg); gg.connect(windG.gain); gl.start();
+      const fl = AC.createOscillator(), fg = AC.createGain(); fl.frequency.value = 0.11; fg.gain.value = 200; fl.connect(fg); fg.connect(windF.frequency); fl.start();
+      ws.connect(windF); windF.connect(windG); windG.connect(master); ws.start(0, 1); }
+    // the burning sea: a low fire-roar (tier 3)
+    { const fs = AC.createBufferSource(); fs.buffer = buf; fs.loop = true; fs.playbackRate.value = 0.9;
+      const ff = AC.createBiquadFilter(); ff.type = 'bandpass'; ff.frequency.value = 230; ff.Q.value = 0.6;
+      fireG = AC.createGain(); fireG.gain.value = 0;
+      const fl = AC.createOscillator(), fg = AC.createGain(); fl.frequency.value = 0.9; fg.gain.value = 0.012; fl.connect(fg); fg.connect(fireG.gain); fl.start();
+      fs.connect(ff); ff.connect(fireG); fireG.connect(master); fs.start(0, 2); }
   } catch (e) { AC = null; }
 }
 let noiseBuf = null;
 function audioTick() {
   if (!AC || !ambG || !G) return;
   const night = G.phase === 'night' && G.started, t = AC.currentTime;
-  ambG.gain.setTargetAtTime((G.started ? (night ? 0.16 : 0.1) : 0.05), t, 0.8);
+  const c3 = G.started && (G.t3 || (G.cut && G.cut.col)), c2 = G.started && G.tier === 2 && !c3; // cold tier 2: wind, hardly any sea; burning tier 3: sea and fire
+  // tier 3 follows the land: fire where the sea burns (fading like the sky towards the old lighthouse), frozen wind where the icebergs stand
+  const cmx = camX + VW / 2, fz = G.t3 ? (G.cut ? 0 : (() => { const u = Math.max(0, Math.min(1, (cmx - (CX - 450)) / 800)); return u * u * (3 - 2 * u); })()) : 0, bn = G.t3 ? burnAmt() : 0, cold = c2 ? 1 : fz;
+  ambG.gain.setTargetAtTime((G.started ? (night ? 0.16 : 0.1) : 0.05) * (c2 ? 0.2 : 1 - 0.8 * fz), t, 1.2);
   ambF.frequency.setTargetAtTime(night ? 380 : 620, t, 1);
   humG.gain.setTargetAtTime(night ? 0.045 : 0, t, 1.5);
-  if (!muted && G.started && !night && Math.random() < 0.025) snd('gull', null, 8000);
+  if (windG) windG.gain.setTargetAtTime((night ? 0.18 : 0.14) * cold, t, 1.5);
+  if (fireG) fireG.gain.setTargetAtTime(c3 ? 0.12 * bn : 0, t, 1.2);
+  if (!muted && G.started && !G.cut) {
+    if (c2 && Math.random() < 0.007) snd('icecrack', null, 1500);
+    else if (c3 && bn > 0.05) for (let i = 0; i < 9; i++) if (Math.random() < 0.8 * bn) setTimeout(() => snd('cutcrackle', null, 0), i * 44 + Math.random() * 30); // only the fire's crackle, as after the meteor
+    else if (!c2 && !night && Math.random() < 0.025) snd('gull', null, 8000);
+  }
 }
 setInterval(audioTick, 400);
 function tone(f, dur, type, vol, f2, delay) {
   const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  o.connect(g); g.connect(master); if (REV && revIn) g.connect(revIn); o.start(t); o.stop(t + dur + 0.05);
 }
 function burst(dur, vol, freq, type, delay) {
   const t = AC.currentTime + (delay || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-  s.buffer = noiseBuf; f.type = type || 'lowpass'; f.frequency.value = freq;
+  s.buffer = noiseBuf; s.loop = true; f.type = type || 'lowpass'; f.frequency.value = freq;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); if (REV && revIn) g.connect(revIn); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+}
+function whoosh(dur, vol, f0, f1, delay) { // noise that swells while its band sweeps from f0 to f1
+  const t = AC.currentTime + (delay || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol * 0.06, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.93); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+}
+let bigRev = null;
+function boomTail(k) { // low rumble thrown into a long, dark reverb so the blast rolls away for seconds
+  if (!bigRev) { const len = AC.sampleRate * 7, ir = AC.createBuffer(2, len, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { last += 0.045 * ((Math.random() * 2 - 1) - last); d[i] = last * 5 * Math.pow(1 - i / len, 2.2); } } const cv = AC.createConvolver(); cv.buffer = ir; bigRev = AC.createGain(); bigRev.connect(cv); const o = AC.createGain(); o.gain.value = 1.2; cv.connect(o); o.connect(master); }
+  const t = AC.currentTime;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 260; g.gain.setValueAtTime(0.7 * k, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); s.connect(f); f.connect(g); g.connect(bigRev); s.start(t, Math.random() * 2); s.stop(t + 1.7);
+  const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.4); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.6 * k, t + 0.03); og.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); o.connect(og); og.connect(bigRev); o.start(t); o.stop(t + 1.6);
+}
+function blast(dur, vol, f0, f1, delay) { // an explosion: noise bursting in bright and crunchy, its band collapsing into a roar, run through a soft clipper
+  const t = AC.currentTime + (delay || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), w = AC.createWaveShaper(), c = new Float32Array(512);
+  for (let i = 0; i < 512; i++) { const x = i / 256 - 1; c[i] = Math.tanh(x * 3.2); }
+  w.curve = c; s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = 1.6; f.type = 'lowpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(vol * 0.35, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(w); w.connect(f); f.connect(g); g.connect(master); if (REV && revIn) g.connect(revIn); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+}
+function flow(dur, vol, freq, delay, hold) { // a river-like flow: soft band-passed noise with a slowly wandering band and swell
+  const t = AC.currentTime + (delay || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = 1.3; f.type = 'bandpass'; f.Q.value = 0.45; f.frequency.value = freq;
+  const l1 = AC.createOscillator(), l1g = AC.createGain(); l1.frequency.value = 0.55; l1g.gain.value = freq * 0.35; l1.connect(l1g); l1g.connect(f.frequency); l1.start(t); l1.stop(t + dur + 0.1);
+  const l2 = AC.createOscillator(), l2g = AC.createGain(); l2.frequency.value = 1.3; l2g.gain.value = vol * 0.22; l2.connect(l2g); l2g.connect(g.gain); l2.start(t); l2.stop(t + dur + 0.1);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.8, dur * 0.25)); g.gain.setValueAtTime(vol, t + dur * (hold || 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 2); s.stop(t + dur + 0.1);
 }
 function bell(f, vol, delay) { [[1, 1, 1.6], [2.01, 0.5, 1.1], [2.76, 0.35, 0.8], [5.4, 0.15, 0.4]].forEach(([m, a, dc]) => tone(f * m, dc, 'sine', vol * a, null, delay || 0)); }
 function horn(f, dur, vol, delay) {
@@ -510,10 +564,27 @@ const SND = {
   over: v => { bell(196, 0.2 * v); bell(165, 0.2 * v, 1.3); bell(131, 0.22 * v, 2.6); horn(65, 2.5, 0.12 * v, 2.6); },
   whale: v => { tone(95, 3.2, 'sine', 0.1, 150); tone(142, 3.2, 'sine', 0.05, 225, 0.3); tone(120, 2.6, 'sine', 0.07, 75, 3.4); },
   relic: v => { [523, 659, 784, 1047].forEach((f, i) => { bell(f, 0.12 * v, i * 0.18); }); },
-  gull: v => gull(0)
+  gull: v => gull(0),
+  // the cold and the burning
+  icecrack: v => { REV = true; const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const d = i * (0.03 + Math.random() * 0.08); burst(0.04, 0.35 * v, 3500, 'highpass', d); burst(0.12, 0.25 * v, 1300 + Math.random() * 900, 'bandpass', d + 0.02); tone(2400 + Math.random() * 800, 0.07, 'triangle', 0.035 * v, 800, d); } REV = false; },
+  pop: v => { burst(0.025, 0.16 * v, 2200 + Math.random() * 2500, 'highpass'); if (Math.random() < 0.3) burst(0.05, 0.1 * v, 900, 'bandpass', 0.04); },
+  creak: v => { const f = 120 + Math.random() * 70; tone(f, 0.55, 'sawtooth', 0.02 * v, f * (0.6 + Math.random() * 0.3)); tone(f * 2.01, 0.4, 'triangle', 0.01 * v, f * 1.3, 0.05); },
+  // the meteor cutscene (these keep playing while everything else is silenced)
+  cutmeteor: v => { whoosh(3.7, 0.5, 150, 3200); whoosh(3.7, 0.55, 60, 900); whoosh(3.7, 0.35, 400, 5500, 0.3); tone(40, 3.6, 'sine', 0.35, 90); },
+  cutsmall: v => { whoosh(0.8, 0.22, 500, 2600); },
+  cutboom: v => { const k = 0.64; blast(2.6, 1.25 * k, 9000, 350); blast(1.6, 0.9 * k, 5000, 500, 0.12); blast(3.4, 0.8 * k, 2500, 160, 0.3); burst(0.07, 1.4 * k, 3500, 'highpass'); burst(5.5, 0.5 * k, 200, 'lowpass', 0.4); tone(55, 0.7, 'sine', 0.35 * k, 28); for (let i = 0; i < 18; i++) burst(0.05 + Math.random() * 0.2, 0.28 * k, 600 + Math.random() * 3200, 'bandpass', 0.35 + Math.random() * 2.6); boomTail(k); },
+  cutbell: v => { const r0 = REV; REV = true; [[1, 1, 7], [2.0, 0.55, 5.5], [2.76, 0.4, 4.5], [4.07, 0.22, 3.2], [5.43, 0.14, 2.4], [0.5, 0.5, 8]].forEach(([m, a, dc], i) => { tone(52 * m, dc, 'sine', 0.5 * a, 51 * m); tone(52.7 * m, dc * 0.9, 'sine', 0.3 * a, 52 * m); }); burst(0.25, 0.25, 500, 'lowpass'); REV = r0; },
+  cutcrackle: v => { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) burst(0.015 + Math.random() * 0.04, 0.14 + Math.random() * 0.14, 1500 + Math.random() * 4000, i % 2 ? 'bandpass' : 'highpass', i * 0.03 + Math.random() * 0.05); if (Math.random() < 0.15) burst(0.2, 0.18, 380, 'lowpass'); },
+  cutlava: v => { burst(3.2, 0.4, 130, 'lowpass', 0.3); for (let i = 0; i < 9; i++) tone(95 + Math.random() * 60, 0.16, 'sine', 0.08, 220 + Math.random() * 120, 0.3 + i * 0.28 + Math.random() * 0.1); for (let i = 0; i < 12; i++) burst(0.03, 0.18, 2500 + Math.random() * 2000, 'highpass', 0.4 + Math.random() * 3); },
+  cutpop: v => { burst(0.03, 0.2, 2500 + Math.random() * 2500, 'highpass'); },
+  cutice: v => { tone(65, 1.2, 'sine', 0.3, 36); burst(0.35, 0.5, 900, 'lowpass'); for (let i = 0; i < 4; i++) burst(0.12, 0.3, 1100, 'lowpass', i * 0.14); flow(8.5, 0.335, 520, 0, 0.85); flow(9, 0.3, 260, 0.2, 0.85); },
+  cutcrack: v => { burst(0.12, 0.3, 900, 'lowpass'); tone(70 + Math.random() * 25, 0.22, 'sine', 0.1, 40); },
+  cutdrip: v => burst(0.3, 0.16, 450 + Math.random() * 350, 'bandpass'),
+  cutrush: v => flow(8, 0.2, 380, 0.5, 0.85),
 };
 function snd(name, x, gap) {
   if (!AC || muted || !SND[name]) return;
+  if (G && G.cut && name.slice(0, 3) !== 'cut') return; // the cutscene silences everything but its own sounds
   const now = performance.now(), g = gap == null ? 70 : gap;
   if (lastS[name] && now - lastS[name] < g) return;
   lastS[name] = now;
@@ -596,9 +667,9 @@ const maxLvl = s => costTab(s).length - 1;
 const dutchOut = () => G.troops.some(t => t.kind === 'tflag' && t.hp > 0);
 const topOf = o => o.kind === 'admiral' ? 52 : o.kind === 'dark2' && G.t3 ? 128 : o.kind === 'dark' || o.kind === 'dark2' || o.kind === 'dutch' ? 70 : o.kind === 'wheel' ? 34 : o.kind === 'beacon' ? 120 : o.kind === 'wreck' ? 18 : o.kind === 'tree' || o.kind === 'shelter' || o.kind === 'isle' || o.kind === 'rowers' || o.kind === 'slip' || o.kind === 'ruin' || o.kind === 'icebound' || o.kind === 'sunken' ? 30 : sh(o);
 const ruinGone = k => { const q = sites.find(r => r.kind === 'ruin' && r.k === k); return !q || q.gone; };
-const visible = s => s.lvl > 0 || (s.req <= lhLvl() && (!s.dep || s.dep.lvl > 0) && (s.ruin == null || ruinGone(s.ruin)) && !(s.r3 && nRel() < 3) && !(s.kind === 'expl' && G.lost) && !(s.t3 && !G.t3));
-const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark' || (q.kind === 'dutch' && !q.gone && !dutchOut()) || (q.kind === 'beacon' && G.t3 && !G.over) || (q.kind === 'wheel' && G.t3 && !q.taken && ruinGone(9)) || (q.kind === 'dark2' && q.x >= G.front - 20) || (q.kind === 'ruin' && !q.gone && q.x >= G.front - 6 && (!q.t3 || G.t3)) || (q.kind === 'icebound' && !q.taken) || (q.kind === 'sunken' && !q.taken && ruinGone(3))));
-const whyText = w => w === 'raider' ? 'Needs a ruin raider' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'flag' ? 'Bring the Flying Dutchman' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w === 'gl' ? (G.tier === 2 ? 'Needs the Aurora lamp' : 'Needs the Great Light') : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
+const visible = s => s.lvl > 0 || (s.kind === 'lh' && !!G.tut && !!G.tut.f.lh) || (s.req <= lhLvl() && tutVis(s) && (!s.dep || s.dep.lvl > 0) && (s.ruin == null || ruinGone(s.ruin)) && !(s.r3 && nRel() < 3) && !(s.kind === 'expl' && G.lost) && !(s.t3 && !G.t3));
+const objs = () => slots.filter(visible).concat(sites.filter(q => q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark' || (q.kind === 'dutch' && !q.gone && !dutchOut()) || (q.kind === 'beacon' && G.t3 && !G.over) || (q.kind === 'wheel' && !q.taken && ruinGone(9)) || (q.kind === 'dark2' && q.x >= G.front - 20) || (q.kind === 'ruin' && !q.gone && q.x >= G.front - 6 && (!q.t3 || G.t3)) || (q.kind === 'icebound' && !q.taken) || (q.kind === 'sunken' && !q.taken && ruinGone(3))));
+const whyText = w => w === 'net' ? 'Build a net first' : w === 'raider' ? 'Needs a ruin raider' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'flag' ? 'Bring the Flying Dutchman' : w === 'yard' ? 'Needs shipwright' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'relics3' ? 'Needs all 3 relics' : w === 'full' ? 'Quarters full' : w === 'gl' ? (G.tier === 2 ? 'Needs the Aurora lamp' : 'Needs the Great Light') : w.startsWith('lh') ? `Needs lighthouse level ${w.slice(2)}` : '';
 
 function nearObj(range = 36) {
   let b = null, bd = range;
@@ -615,9 +686,10 @@ function direct2Act(s) {
 }
 function upAct(s) {
   if (s.lvl >= maxLvl(s)) return null;
-  const n = s.lvl + 1, cost = costTab(s)[n];
+  const n = s.lvl + 1, cost = s.kind === 'lh' && n === 1 ? { c: 2, s: 2 } : costTab(s)[n];
   let why = '';
-  if (s.kind === 'wh' && n >= 4) { if (!G.final) why = 'gl'; }
+  if (s.kind === 'lh' && n === 2 && G.tier === 1 && !slots.some(x => x.kind === 'wall' && x.lvl > 0)) why = 'net';
+  else if (s.kind === 'wh' && n >= 4) { if (!G.final) why = 'gl'; }
   else if (s.kind !== 'lh' && n > lhLvl()) why = 'lh' + n;
   else if (s.kind === 'tower' && n === 3 && slotOf('yard') && slotOf('yard').lvl < 1) why = 'yard';
   return act('up', cost, 3 + n * 1.2, () => { s.lvl = n; s.hp = maxHp(s); s.flash = 0.3; if (s.kind === 'lh') G.hp = Math.min(G.maxHp, G.hp + 6); if (s.kind === 'ship') shipCrew(4); }, { why });
@@ -691,7 +763,7 @@ function actsFor(o) {
   if (k === 'dutch') { if (G.flag && G.melt >= 1) { a.space = act('up', { c: 20, s: 30, r: 12, l: 10, i: 16, b: 12, p: 6, d: 6, v: 8, t: 6 }, 0, () => giveFlagship(o), { instant: true }); return a; } if (P.carry === 'wheel' && G.melt >= 1) a.space = act('up', {}, 0, () => giveFlagship(o), { instant: true }); else a.space = admiralAct(); return a; }
   a.space = upAct(o);
   if (k === 'sal' && o.lvl > 0) a.q = convertAct(o);
-  if (BOATS.includes(k) || WORKERS.includes(k)) a.e = hireAct(o);
+  if ((BOATS.includes(k) || WORKERS.includes(k)) && !tutNoHire()) a.e = hireAct(o);
   if (k === 'wall') { a.e = guardAct(o); a.q = lampAct(o); }
   else if (k === 'barr') { a.q = trAct(o, 'tarch'); a.e = trAct(o, 'tmel'); if (o.lvl >= 3 && !a.space) a.space = trAct(o, 'tadm'); }
   else if (k === 'gun') { a.q = trAct(o, 'tcan'); }
@@ -723,11 +795,11 @@ const SPEC2 = {
 const spec2Ok = () => { const y = slotOf('yard'); return !!(G.t3 && (G.lh2 || 0) >= 4 && y && y.lvl >= maxLvl(y)); };
 function spec2Act(s) {
   const o = SPEC2[s.kind]; if (!o || s.lvl < 3 || !s.spec || s.spec2 || !spec2Ok()) return null;
-  return act(o.icon, o.cost, 3, () => { s.spec2 = o.id; s.hp = maxHp(s); s.flash = 0.5; spark(s.x, 40, 20, K.gold); banner(o.t, o.d); });
+  return act(o.icon, o.cost, 3, () => { s.spec2 = o.id; s.hp = maxHp(s); s.flash = 0.5; spark(s.x, 40, 20, K.gold); });
 }
 function specActs(s) {
   if ((!G.final && s.kind !== 'ship') || s.lvl < 3 || s.spec || !SPEC[s.kind]) return null;
-  return SPEC[s.kind].map(o => act(o.icon, o.cost, 3, () => { s.spec = o.id; s.hp = maxHp(s); s.flash = 0.5; if (s.kind === 'ship' && o.id === 'crew') shipCrew(6); spark(s.x, 30, 14, K.gold); banner(o.t, o.d); }));
+  return SPEC[s.kind].map(o => act(o.icon, o.cost, 3, () => { s.spec = o.id; s.hp = maxHp(s); s.flash = 0.5; if (s.kind === 'ship' && o.id === 'crew') shipCrew(6); spark(s.x, 30, 14, K.gold); }));
 }
 
 function payMore(o) {
@@ -741,7 +813,7 @@ function press(o, key) {
   if (o.order && !(key !== 'space' && a && a.instant)) { payMore(o); return; }
   if (!a) return;
   const top = topOf(o);
-  if (a.why) { addText(o.x, top + 40, whyText(a.why), K.foe); return; }
+  if (a.why) { if (a.why !== 'net') addText(o.x, top + 40, whyText(a.why), K.foe); return; }
   if (a.instant) {
     if (!afford(a.cost)) { addText(o.x, top + 40, 'Not enough', K.foe); return; }
     pay(a.cost); a.done(); spark(o.x, 24, 8, K.gold);
@@ -753,7 +825,7 @@ function press(o, key) {
   payMore(o); G.hint = false;
 }
 function doKey(key) {
-  if (!G.started || G.over || paused || G.cut) return;
+  if (!G.started || G.over || paused || G.cut || (G.tut && G.tut.T < TUT_FREE)) return;
   const o = nearObj(); if (o) press(o, key);
 }
 
@@ -795,7 +867,7 @@ function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || 
 // the four easy opening nights of tier 1 are counted on top of the day number the balance is built on
 const dayN = () => G.day + (G.preTot || 0) - (G.pre || 0);
 // the day number the enemy balance runs on: tier 1 now ramps 25% slower per night (shown night 20 plays like the old night 15)
-const ed = () => G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 6 / 11) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
+const ed = () => G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 24 / 55) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
 function dawn() {
   if (G.tier === 2) for (const q of sites) if (q.kind === 'floe') q.stock = Math.min(q.max, q.stock + 14);
   if (G.tier === 2) for (const q of sites) if (q.kind === 'tree') { // the pines grow back 10 each morning (20 with the replanter); a bare island rests two more dawns, and on the third it is replanted with 100
@@ -804,7 +876,7 @@ function dawn() {
   }
   snd('dawn'); G.queue = 0; G.tinyQ = 0; G.giants = [];
   // a floating crate of salvage (3) may drift in on each side, 20% per night
-  for (const sd of [-1, 1]) if (Math.random() < 0.2) sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'crate', stock: 3, max: 3, temp: true, res: 0 }); G.fog = false; G.green = false; if (G.pre > 0) G.pre--; else G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
+  for (const sd of [-1, 1]) if (!G.tut && Math.random() < 0.2) sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'crate', stock: 3, max: 3, temp: true, res: 0 }); G.fog = false; G.green = false; if (G.tut && G.tut.intro) G.tut.intro = false; else if (G.pre > 0) G.pre--; else G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
   if (G.day === 6) for (let i = G.crew + sites.filter(q => q.kind === 'cast').length; i < 8; i++) { const sd = Math.random() < 0.5 ? -1 : 1; sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 }); }
   G.cloudy = Math.random() < 0.5; G.shoot = false;
   G.pink = G.nextPink && !G.t3; G.hot = G.t3 && G.nextPink; G.nextPink = false; G.dayLen = DAY + (G.pink ? 10 : 0) + (hasR('glass') ? 12 : 0);
@@ -834,7 +906,7 @@ function dawn() {
   }
   if (G.tree.e >= 3 && tax > 0) { gainCoins(tax); msg += ` Harbour tax +${tax}.`; }
   G.hp = Math.min(G.maxHp, G.hp + 4);
-  planRafts();
+  if (G.tut) G.castQ = []; else planRafts();
   banner(G.hot ? `Day ${dayN()} - scorching dawn` : `Day ${dayN()}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
 }
 const DAYF = [1, 0.45, 0.5, 0.6, 0.75, 0.85];
@@ -847,8 +919,7 @@ function hitPlayer(e) {
   G.coins -= lose;
   let kept = 0;
   for (let i = 0; i < lose; i++) { if (Math.random() < 0.5) { kept++; drop(P.x, (Math.random() - 0.5) * 160, 170 + Math.random() * 60); } }
-  splash(P.x, 6); addText(P.x, 56, `-${lose}`, K.foe);
-  if (lose - kept > 0) addText(P.x + 14, 40, 'sunk', K.foe);
+  splash(P.x, 6);
   if (G.coins <= 0 && !G.over) { G.coins = 0; gameOver(); }
 }
 function gameOver() {
@@ -982,17 +1053,44 @@ function heatTarget() {
   if (G.phase === 'day') return G.hot ? Math.max(0.3, Math.min(1, 1 - (G.t - 0.1 * G.dayLen) / (G.dayLen * 0.5))) : 0.12;
   const r = NIGHT - G.t; return G.nextPink && r < 9 ? 1 - r / 9 : 0.12 * (1 - Math.min(1, G.t / 6));
 }
+// the cutscene: the camera sails west to the dark, a meteor strikes, the volcanoes wake and the sky burns; then it returns to the Dutchman, whose ice melts
+const CUT_V = () => T3_LAIR - 100, CUT_IMPACT = 11.6, CUT_D = CUT_IMPACT - 9.8 + 3.8; // the camera lingers at the burning fleet for the meteor showers
+// small meteors after the strike: a first volley, then 1-4 about three seconds later, then one or two more; random gaps and spots
+function cutMeteors() {
+  const r = (a, b) => a + Math.random() * (b - a), L = [];
+  let t = 0.7; for (let i = 0; i < 3; i++) { L.push({ d: t, off: i === 0 ? -300 : i === 1 ? 110 : -140 }); t += r(0.4, 0.6); }
+  t += 3 - 0.4; for (let i = 0, n = 1 + Math.floor(Math.random() * 4); i < n; i++) { L.push({ d: t, off: r(-480, 260) }); t += r(0.12, 0.7); }
+  t += r(2, 3); for (let i = 0, n = 1 + Math.floor(Math.random() * 2); i < n; i++) { L.push({ d: t, off: r(-480, 260) }); t += r(0.2, 0.8); }
+  return L;
+}
 function updateCut(dt) {
-  const C = G.cut; C.t += dt; G._dt = dt; P.vx = 0;
-  const a = DKX(), b = DUTCH_X;
-  G.camOv = C.t < 2.5 ? a : C.t < 7 ? a + (b - a) * ease((C.t - 2.5) / 4.5) : C.t < 12 ? b : C.t < 16.5 ? b + (P.x - b) * ease((C.t - 12) / 4.5) : P.x;
-  if (C.t < 3 && Math.random() < dt * 14) spark(a, 100 + Math.random() * 30, 3, K.lamp);
-  if (C.t >= 7 && C.t < 11.5) { G.melt = Math.min(1, (C.t - 7) / 4); if (Math.random() < dt * 30) { splash(b + (Math.random() - 0.5) * 260, 3); spark(b + (Math.random() - 0.5) * 220, 4, 2, '#cfeaf7'); } if (C.t < 7.1) snd('die', b, 300); }
-  if (C.t >= 11.5) G.melt = 1;
-  C.heat = sm(11, 19, C.t); G.hx = C.heat; C.flash = Math.max(0, 1 - Math.abs(C.t - 11.5) / 0.8);
-  if (C.t >= 11.5 && !C.col) { C.col = true; G.lh2 = 2; Object.assign(K, K3); }
-  if (C.t > 11.2 && !C.sun) { C.sun = true; banner('The sun rises', 'It burns.'); snd('dawn'); }
-  if (C.t >= 20) endCut();
+  const C = G.cut; if (!C.open) { C.open = true; G.front = G.fx = T3_END; C.mets = cutMeteors(); } C.t += dt; G._dt = dt; P.vx = 0;
+  const a = DKX(), v = CUT_V(), b = DUTCH_X, t = C.t;
+  G.camOv = t < 2.5 ? a : t < 8 ? a + (v - a) * ease((t - 2.5) / 5.5) : t < 14.5 + CUT_D ? v : t < 20 + CUT_D ? v + (b - v) * ease((t - 14.5 - CUT_D) / 5.5) : t < 27 + CUT_D ? b : t < 31.5 + CUT_D ? b + (P.x - b) * ease((t - 27 - CUT_D) / 4.5) : P.x;
+  if (t >= 8 && !C.sm) { C.sm = true; snd('cutmeteor', null, 0); }
+  for (const m of (C.mets || [])) if (!m.s && t >= CUT_IMPACT + m.d) { m.s = true; snd('cutsmall', null, 0); }
+  C.fall = t >= 8 && t < CUT_IMPACT ? (t - 8) / (CUT_IMPACT - 8) : 0;
+  if (t >= CUT_IMPACT && !C.col) { // the strike: everything changes behind a white flash
+    C.col = true; G.t3 = true; G.lh2 = 2; Object.assign(K, K3); G.front = G.fx = T3_END; snd('cutboom', null, 0); snd('cutlava', null, 0);
+    for (let i = 0; i < 40; i++) spark(v - 80 + (Math.random() - 0.5) * 120, 4 + Math.random() * 10, 1, '#ffb050');
+  }
+  if (t >= CUT_IMPACT) { if (Math.random() < dt * 22) snd('cutcrackle', null, 0); }
+  if (t >= CUT_IMPACT && t < CUT_IMPACT + 8) { // the volcanoes spit fire
+    if (Math.random() < dt * 7) snd('cutpop', null, 0);
+    if (Math.random() < dt * 40) spark(T3_LAIR - 330 + (Math.random() - 0.5) * 40, 285, 3, Math.random() < 0.5 ? '#ff8a30' : '#ffd070');
+    if (Math.random() < dt * 14) spark(T3_LAIR + 980 + (Math.random() - 0.5) * 20, 75, 2, '#ff8a30');
+  }
+  C.heat = sm(CUT_IMPACT, CUT_IMPACT + 4.2, t); G.hx = C.heat; C.rise = t >= CUT_IMPACT ? 1 - Math.pow(1 - Math.min(1, (t - CUT_IMPACT) / 1.5), 3) : 0;
+  // the flash only builds in the last instants before the strike, is fully white at the hit, then fades slowly
+  C.flash = t < CUT_IMPACT ? Math.pow(Math.max(0, (t - (CUT_IMPACT - 0.35)) / 0.35), 2) : Math.pow(Math.max(0, 1 - (t - CUT_IMPACT) / 3.4), 1.5);
+  if (t >= CUT_IMPACT + 2.4 && !C.bell) { C.bell = true; snd('cutbell', null, 0); }
+  if (t >= CUT_IMPACT + 4.4 && !C.bell2) { C.bell2 = true; snd('cutbell', null, 0); }
+  if (t > CUT_IMPACT + 2.7 && !C.sun) { C.sun = true; banner('The sun rises', 'It burns.'); }
+  if (t >= 20 + CUT_D && t < 24 + CUT_D) { G.melt = Math.min(1, (t - 20 - CUT_D) / 4); if (Math.random() < dt * 30) { splash(b + (Math.random() - 0.5) * 260, 3); spark(b + (Math.random() - 0.5) * 220, 4, 2, '#cfeaf7'); } }
+  if (t >= 20 + CUT_D && t < 27 + CUT_D) { if (Math.random() < dt * 5) snd('cutdrip', null, 0); if (Math.random() < dt * 1.5) snd('cutcrack', null, 0); }
+  if (t >= 20 + CUT_D && !C.ice) { C.ice = true; snd('cutice', null, 0); snd('cutrush', null, 0); }
+  if (t >= 24 + CUT_D) G.melt = 1;
+  if (t >= 32 + CUT_D) endCut();
 }
 function endCut() {
   G.cut = null; G.camOv = null; Object.assign(K, K3); G.lh2 = Math.max(2, G.lh2 || 0); G.t3 = true; G.t3day = G.day; G.nest = true; G.front = T3_END; G.chart = 3; G.melt = 1;
@@ -1041,7 +1139,7 @@ function updateTroops(dt) {
     if (t.kind === 'tmel' && en && (G.call || Math.abs(en.x - t.home) < 230)) tx = en.x - Math.sign(en.x - t.x) * 12;
     if (t.kind === 'tflag') { const base = G.call ? P.x : others.length ? others.reduce((a, o) => a + o.x, 0) / others.length : CX - 500; tx = Math.max(T3_END + 200, base + (CX - base >= 0 ? 1 : -1) * 170); }
     const dd = tx - t.x; if (Math.abs(dd) > 3) { t.x += Math.sign(dd) * Math.min(Math.abs(dd), (t.kind === 'tflag' ? 26 : 64) * dt); if (t.kind !== 'tflag') t.face = Math.sign(dd); }
-    t.x = Math.max((G.t3 ? T3_END : CX - EDGE) + 12, Math.min(CX + EDGE_R() - 12, t.x));
+    t.x = Math.max((G.t3 ? T3_END : FLAG_LIM) + 12, Math.min(CX + EDGE_R() - 12, t.x));
     if (t.kind === 'tflag' && t.vol > 0) { t.vcd -= dt; if (t.vcd <= 0 && en) { t.vcd = 0.28; t.vol--; G.arrows.push({ x: t.x + t.face * (4 + t.vol * 7), y: 16, t: en, dmg: 4 + (bn ? 1 : 0), ang: 0, ball: true, src: 'dutchman' }); snd('thud', t.x, 220); splash(t.x + t.face * (10 + t.vol * 6), 5); } }
     if (!en) return;
     const dx = en.x - t.x;
@@ -1078,7 +1176,7 @@ function drawReef(x0, x1, wy) {
 }
 function drawAdmiral(q, wy) {
   const cleared = nRel() >= 3, awake = G.enemies.some(e => e.guard === 'adm' && e.hp > 0);
-  drawReef(q.x - 250, q.x + 30, wy);
+  { drawReef(q.x - 250, q.x + 30, wy);
   ctx.save(); ctx.translate(q.x, wy + 6); ctx.rotate(-0.17); ctx.globalAlpha = cleared ? 0.6 : 0.95;
   ctx.fillStyle = '#241b13'; ctx.beginPath(); ctx.moveTo(-82, -10); ctx.lineTo(80, -24); ctx.quadraticCurveTo(72, 8, 30, 15); ctx.lineTo(-58, 15); ctx.quadraticCurveTo(-84, 6, -82, -10); ctx.fill();
   ctx.fillStyle = '#3a2c1f'; ctx.fillRect(-76, -5, 150, 1.4); ctx.fillRect(-70, 3, 136, 1.4); ctx.fillRect(-60, 10, 110, 1.2);
@@ -1089,7 +1187,7 @@ function drawAdmiral(q, wy) {
   ctx.save(); ctx.translate(-30, -52); ctx.rotate(-0.25); ctx.fillRect(-24, -1.5, 48, 3); ctx.restore();
   ctx.fillStyle = 'rgba(190,180,160,0.32)'; ctx.beginPath(); ctx.moveTo(-50, -48); ctx.lineTo(-30, -50); ctx.lineTo(-34, -28 + Math.sin(time * 1.4) * 2); ctx.lineTo(-44, -22); ctx.lineTo(-52, -32); ctx.fill();
   ctx.beginPath(); ctx.moveTo(26, -40); ctx.lineTo(44, -30); ctx.lineTo(38, -14 + Math.sin(time * 1.1) * 2); ctx.lineTo(26, -18); ctx.fill();
-  ctx.restore();
+  ctx.restore(); }
   if (!cleared) { const g = ctx.createRadialGradient(q.x - 30, wy - 50, 2, q.x - 30, wy - 50, 46); g.addColorStop(0, 'rgba(120,255,170,0.3)'); g.addColorStop(1, 'rgba(120,255,170,0)'); ctx.fillStyle = g; ctx.fillRect(q.x - 80, wy - 100, 100, 100); }
   if (G.admRelic) {
     const by = wy - 52 + Math.sin(time * 2) * 3, g = ctx.createRadialGradient(q.x, by, 2, q.x, by, 36); g.addColorStop(0, rgba(K.gold, 0.8)); g.addColorStop(1, rgba(K.gold, 0));
@@ -1100,7 +1198,8 @@ function drawAdmiral(q, wy) {
 function drawDark(q, wy, force) {
   if (!force && G.tier === 2 && (G.t3 || (G.cut && G.cut.col))) { const t0 = G.tier; G.tier = 1; drawLighthouse(light(), q.x, G.lh2 || 2); G.tier = t0; return; }
   const p = force ? 3 : G.dk.pieces, won = force || G.won, x = q.x, fight = G.enemies.some(e => e.guard === 'dk' && e.hp > 0);
-  const stone = won ? '#aab6bf' : '#33383f', stripe = won ? '#3d6a82' : '#25292f';
+  // the tier-1 lighthouse to be restored (on the right) and tier 2's own are white and blue; the old one on the left is white and red. While it is being restored each stage already shows more of those colours
+  const bl = force || q.kind === 'dark', acc = bl ? '#3d6a82' : '#c23a2b', wh = bl ? '#aab6bf' : K1.bone, amt = won ? 1 : (p > 0 ? 0.25 + 0.2 * p : 0.06), stone = mix('#33383f', wh, amt), stripe = mix('#25292f', acc, amt);
   if (!won) { const g = ctx.createRadialGradient(x, wy - 20, 4, x, wy - 20, 90); g.addColorStop(0, `rgba(110,255,160,${fight ? 0.22 : 0.1})`); g.addColorStop(1, 'rgba(110,255,160,0)'); ctx.fillStyle = g; ctx.fillRect(x - 90, wy - 110, 180, 180); }
   ctx.fillStyle = '#23272d'; ctx.beginPath(); ctx.moveTo(x - 34, wy + 8); ctx.lineTo(x - 28, wy - 2); ctx.lineTo(x + 30, wy - 2); ctx.lineTo(x + 36, wy + 8); ctx.fill();
   ctx.fillStyle = stone; ctx.beginPath(); ctx.moveTo(x - 24, wy); ctx.lineTo(x - 18, wy - 26); ctx.lineTo(x + 18, wy - 26); ctx.lineTo(x + 24, wy); ctx.closePath(); ctx.fill();
@@ -1115,7 +1214,7 @@ function drawDark(q, wy, force) {
   if (p >= 3) {
     ctx.fillStyle = '#4a3a30'; ctx.fillRect(x - 12, wy - 94, 24, 3);
     ctx.fillStyle = won ? K.lamp : '#555'; ctx.fillRect(x - 8, wy - 104, 16, 10);
-    ctx.fillStyle = won ? '#3d6a82' : '#2a2e35'; ctx.beginPath(); ctx.moveTo(x - 11, wy - 104); ctx.lineTo(x, wy - 116); ctx.lineTo(x + 11, wy - 104); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = won ? acc : mix('#2a2e35', acc, amt); ctx.beginPath(); ctx.moveTo(x - 11, wy - 104); ctx.lineTo(x, wy - 116); ctx.lineTo(x + 11, wy - 104); ctx.closePath(); ctx.fill();
     if (won && !STX) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, wy - 99, 3, x, wy - 99, 120); g.addColorStop(0, rgba(K.lamp, force ? 0.12 + 0.5 * (1 - light()) : 0.7)); g.addColorStop(1, rgba(K.lamp, 0)); ctx.fillStyle = g; ctx.fillRect(x - 120, wy - 220, 240, 240); ctx.globalCompositeOperation = 'source-over'; }
   }
   for (let i = p; i < 3; i++) {
@@ -1186,7 +1285,7 @@ function startStorm() {
 function stxStep(dt) {
   const X = STX; X.t += dt; X.fl = Math.max(0, X.fl - dt * 2.2); X.nextFl -= dt;
   if (X.t > 2.2 && X.t < 5.6 && X.nextFl <= 0) { X.fl = 0.5 + Math.random() * 0.5; X.nextFl = 0.45 + Math.random() * 0.9; snd('hit', P.x, 40); }
-  if (X.t > 6.2 && !X.big) { X.big = true; X.fl = 1; snd('hit', P.x, 20); }
+  if (X.t > 6.2 && !X.big) { X.big = true; X.fl = 2.2; snd('hit', P.x, 20); }
 }
 function updateStorm(dt) {
   const S = G.storm; stxStep(dt);
@@ -1242,7 +1341,7 @@ function updateExpl(s, dt) {
     else if (G.phase === 'night' || G.t > G.dayLen - 12) { e.st = 'back'; e.face = 1; e.wt = 0; }
   } else if (e.st === 'fade') {
     e.f += dt; e.x -= 6 * dt;
-    if (e.f >= 3) { G.lost = true; s.lvl = 0; s.hp = 0; G.nest = true; G.front = CX - 3000; splash(e.x, 16); snd('die', e.x, 120); banner('The explorers are lost', ''); }
+    if (e.f >= 3) { G.lost = true; s.lvl = 0; s.hp = 0; G.nest = true; G.front = FLAG_LIM; splash(e.x, 16); snd('die', e.x, 120); banner('The explorers are lost', ''); }
   } else if (e.st === 'back') {
     e.x += 120 * dt;
     if (e.x >= s.x + 14) { e.x = s.x + 14; e.st = 'dock'; e.t = 4; G.chart++; G.front = e.tx; snd('bell', s.x, 200); spark(s.x, 30, 10, K.gold); }
@@ -1451,7 +1550,7 @@ function updateHaulers(dt) {
   for (const s of slots) {
     if (!CAP[s.kind]) continue;
     const n = stockN(s), th = 2;
-    const taken = jobs.some(j => j.slot === s && j.kind === 'collect') || haulers.some(h => h.job && h.job.slot === s && h.job.kind === 'collect');
+    const taken = jobs.some(j => j.slot === s && j.kind === 'collect') || haulers.some(h => h.job && h.job.slot === s && h.job.kind === 'collect' && h.st === 'to'); // once a hauler has picked the goods up, the next one may already be sent for the next batch
     if (n >= (G.phase === 'night' ? 1 : th) && !taken) jobs.push({ kind: 'collect', slot: s, from: s.x, to: nearWh(s.x) });
   }
   // nearest idle hauler takes each job (supply first), then the nearest few go to help build
@@ -1563,6 +1662,7 @@ function update(dt) {
   if (G.tier === 2) { if (G.fx == null) G.fx = G.front; G.fx += (G.front - G.fx) * Math.min(1, dt * 1.2); }
   if (STX) { stxStep(dt); if (STX.t > 12) STX = null; }
   G.t += dt; G._dt = dt;
+  if (G.tut) tutClock(dt);
   if (G.tier === 2) for (const s of slots) { if (s.kind === 'vet' && s.lvl > 0) updateVet(s, dt); if (s.kind === 'expl' && s.lvl > 0) updateExpl(s, dt); }
   if (P.cannon) { P.ccd = (P.ccd || 0) - dt * (G.cheat ? 5 : 1) * atkM(); if (P.ccd <= 0) { const t = nearest(P.x, 200); if (t) { P.ccd = 2.4; snd('hit', P.x, 60); spark(P.x + P.face * 12, 8, 6, K.bone); G.arrows.push({ x: P.x + P.face * 12, y: 10, t, dmg: 3, ball: true, ang: 0 }); } else P.ccd = 0.3; } }
   P.inv = Math.max(0, P.inv - dt); P.cd = Math.max(0, P.cd - dt * (G.cheat ? 5 : 1) * atkM()); P.aimT = Math.max(0, P.aimT - dt);
@@ -1574,7 +1674,7 @@ function update(dt) {
       G.nextPink = Math.random() < 0.15;
       G.shoot = Math.random() < 0.2; G.shootT = 6 + Math.random() * (NIGHT - 18); G.shx = 0.1 + Math.random() * 0.5; G.shy = 0.05 + Math.random() * 0.25;
       G.green = ed() >= 11 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0; G.bigN = [0, 0];
-      snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + ed() * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(Math.round(ed()), 5)] * 1.15 * amtF(ed()) * (1 + 0.12 * REL_F * nRel()) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (ed() <= 3 ? 1.5 : ed() <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4; G.gT = 0; G.giants = planGiants(G.queue, ed());
+      snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + ed() * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(Math.round(ed()), 5)] * 1.15 * amtF(ed()) * (1 + 0.12 * REL_F * nRel()) * (G.tier === 2 && !G.t3 && !G.testEnv ? 0.8 : 1) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (ed() <= 3 ? 1.5 : ed() <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4; G.gT = 0; G.giants = planGiants(G.queue, ed());
       if (G.pre > 0 && G.tier === 1) { // opening nights: 1-2, 3-4, then a little under the old first night
         const pn = G.preTot - G.pre + 1;
         G.queue = pn === 1 ? 1 + (Math.random() < 0.5 ? 1 : 0) : pn === 2 ? 3 + (Math.random() < 0.5 ? 1 : 0) : Math.max(1, Math.round(G.queue * (pn === 3 ? 0.8 : 0.9)));
@@ -1597,9 +1697,9 @@ function update(dt) {
   staff();
 
   // player boat and bow
-  const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+  const dir = G.tut && G.tut.T < TUT_FREE ? 0 : (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
   P.vx += (dir * SPEED * (keys.s && DEV ? 2.5 : 1) * (hasR('compass') ? 1.12 : 1) * (P.rowers ? 1.2 : 1) * (P.bigsail ? 1.1 : 1) * (G.cheat ? 3 : 1) * (G.cold && G.phase === 'night' ? 0.75 : 1) * realmMul() - P.vx) * Math.min(1, dt * 10);
-  P.x = Math.max(G.tier === 2 ? (G.fx == null ? G.front : G.fx) + 12 : CX - EDGE + 12, Math.min(CX + EDGE_R() - 12, P.x + P.vx * dt));
+  P.x = Math.max(G.tier === 2 ? (G.fx == null ? G.front : G.fx) + 12 : FLAG_LIM + 12, Math.min(CX + EDGE_R() - 12, P.x + P.vx * dt));
   if (dir) P.face = dir;
   P.bob += Math.abs(P.vx) * dt * 0.015;
   if (P.cd <= 0) {
@@ -1618,18 +1718,20 @@ function update(dt) {
     });
   }
   for (const q of sites) {
+    if (q.born == null) { q.born = time; if (q.kind === 'crate' || q.kind === 'chest' || q.kind === 'cast') q.bornSplash = true; }
+    if (q.bornSplash && time - q.born > 0.9) { q.bornSplash = false; splash(q.x, 5); }
     if (q.kind === 'deep') { q.rg += dt; if (q.rg > 25) { q.rg = 0; if (q.stock < q.max) q.stock++; } }
     else if (q.kind === 'kelp') { q.rg += dt; if (q.rg > 12) { q.rg = 0; if (q.stock < q.max) q.stock++; } }
-    else if (q.kind === 'crate' && Math.abs(q.x - P.x) < 22) { R.s += q.stock; addText(q.x, 40, `+${q.stock}`, K.lamp); q.gone = true; }
+    else if (q.kind === 'crate' && Math.abs(q.x - P.x) < 22 && time - q.born > 2.2) { R.s += q.stock; addText(q.x, 40, `+${q.stock}`, K.lamp); q.gone = true; if (G.tut) tutPicked(q); }
     else if (q.kind === 'chest') {
       if (q.warn > 0) q.warn -= dt;
-      if (Math.abs(q.x - P.x) < 26) {
+      if (Math.abs(q.x - P.x) < 26 && time - q.born > 2.2) {
         const take = Math.min(q.stock, Math.max(0, (G.coinCap || 10) - G.coins));
-        if (take > 0) { G.coins += take; q.stock -= take; addText(q.x, 44, `+${take}`, K.gold); spark(q.x, 14, 10, K.gold); snd('bell'); if (q.stock <= 0) q.gone = true; }
+        if (take > 0) { if (G.tut) tutPicked(q); G.coins += take; q.stock -= take; addText(q.x, 44, `+${take}`, K.gold); spark(q.x, 14, 10, K.gold); snd('bell'); if (q.stock <= 0) q.gone = true; }
         else if (!(q.warn > 0)) { addText(q.x, 44, 'Coins full', K.muted); q.warn = 2; }
       }
     }
-    else if (q.kind === 'cast' && Math.abs(q.x - P.x) < 26) { addText(q.x, 50, 'Saved!', K.good); sendSailor(q.x, CX, () => { G.crew++; addText(CX, 50, '+1', K.good); }, { k: 'crew' }); q.gone = true; }
+    else if (q.kind === 'cast' && Math.abs(q.x - P.x) < 26 && time - q.born > 2.2) { addText(q.x, 50, 'Saved!', K.good); if (G.tut) tutCast(); sendSailor(q.x, CX, () => { G.crew++; addText(CX, 50, '+1', K.good); }, { k: 'crew' }); q.gone = true; }
     stepOrder(q, dt);
   }
 
@@ -1838,22 +1940,16 @@ function light() {
   else { const r = NIGHT - G.t; l = r < 5 ? 1 - r / 5 : 0; }
   return l * l * (3 - 2 * l);
 }
+// the burning sky belongs to the west of the old lighthouse; sailing back east it fades to normal
+function burnAmt() { if (!G.t3) return 0; const t = Math.max(0, Math.min(1, (DKX() + 400 - (camX + VW / 2)) / 800)); return t * t * (3 - 2 * t); }
 function drawSky(L) {
-  const pa = pinkAmt(), ga = greenAmt(), hx = G.hx || 0;
-  const top = mix(mix(mix(mix(K['sky-n-top'], K['sky-d-top'], L), G.tier === 2 ? '#2f7886' : '#7e2a5a', pa * 0.85), '#0b3a2a', ga * 0.85), '#8c2412', hx * 0.8);
+  const pa = pinkAmt(), ga = greenAmt(), hx = Math.max(G.hx || 0, burnAmt() * 0.75) * burnAmt();
+  const top = mix(mix(mix(mix(K['sky-n-top'], K['sky-d-top'], L), G.tier === 2 ? '#2f7886' : '#7e2a5a', pa * 0.85), '#0b3a2a', ga * 0.85), '#8a1410', hx * 0.9);
   const bot0 = mix(K['sky-n-bot'], K['sky-d-bot'], L);
-  const bot = mix(mix(mix(mix(bot0, K['sky-warm'], (1 - Math.abs(2 * L - 1)) * 0.6), G.tier === 2 ? '#a9f0ea' : '#ff5f6a', pa * 0.9), '#2f9a62', ga * 0.8), '#ff7a38', hx * 0.9);
+  const bot = mix(mix(mix(mix(bot0, K['sky-warm'], (1 - Math.abs(2 * L - 1)) * 0.6), G.tier === 2 ? '#a9f0ea' : '#ff5f6a', pa * 0.9), '#2f9a62', ga * 0.8), '#e0361c', hx * 0.95);
   const g = ctx.createLinearGradient(0, 0, 0, waterY);
   g.addColorStop(0, top); g.addColorStop(1, bot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, waterY + 4);
-  if (hx > 0.02) {
-    const e = hx * hx * (3 - 2 * hx), sx = VW * 0.72, sy = waterY + 34 - waterY * 0.78 * e;
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, waterY + 4); ctx.clip();
-    const gl = ctx.createRadialGradient(sx, sy, 4, sx, sy, 150); gl.addColorStop(0, 'rgba(255,214,140,0.85)'); gl.addColorStop(0.35, 'rgba(255,120,50,0.38)'); gl.addColorStop(1, 'rgba(255,70,20,0)');
-    ctx.fillStyle = gl; ctx.fillRect(sx - 150, sy - 150, 300, 300);
-    const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 30); sg.addColorStop(0, '#fff6d0'); sg.addColorStop(0.6, '#ffc060'); sg.addColorStop(1, '#ff7a2a');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 7); ctx.fill(); ctx.restore();
-  }
   if (L < 0.95) {
     ctx.fillStyle = K.bone;
     const spx = VW * 0.55, spy = waterY * 0.3, RR = Math.hypot(VW * 0.55, waterY * 0.75) + 10;
@@ -1874,18 +1970,24 @@ function drawSky(L) {
     }
   }
   const night = G.phase === 'night';
+  { const dc = Math.max(0, Math.min(0.1, time - (G._caT == null ? time : G._caT))); G._caT = time; const tg = G.cloudy && !night ? 1 : 0; G.ca = (G.ca || 0) + (tg - (G.ca || 0)) * Math.min(1, dc * 0.55); } // clouds drift in and out gently
   const q = Math.min(1, G.t / (night ? NIGHT : G.dayLen));
   const bx = VW * (0.12 + 0.76 * q), by = waterY + 6 - Math.sin(q * Math.PI) * (waterY - 64);
   sky.bx = bx; sky.by = by;
   if (!night) {
-    ctx.globalAlpha = L * (G.cloudy ? 0.6 : 1); ctx.fillStyle = mix(K.lamp, '#ff6a6a', pa); ctx.beginPath(); ctx.arc(bx, by, 15, 0, 7); ctx.fill();
+    const ba = burnAmt();
+    if (ba > 0.02) { // a black sun ringed by a red corona
+      ctx.globalAlpha = L * ba; const gl = ctx.createRadialGradient(bx, by, 10, bx, by, 95); gl.addColorStop(0, 'rgba(255,110,40,0.9)'); gl.addColorStop(0.25, 'rgba(235,55,20,0.55)'); gl.addColorStop(1, 'rgba(150,15,10,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(bx, by, 95, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = L * (1 - 0.4 * (G.ca || 0)); ctx.fillStyle = mix(mix(K.lamp, '#ff6a6a', pa), '#040102', ba); ctx.beginPath(); ctx.arc(bx, by, 15 + 4 * ba, 0, 7); ctx.fill();
   } else {
     ctx.globalAlpha = 1 - L; ctx.fillStyle = K.bone; ctx.beginPath(); ctx.arc(bx, by, 11, 0, 7); ctx.fill();
     ctx.fillStyle = mix(K['sky-n-top'], K['sky-n-bot'], 0.5); ctx.beginPath(); ctx.arc(bx + 5, by - 3, 9, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  if (G.cloudy && !night) {
-    ctx.fillStyle = mix(K.bone, K['sky-d-top'], 0.3); ctx.globalAlpha = 0.5 * L;
+  if ((G.ca || 0) > 0.01) {
+    ctx.fillStyle = mix(K.bone, K['sky-d-top'], 0.3); ctx.globalAlpha = 0.5 * L * G.ca;
     const span = VW + 320;
     for (let i = 0; i < 6; i++) {
       const cx = (((i * span / 6 - camX * 0.08 + time * 3) % span) + span) % span - 160, cy = waterY * (0.16 + (i % 3) * 0.1);
@@ -1894,9 +1996,39 @@ function drawSky(L) {
     ctx.globalAlpha = 1;
   }
 }
+// the burning sea: a darker sky, and about five meteors per day, all falling the same way (down to the left) with some variation
+function darkenSky(L) { const ba = burnAmt(); if (ba < 0.02) return; ctx.fillStyle = `rgba(36,3,6,${(0.22 + 0.18 * L) * ba})`; ctx.fillRect(0, 0, VW, VH); }
+// the great meteor of the cutscene, falling into the west
+function cutMeteorAt(landX, u, sc, len) { // one streak falling to landX (screen x), head size scaled by sc
+  const y1 = waterY - 8, x0 = landX + 460, y0 = -40, hx = x0 + (landX - x0) * u, hy = y0 + (y1 - y0) * u, dx = x0 - landX, dy = y0 - y1, n = Math.hypot(dx, dy), tl = len;
+  const g = ctx.createLinearGradient(hx, hy, hx + dx / n * tl, hy + dy / n * tl); g.addColorStop(0, 'rgba(255,230,170,0.95)'); g.addColorStop(0.3, 'rgba(255,130,40,0.7)'); g.addColorStop(1, 'rgba(255,60,20,0)');
+  ctx.lineCap = 'round'; ctx.strokeStyle = g; ctx.lineWidth = 9 * sc; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + dx / n * tl, hy + dy / n * tl); ctx.stroke(); ctx.lineCap = 'butt';
+  const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 26 * sc); hg.addColorStop(0, 'rgba(255,250,220,1)'); hg.addColorStop(0.4, 'rgba(255,170,70,0.8)'); hg.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 26 * sc, 0, 7); ctx.fill();
+}
+// the great meteor of the cutscene, then a few small ones right after the flash; drawn behind the scenery, right after the sky
+function drawCutMeteor() {
+  const C = G.cut; if (!C) return;
+  const ix = CUT_V() - 80 - camX;
+  if (C.fall > 0) { const u = Math.pow(C.fall, 1.6), sc = 1 + 3 * u; cutMeteorAt(ix, u, sc, 260 * (0.7 + 0.3 * sc)); }
+  (C.mets || []).forEach(({ d, off }) => { const u = (C.t - CUT_IMPACT - d) / 0.8; if (u > 0 && u < 1) cutMeteorAt(ix + off, u, 0.42 + 0.18 * u, 150); });
+}
+function drawMeteors() {
+  if (burnAmt() < 0.3) return;
+  const per = (DAY + NIGHT) / 5, cyc = Math.floor(time / per), tc = time - cyc * per;
+  for (let k = 0; k < 2; k++) { // the previous slot can still be crossing the screen
+    const c = cyc - k, t = tc + k * per, dur = 1.1 + hsh(c * 5.1) * 0.7, st = 2.5 + hsh(c * 3.7 + 1.3) * (per - 5 - 1.8); // 2.5 s of margin at both ends of a slot: at least 5 s between meteors
+    if (t < st || t > st + dur) continue;
+    const u = (t - st) / dur, ang = 0.62 + (hsh(c * 9.7) - 0.5) * 0.3, dx = -Math.cos(ang), dy = Math.sin(ang), len = 360 + hsh(c * 4.4) * 220;
+    const x0 = VW * (0.3 + hsh(c * 7.3) * 0.75), y0 = -30 + hsh(c * 2.9) * 50, hx = x0 + dx * len * u, hy = y0 + dy * len * u;
+    const tl = 120 + hsh(c * 6.1) * 90, fade = Math.min(1, Math.sin(u * Math.PI) * 1.6) * Math.max(0, Math.min(1, (waterY - 50 - hy) / 90)); if (fade <= 0.02) continue;
+    const g = ctx.createLinearGradient(hx, hy, hx - dx * tl, hy - dy * tl); g.addColorStop(0, `rgba(255,214,150,${0.95 * fade})`); g.addColorStop(0.3, `rgba(255,130,45,${0.8 * fade})`); g.addColorStop(1, 'rgba(255,60,20,0)');
+    ctx.lineCap = 'round'; ctx.strokeStyle = g; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - dx * tl, hy - dy * tl); ctx.stroke(); ctx.lineCap = 'butt';
+    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 9); hg.addColorStop(0, `rgba(255,240,200,${fade})`); hg.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 9, 0, 7); ctx.fill();
+  }
+}
 const sky = { bx: 0, by: 0 };
 const smoothS = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-/* tier 3 scenery: jungle left of the wreck of the Admiral, bare rock around the old lighthouse, snow towards the east */
+/* tier 3 scenery: a lava landscape left of the wreck of the Admiral, bare rock around the old lighthouse, snow towards the east */
 const biomeJungle = gx => smoothS(ADM_X + 900, ADM_X + 300, gx), biomeSnow = gx => smoothS(CX - 1500, CX + 2200, gx);
 function isles(f, base, amp, color) {
   ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, base + 30);
@@ -1916,17 +2048,34 @@ function isles(f, base, amp, color) {
     for (let i = tops.length - 1; i >= 0; i--) { const [sx, y, n] = tops[i]; ctx.lineTo(sx, y + th(n) * (t3 ? biomeSnow(camX + sx) : 1)); }
     ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
     if (t3) {
-      const L = light(), jc = mix(mix('#07140c', '#1f6a36', L), color, 0.15), jd = mix(mix('#040c07', '#16502a', L), color, 0.1);
+      const L = light(), jc = mix(mix('#0b060c', '#3a2230', L), color, 0.2), jd = mix(mix('#07050c', '#241a30', L), color, 0.15);
       tops.forEach(([sx, y, n], i) => {
         const gx = camX + sx, j = biomeJungle(gx); if (j < 0.03 || y > base + 2) return; const wx = sx + camX * f, bump = Math.sin(wx * 0.11) * 2.4 + Math.sin(wx * 0.29) * 1.8 + 4;
         ctx.globalAlpha = j * 0.95; ctx.fillStyle = jc; ctx.fillRect(Math.round(sx) - 3, y - bump, 6, Math.min(amp * 0.7, base + 4 - y + bump));
       });
-      for (let c = Math.floor((camX * f - 20) / 44); c <= Math.floor((camX * f + VW + 20) / 44); c++) {
-        if (hsh(c * 1.9) >= 0.85) continue;
-        const wxp = c * 44 + hsh(c * 3.3) * 20, sx = wxp - camX * f, j = biomeJungle(camX + sx); if (j < 0.03) continue;
+      // a lava landscape instead of jungle: lots of black glass spires, some split by magma, a few small volcanoes and one large one
+      const lit = G.phase === 'night' ? 1 : 0.6, sc = f > 0.3 ? 1.35 : 0.9;
+      for (let c = Math.floor((camX * f - 20) / 30); c <= Math.floor((camX * f + VW + 20) / 30); c++) {
+        if (hsh(c * 1.9 + f * 5) >= 0.62) continue;
+        const wxp = c * 30 + hsh(c * 3.3) * 20, sx = wxp - camX * f, j = biomeJungle(camX + sx); if (j < 0.03) continue;
         const n = (Math.abs(Math.sin(wxp * 0.006)) * amp + Math.abs(Math.sin(wxp * 0.017 + 2)) * amp * 0.5 - amp * 0.45) * 1.6, y = base - Math.max(0, n), bump = Math.sin(wxp * 0.11) * 2.4 + Math.sin(wxp * 0.29) * 1.8 + 4;
-        const h = 8 + hsh(c * 1.7) * 9; ctx.globalAlpha = j * 0.95; ctx.fillStyle = jd; ctx.fillRect(sx - 0.8, y - bump - h, 1.6, h);
-        for (let k = 0; k < 5; k++) { const a = -2.9 + k * 0.7; ctx.beginPath(); ctx.moveTo(sx, y - bump - h); ctx.quadraticCurveTo(sx + Math.cos(a) * 6, y - bump - h + Math.sin(a) * 5 - 2, sx + Math.cos(a) * 10, y - bump - h + Math.sin(a) * 4 + 4); ctx.lineWidth = 1.6; ctx.strokeStyle = jd; ctx.stroke(); }
+        const h = (9 + hsh(c * 1.7) * 26 + (hsh(c * 7.7) < 0.12 ? 18 : 0)) * sc, w = (2.4 + hsh(c * 5.1) * 3.4) * sc, ln = (hsh(c * 9.3) - 0.5) * 5, by = y - bump + 2;
+        ctx.globalAlpha = j * 0.95; ctx.fillStyle = jd; ctx.beginPath(); ctx.moveTo(sx - w, by); ctx.lineTo(sx - w * 0.3 + ln * 0.3, by - h * 0.6); ctx.lineTo(sx + ln, by - h); ctx.lineTo(sx + w * 0.5 + ln * 0.5, by - h * 0.5); ctx.lineTo(sx + w, by); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(150,140,210,0.18)'; ctx.beginPath(); ctx.moveTo(sx + ln, by - h); ctx.lineTo(sx + w * 0.5 + ln * 0.5, by - h * 0.5); ctx.lineTo(sx + w, by); ctx.lineTo(sx + w * 0.1, by); ctx.closePath(); ctx.fill();
+        if (hsh(c * 4.3 + 2) < 0.4) { // a magma crack
+          const pu = 0.55 + 0.45 * Math.sin(time * 1.4 + c * 1.9); ctx.globalAlpha = j * (0.5 + 0.5 * pu) * lit; ctx.strokeStyle = '#ff7a2a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(sx - w * 0.2, by); ctx.lineTo(sx + w * 0.2 + ln * 0.3, by - h * 0.3); ctx.lineTo(sx - w * 0.15 + ln * 0.6, by - h * 0.55); ctx.lineTo(sx + ln * 0.9, by - h * 0.85); ctx.stroke();
+        }
+      }
+      // small volcanoes, scattered
+      for (let c = Math.floor((camX * f - 200) / 520); c <= Math.floor((camX * f + VW + 200) / 520); c++) {
+        if (f > 0.3 || hsh(c * 2.3 + f * 9) >= 0.55) continue; // small volcanoes only on the far layer; on the near one they raced past too fast
+        const wxp = c * 520 + hsh(c * 5.7) * 300, sx = wxp - camX * f, j = biomeJungle(camX + sx); if (j < 0.05) continue;
+        const n = (Math.abs(Math.sin(wxp * 0.006)) * amp + Math.abs(Math.sin(wxp * 0.017 + 2)) * amp * 0.5 - amp * 0.45) * 1.6, y = base - Math.max(0, n) + 2;
+        ctx.globalAlpha = j; drawVolcano(sx, y, (90 + hsh(c * 3.9) * 70) * sc, (40 + hsh(c * 8.1) * 26) * sc, 0.16, c * 1.7, lit);
+      }
+      if (f < 0.3) { // the one large volcano, far behind everything
+        const wxB = 700, sx = wxB - camX * f, j = biomeJungle(camX + sx);
+        if (j > 0.03 && sx > -300 && sx < VW + 300) { ctx.globalAlpha = j; drawVolcano(sx, base + 4, 400, 125, 0.34, 2.9, lit); }
       }
       ctx.globalAlpha = 1;
     }
@@ -1942,7 +2091,7 @@ function drawSea(L) {
   const g = ctx.createLinearGradient(0, waterY, 0, VH);
   g.addColorStop(0, top); g.addColorStop(0.4, mix(top, deep, 0.65)); g.addColorStop(0.7, deep); g.addColorStop(1, mix(deep, '#000000', 0.55 + 0.4 * (1 - L)));
   ctx.fillStyle = g; wavePath(); ctx.fill();
-  { const dp = G.phase === 'day' ? G.t / G.dayLen : 0, nz = Math.max(0, 1 - Math.abs(dp - 0.5) / 0.17), vis = nz * nz * (3 - 2 * nz) * L * (G.cloudy ? 1 : 0);
+  { const dp = G.phase === 'day' ? G.t / G.dayLen : 0, nz = Math.max(0, 1 - Math.abs(dp - 0.5) / 0.17), vis = nz * nz * (3 - 2 * nz) * L * (G.ca || 0);
     if (vis > 0.01) {
       const H = VH - waterY, dy2 = Math.max(60, waterY - sky.by + 90);
       for (let i = 0; i < 3; i++) {
@@ -2006,7 +2155,7 @@ function bar(x, y, w, f, color) {
 }
 const lhTop = () => (slotOf('lh').lvl - 1) * 10;
 function drawLighthouse(L, X, LV) {
-  const x = X == null ? CX : X, g = waterY, lv = LV == null ? slotOf('lh').lvl : LV, T = (Math.min(lv, 3) - 1) * 10 + (lv >= 4 ? 8 : 0), main = X == null;
+  const x = X == null ? CX : X, g = waterY, lv = LV == null ? slotOf('lh').lvl : LV, T = (Math.min(lv, 3) - 1) * 10 + (lv >= 4 ? 8 : 0), main = X == null, blue = G.tier === 2;
   { // deep rock under the waves, fading into the dark
     const bot = g + 230, gr = ctx.createLinearGradient(0, g + 10, 0, bot);
     gr.addColorStop(0, G.tier === 2 ? '#22313f' : '#2b3036'); gr.addColorStop(0.55, G.tier === 2 ? 'rgba(18,34,50,0.7)' : 'rgba(24,32,40,0.7)'); gr.addColorStop(1, 'rgba(10,18,26,0)');
@@ -2034,9 +2183,9 @@ function drawLighthouse(L, X, LV) {
     if (G.hp < G.maxHp) bar(x, g - 124, 48, G.hp / G.maxHp, K.good);
     return;
   }
-  ctx.fillStyle = G.tier === 2 ? '#2a3b49' : K['stone-deep'];
+  ctx.fillStyle = blue ? '#2a3b49' : K['stone-deep'];
   ctx.beginPath(); ctx.moveTo(x - 48, g + 12); ctx.lineTo(x - 36, g - 6); ctx.lineTo(x - 22, g - 12); ctx.lineTo(x + 22, g - 12); ctx.lineTo(x + 38, g - 4); ctx.lineTo(x + 50, g + 12); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = G.tier === 2 ? '#43596a' : K.stone; ctx.beginPath(); ctx.moveTo(x - 30, g - 4); ctx.lineTo(x - 18, g - 12); ctx.lineTo(x - 6, g - 12); ctx.lineTo(x - 14, g - 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = blue ? '#43596a' : K.stone; ctx.beginPath(); ctx.moveTo(x - 30, g - 4); ctx.lineTo(x - 18, g - 12); ctx.lineTo(x - 6, g - 12); ctx.lineTo(x - 14, g - 4); ctx.closePath(); ctx.fill();
   if (lv >= 2) {
     ctx.fillStyle = K['stone-deep']; ctx.fillRect(x - 58, g - 3, 116, 6);
     ctx.fillStyle = K.stone; ctx.fillRect(x - 58, g - 3, 116, 1.5);
@@ -2046,10 +2195,10 @@ function drawLighthouse(L, X, LV) {
     ctx.fillStyle = K['stone-deep']; ctx.fillRect(x - 70, g - 1, 140, 5);
     for (const px of [-66, 66]) { ctx.fillStyle = K.stone; ctx.fillRect(x + px - 3, g - 18, 6, 18); ctx.fillStyle = K.lamp; ctx.fillRect(x + px - 1.5, g - 22, 3, 4); }
   }
-  const y0 = g - 12, y1 = g - 88 - T, hw = y => 15 + (lv - 1) * 2 - 5 * (y0 - y) / (y0 - y1), n = 4 + (lv - 1);
+  const y0 = g - 12, y1 = g - 88 - T, hw = y => (lv === 0 ? 0.78 : 1) * (15 + (lv - 1) * 2 - 5 * (y0 - y) / (y0 - y1)), n = 4 + (lv - 1);
   for (let i = 0; i < n; i++) {
     const ya = y0 - (y0 - y1) * i / n, yb = y0 - (y0 - y1) * (i + 1) / n;
-    ctx.fillStyle = i % 2 ? (G.tier === 2 ? '#4a6f8a' : K.rust) : K.bone;
+    ctx.fillStyle = i % 2 ? (blue ? '#4a6f8a' : K.rust) : K.bone;
     ctx.beginPath(); ctx.moveTo(x - hw(ya), ya); ctx.lineTo(x + hw(ya), ya); ctx.lineTo(x + hw(yb), yb); ctx.lineTo(x - hw(yb), yb); ctx.closePath(); ctx.fill();
   }
   ctx.fillStyle = K.ink; ctx.fillRect(x - 4, g - 28, 8, 16); ctx.beginPath(); ctx.arc(x, g - 28, 4, Math.PI, 0); ctx.fill();
@@ -2070,9 +2219,9 @@ function drawLighthouse(L, X, LV) {
   ctx.fillStyle = lamp; ctx.fillRect(x - lw, g - 106 - T, lw * 2, 14);
   ctx.fillStyle = K.ink; ctx.fillRect(x - 0.7, g - 106 - T, 1.4, 14); ctx.fillRect(x - lw, g - 100 - T, lw * 2, 1.2);
   if (lv >= 3) { ctx.fillStyle = K.bone; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, g - 99 - T, 4.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-  ctx.fillStyle = lv >= 3 ? K.gold : K['rust-deep']; ctx.beginPath(); ctx.moveTo(x - lw - 3, g - 106 - T); ctx.lineTo(x, g - 118 - T); ctx.lineTo(x + lw + 3, g - 106 - T); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = lv >= 3 ? K.gold : (blue ? '#2f5068' : K['rust-deep']); ctx.beginPath(); ctx.moveTo(x - lw - 3, g - 106 - T); ctx.lineTo(x, g - 118 - T); ctx.lineTo(x + lw + 3, g - 106 - T); ctx.closePath(); ctx.fill();
   ctx.fillStyle = K.bone; ctx.fillRect(x - 0.7, g - 124 - T, 1.4, 7);
-  if (lv >= 3) { ctx.fillStyle = K.rust; ctx.beginPath(); ctx.moveTo(x + 0.7, g - 124 - T); ctx.lineTo(x + 11, g - 121 - T + Math.sin(time * 4) * 1); ctx.lineTo(x + 0.7, g - 118 - T); ctx.closePath(); ctx.fill(); }
+  if (lv >= 3) { ctx.fillStyle = blue ? '#4a6f8a' : K.rust; ctx.beginPath(); ctx.moveTo(x + 0.7, g - 124 - T); ctx.lineTo(x + 11, g - 121 - T + Math.sin(time * 4) * 1); ctx.lineTo(x + 0.7, g - 118 - T); ctx.closePath(); ctx.fill(); }
   if (G.tier === 2 && G.final && main) drawAurora(x, g - 130 - T);
   if (main) lhSnow(x, g - 106 - T, g - 118 - T, lw + 3, g - 92 - T, gw, g - 11);
   if (main && G.hp < G.maxHp) bar(x, g - 132 - T, 48, G.hp / G.maxHp, K.good);
@@ -2366,11 +2515,15 @@ function drawCon(s) {
   const hx = x + Math.sin(time * 9) * 6; ctx.fillStyle = K.bone; ctx.fillRect(hx - 1, g - 8 - h * 0.5, 2, 6);
 }
 
+// crates, chests and castaways float up out of the dark water
+const riseT = q => q.born == null ? 1 : Math.min(1, Math.max(0, (time - q.born) / 2.2));
+const riseDy = q => { const r = riseT(q); return (1 - r) * (1 - r) * 30; };
+function riseClip(q, wy) { if (riseT(q) < 1) { ctx.beginPath(); ctx.rect(q.x - 60, wy - 160, 120, 160 + 1.5); ctx.clip(); } }
 function drawSites() {
   for (const q of sites) {
-    if (q.t3 && !G.t3) continue; if (q.kind === 'dutch' && (q.gone || dutchOut())) continue;
+    if (q.t3 && !G.t3 && q.kind !== 'ruin') continue; if (q.kind === 'dutch' && (q.gone || dutchOut())) continue;
     const wy = waterY + wave(q.x), sx = q.x - camX;
-    const cu = q.kind === 'dutch' ? 380 : 170;
+    const cu = q.kind === 'dutch' ? 380 : q.kind === 'admiral' || (q.kind === 'ruin' && q.adm) ? 700 : 170; // the admiral's reef reaches far to the left of its wreck
     if (sx < -cu || sx > VW + cu) continue;
     if (q.kind === 'admiral') drawAdmiral(q, wy);
     else if (q.kind === 'dark') drawDark(q, wy);
@@ -2414,11 +2567,11 @@ function drawSites() {
       ctx.lineCap = 'butt';
       ctx.fillStyle = K['wood-deep']; ctx.fillRect(q.x - 18, wy - 1, 2, 4); ctx.fillRect(q.x + 16, wy - 1, 2, 4);
     } else if (q.kind === 'crate') {
-      ctx.save(); ctx.translate(q.x, wy - 1 + Math.sin(time * 1.6 + q.x) * 1.2); ctx.rotate(Math.sin(time + q.x) * 0.08);
+      ctx.save(); riseClip(q, wy); ctx.translate(q.x, wy - 1 + riseDy(q) + Math.sin(time * 1.6 + q.x) * 1.2); ctx.rotate(Math.sin(time + q.x) * 0.08);
       ctx.fillStyle = K.wood; ctx.fillRect(-6, -9, 12, 10); ctx.fillStyle = K['wood-deep']; ctx.fillRect(-6, -5, 12, 1.5); ctx.fillRect(-1, -9, 2, 10);
       ctx.restore();
     } else if (q.kind === 'chest') {
-      ctx.save(); ctx.translate(q.x, wy - 1 + Math.sin(time * 1.4 + q.x) * 1.4); ctx.rotate(Math.sin(time * 0.9 + q.x) * 0.06);
+      ctx.save(); riseClip(q, wy); ctx.translate(q.x, wy - 1 + riseDy(q) + Math.sin(time * 1.4 + q.x) * 1.4); ctx.rotate(Math.sin(time * 0.9 + q.x) * 0.06);
       ctx.fillStyle = mix(K['wood-deep'], K.ink, 0.35); ctx.fillRect(-12, -9, 24, 11);
       ctx.beginPath(); ctx.moveTo(-12, -9); ctx.bezierCurveTo(-12, -24, 12, -24, 12, -9); ctx.closePath(); ctx.fillStyle = K.wood; ctx.fill();
       ctx.fillStyle = K['gold-deep']; for (const bx of [-8.5, 5.9]) { ctx.beginPath(); ctx.moveTo(bx, 2); ctx.lineTo(bx, -9); ctx.lineTo(bx, -17.2 + Math.abs(bx) * 0.3); ctx.lineTo(bx + 2.6, -17.2 + Math.abs(bx) * 0.3); ctx.lineTo(bx + 2.6, 2); ctx.closePath(); ctx.fill(); }
@@ -2427,33 +2580,22 @@ function drawSites() {
       const gl = Math.max(0, Math.sin(time * 2.2 + q.x)); if (gl > 0.2) { ctx.globalAlpha = gl; ctx.fillStyle = K.bone; ctx.fillRect(8, -23, 1.4, 4); ctx.fillRect(6.7, -21.7, 4, 1.4); ctx.globalAlpha = 1; }
       ctx.restore();
     } else if (q.kind === 'cast') {
-      ctx.save(); ctx.translate(q.x, wy);
+      ctx.save(); riseClip(q, wy); ctx.translate(q.x, wy + riseDy(q));
       ctx.fillStyle = K['wood-deep']; ctx.fillRect(-12, -3, 24, 4); ctx.fillStyle = K.wood; ctx.fillRect(-12, -2, 24, 1.5);
       ctx.fillStyle = K.rust; ctx.fillRect(-2.5, -13, 5, 10); ctx.fillStyle = K.bone; ctx.beginPath(); ctx.arc(0, -16, 3.2, 0, 7); ctx.fill();
       ctx.strokeStyle = K.bone; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(2, -12); ctx.lineTo(7, -20 + Math.sin(time * 8) * 3); ctx.stroke();
       ctx.restore();
-      ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', q.x, wy - 32 + Math.sin(time * 3) * 2, K.gold);
+      ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (riseDy(q) < 1) outlined('!', q.x, wy - 32 + Math.sin(time * 3) * 2, K.gold);
     }
-    else if (q.kind === 'rowers') {
-      { const ig = ctx.createLinearGradient(0, wy + 12, 0, wy + 170); ig.addColorStop(0, 'rgba(205,185,138,0.75)'); ig.addColorStop(1, 'rgba(205,185,138,0)'); ctx.fillStyle = ig; ctx.beginPath(); ctx.moveTo(q.x - 170, wy + 170); ctx.lineTo(q.x - 84, wy + 16); ctx.lineTo(q.x + 86, wy + 16); ctx.lineTo(q.x + 176, wy + 170); ctx.closePath(); ctx.fill(); }
-      ctx.fillStyle = '#e2cf98'; ctx.beginPath(); ctx.moveTo(q.x - 84, wy + 16); ctx.quadraticCurveTo(q.x - 56, wy - 6, q.x - 10, wy - 5); ctx.quadraticCurveTo(q.x + 38, wy - 8, q.x + 86, wy + 16); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#c9b57e'; ctx.beginPath(); ctx.moveTo(q.x - 84, wy + 16); ctx.quadraticCurveTo(q.x - 50, wy + 5, q.x - 10, wy + 5); ctx.quadraticCurveTo(q.x + 40, wy + 4, q.x + 86, wy + 16); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#4f9a52'; ctx.beginPath(); ctx.moveTo(q.x - 46, wy + 2); ctx.quadraticCurveTo(q.x - 28, wy - 14, q.x + 4, wy - 12); ctx.quadraticCurveTo(q.x + 34, wy - 15, q.x + 52, wy + 2); ctx.closePath(); ctx.fill();
-      for (const [ox, h, ln] of [[-36, 38, -9], [-4, 52, 7], [34, 42, 10]]) {
-        const bx = q.x + ox, tx = bx + ln, ty = wy - 4 - h;
-        ctx.strokeStyle = '#6b4a30'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(bx, wy - 2); ctx.quadraticCurveTo(bx + ln * 0.2, wy - 4 - h * 0.55, tx, ty); ctx.stroke();
-        ctx.strokeStyle = '#2f7a40'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-        for (let a = 0; a < 7; a++) { const an = Math.PI * (0.08 + a * 0.14) + Math.PI, sw = Math.sin(time * 1.4 + ox + a) * 2; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(an) * 12, ty + Math.sin(an) * 12 - 4 + sw, tx + Math.cos(an) * 22, ty + Math.sin(an) * 10 + 9 + sw); ctx.stroke(); }
-        ctx.lineCap = 'butt'; ctx.fillStyle = '#5a3a22'; ctx.beginPath(); ctx.arc(tx - 1.5, ty + 3, 1.7, 0, 7); ctx.arc(tx + 2, ty + 3.5, 1.7, 0, 7); ctx.fill();
-      }
+    else if (q.kind === 'rowers') { // a broken ship, adrift, with the two rowers on deck
+      drawWreckShip(q.x, wy, { len: 62, h: 18, heel: -0.1, sink: 0.12, sd: 77.7, masts: 1, tall: 0.5, a: 1, roots: false, frag: null });
       if (!P.rowers) {
-        for (const [ox, ph] of [[-8, 0], [12, 1.4]]) {
-          const px = q.x + ox, py = wy - 12 - (ox > 0 ? 3 : 0);
+        for (const [ox, ph] of [[-12, 0], [14, 1.4]]) {
+          const px = q.x + ox, py = wy - 8 - (ox > 0 ? 2 : 0) + Math.sin(time * 1.1 + ph) * 0.6;
           ctx.fillStyle = K.rust; ctx.fillRect(px - 2.5, py - 9, 5, 9); ctx.fillStyle = K.bone; ctx.beginPath(); ctx.arc(px, py - 12, 3, 0, 7); ctx.fill();
           ctx.strokeStyle = K.bone; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px + 2, py - 8); ctx.lineTo(px + 7, py - 17 + Math.sin(time * 8 + ph) * 3); ctx.stroke();
         }
-        ctx.strokeStyle = K['wood-deep']; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q.x - 34, wy - 4); ctx.lineTo(q.x - 22, wy - 8); ctx.stroke();
-        ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', q.x, wy - 40 + Math.sin(time * 3) * 2, K.gold);
+        ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', q.x, wy - 44 + Math.sin(time * 3) * 2, K.gold);
       }
     }
     else if (q.kind === 'shelter') {
@@ -2709,7 +2851,8 @@ function drawPlayer() {
 
 function drawWreckEnd(xe) {
   const wy = waterY + wave(xe);
-  mangroveClump(xe - 70, wy, 130, 71, 1); mangroveClump(xe - 330, wy, 110, 72, 1);
+  // the far end of the sea: the obsidian grows thick here
+  obsidianClump(xe - 40, wy, 190, 71, 1, true); obsidianClump(xe - 250, wy, 170, 72, 1, true); obsidianClump(xe - 450, wy, 150, 73, 1, true); obsidianClump(xe + 130, wy, 90, 74, 1, false);
   for (let i = 0; i < 9; i++) drawWreckShip(xe - 520 + i * 90 + (hsh(i * 2.1) - 0.5) * 40, wy, { len: 80 + hsh(i * 3.3) * 100, h: 24 + hsh(i) * 10, heel: (hsh(i * 4.1) - 0.5) * 1.0, sink: 3.0 + hsh(i * 6.7) * 3.2, sd: i * 4.3 + 13, frag: hsh(i * 5.7) < 0.35 ? 'bow' : hsh(i * 5.7) < 0.6 ? 'stern' : null, masts: 1 + (i % 2), flip: i % 2 ? 1 : -1, a: 0.85, deep: true, roots: false });
   for (let i = 0; i < 18; i++) drawDebris(xe - 560 + hsh(i * 2.9 + 3) * 700, wy + (hsh(i * 5.1) < 0.2 ? 3 : 30 + hsh(i * 7.3) * 140), Math.floor(hsh(i * 9.9) * 5), 0.85, i * 2.7 + 90);
   // the blockade: three huge hulks locked together across the way
@@ -2720,7 +2863,7 @@ function drawWreckEnd(xe) {
 }
 function drawLimits() {
   const col = mix(K['deep-n'], K.fog, 0.2);
-  for (const [xe, dir] of [[G.tier === 2 ? (G.fx == null ? G.front : G.fx) : CX - EDGE, -1], [CX + EDGE_R(), 1]]) {
+  for (const [xe, dir] of [[G.tier === 2 ? (G.fx == null ? G.front : G.fx) : FLAG_LIM, -1], [CX + EDGE_R(), 1]]) {
     const sx = xe - camX; if (sx < -2000 || sx > VW + 2000) continue;
     if (G.tier === 2 && dir === 1) { drawIceEnd(xe); continue; }
     if (G.t3 && dir === -1) { drawWreckEnd(xe); continue; }
@@ -2871,7 +3014,7 @@ function drawBergs() {
   if (!BERGS) BERGS = makeBergs();
   for (const bg of BERGS) {
     const sx = bg.x - camX; if (sx < -bg.w - 60 || sx > VW + bg.w + 60) continue;
-    const wy = waterY + wave(bg.x), { x, w, h, dp, type, flip } = bg, bob = Math.sin(time * 0.6 + bg.seed) * 0.8;
+    const ms = 1 - 0.35 * (G.melt || 0), wy = waterY + wave(bg.x), { x, type, flip } = bg, w = bg.w * ms, h = bg.h * ms, dp = bg.dp * ms, bob = Math.sin(time * 0.6 + bg.seed) * 0.8;
     // underwater mass fading into the deep
     const g = ctx.createLinearGradient(0, wy, 0, wy + dp); g.addColorStop(0, 'rgba(196,224,238,0.55)'); g.addColorStop(1, 'rgba(30,70,100,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w / 2, wy + 1); ctx.lineTo(x - w * (0.28 + hsh(bg.seed) * 0.1), wy + dp * 0.55); ctx.lineTo(x + flip * w * 0.05, wy + dp); ctx.lineTo(x + w * (0.3 + hsh(bg.seed + 1) * 0.1), wy + dp * 0.6); ctx.lineTo(x + w / 2, wy + 1); ctx.closePath(); ctx.fill();
@@ -3111,12 +3254,10 @@ function drawStormFx() {
   ctx.globalAlpha = 1;
   drawSnow(Math.max(snow, G.tier === 2 ? 0.1 : 0));
   if (ice > 0.01) {
-    ctx.globalAlpha = 0.22 * ice; ctx.fillStyle = '#bfe4f4'; ctx.fillRect(0, 0, VW, VH);
-    const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VW * 0.62); g.addColorStop(0, 'rgba(220,244,255,0)'); g.addColorStop(1, 'rgba(220,244,255,0.75)');
-    ctx.globalAlpha = ice; ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 0.3 * ice; ctx.fillStyle = '#bfe4f4'; ctx.fillRect(0, 0, VW, VH); // an even icy tint, no bright ring
   }
   if (X.fl > 0) {
-    ctx.globalAlpha = 0.6 * X.fl; ctx.fillStyle = '#e8f2ff'; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = Math.min(1, 0.6 * X.fl); ctx.fillStyle = X.fl > 1 ? '#f6fbff' : '#e8f2ff'; ctx.fillRect(0, 0, VW, VH);
     if (X.fl > 0.4 && t < 6) { ctx.globalAlpha = 1; ctx.strokeStyle = '#f4faff'; ctx.lineWidth = 1.6; ctx.beginPath(); let bx = (X.nextFl * 733 + t * 91) % VW, by = 0; ctx.moveTo(bx, by); while (by < waterY) { bx += (Math.random() - 0.5) * 26; by += 14 + Math.random() * 10; ctx.lineTo(bx, by); } ctx.stroke(); }
   }
   ctx.globalAlpha = 1;
@@ -3261,7 +3402,7 @@ function palmTree(x, y, h, lean, sd, sc) {
 // the sand is queued by the trees and drawn next frame before every ship sprite, so it always lies behind the wrecks
 let mgSandQ = [], mgSandN = [];
 function drawMangroveSand() {
-  for (const s of mgSandQ) { ctx.save(); ctx.translate(s[0], s[1]); ctx.scale(1, 0.24 * s[4]); ctx.globalAlpha = s[2]; const R = s[3], sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R); sg.addColorStop(0, 'rgba(176,156,104,0.62)'); sg.addColorStop(0.45, 'rgba(150,134,92,0.35)'); sg.addColorStop(1, 'rgba(120,108,80,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.restore(); }
+  for (const s of mgSandQ) { ctx.save(); ctx.translate(s[0], s[1]); ctx.scale(1, 0.24 * s[4]); ctx.globalAlpha = s[2]; const R = s[3], sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R); sg.addColorStop(0, 'rgba(44,34,50,0.7)'); sg.addColorStop(0.45, 'rgba(34,27,40,0.4)'); sg.addColorStop(1, 'rgba(26,20,32,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.restore(); }
   mgSandQ = mgSandN; mgSandN = [];
   // the seabed rises from the last net, touching the Admiral's wreck, up to a beach at the far left; a few wavy layers give it depth
   if (G.t3) {
@@ -3270,75 +3411,110 @@ function drawMangroveSand() {
       const ss = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
       const base = x => { const u1 = ss((xn - x) / (xn - xw)), u2 = ss((xw - x) / (xw - xe)); return x > xw ? 440 - 355 * u1 : 85 - 78 * u2; };
       const bot = waterY + 700;
-      const L = [[-34, 0.2, 'rgba(190,172,122,0.22)', 1], [-18, 0.42, 'rgba(172,152,104,0.38)', 2], [0, 1, null, 3]];
+      const L = [[-34, 0.2, 'rgba(84,66,92,0.22)', 1], [-18, 0.42, 'rgba(60,48,70,0.4)', 2], [0, 1, null, 3]];
       for (const [off, al, col, k] of L) {
         let fill = col;
-        if (!col) { fill = ctx.createLinearGradient(0, waterY, 0, waterY + 300); fill.addColorStop(0, 'rgba(176,156,104,0.72)'); fill.addColorStop(1, 'rgba(112,98,70,0.95)'); }
+        if (!col) { fill = ctx.createLinearGradient(0, waterY, 0, waterY + 300); fill.addColorStop(0, 'rgba(50,40,60,0.8)'); fill.addColorStop(1, 'rgba(18,14,24,0.96)'); }
         ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(lo, bot);
         for (let x = lo; x <= hi + 8; x += 8) {
           const bb = base(x), w = 6 * Math.sin(x * 0.011 + k * 2.1) + 3.5 * Math.sin(x * 0.027 + k * 5.3), fadeIn = Math.min(1, bb / 40);
           ctx.lineTo(x, waterY + wave(x) + Math.max(3, bb + off * Math.min(1, bb / 80) + w * fadeIn));
         }
         ctx.lineTo(hi, bot); ctx.closePath(); ctx.fill();
+        if (k === 3) lavaSeams(lo, hi, x => waterY + wave(x) + Math.max(3, base(x) + 0 + 3.5 * 0));
       }
     }
   }
 }
-function mangroveTree(x, wy, ty, sx, sy, fl, a, sd) {
-  const r = i => hsh(sd * 3.7 + i * 1.9), BR = '#2c1f12', L1 = '#17502c', L2 = '#0e3320', L3 = '#1f6638';
-  ctx.save(); ctx.translate(x, wy); ctx.scale(fl * sx, sy); ctx.globalAlpha = a; ctx.lineCap = 'round';
-  const leaf = (lx, ly, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(lx, ly, rx, ry, 0, 0, 7); ctx.fill(); };
-  const line = (x0, y0, x1, y1, bend, w, c) => { ctx.strokeStyle = c || BR; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2, x1, y1); ctx.stroke(); };
-  const crown = (cx, cy, n, rx, ry) => { for (let i = 0; i < n; i++) leaf(cx + (i / Math.max(1, n - 1) - 0.5) * rx * 1.6 + (r(i + 30) - 0.5) * 5, cy + (r(i + 33) - 0.5) * ry * 0.8, rx * (0.55 + r(i + 36) * 0.4), ry * (0.75 + r(i + 39) * 0.4), i % 3 === 0 ? L3 : i % 2 ? L2 : L1); };
-  // a ring on the water where the tree stands, so it sits in the sea
-  ctx.strokeStyle = 'rgba(150,200,190,0.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 1.5, 15, 2.2, 0, 0, 7); ctx.stroke();
-  // roots that run down into the water and fade out
-  const D = 15 + r(1) * 6;
-  // sandy bed the roots stand on: a low bank that fades out sideways and downwards into the sea, as if the beach lies behind
+/* obsidian spires: eight shapes of black volcanic glass, cracked open by lava; they stand apart, and pack together towards the far end */
+function lavaCrack(x0, y0, len, sd, pul, w) {
+  const r = i => hsh(sd * 2.9 + i * 1.7); const n = 4 + Math.floor(r(1) * 3); let cx = x0, cy = y0; const pts = [[cx, cy]];
+  for (let i = 1; i <= n; i++) { cx += (r(i + 5) - 0.5) * 9; cy -= len / n * (0.8 + r(i + 9) * 0.4); pts.push([cx, cy]); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = `rgba(255,70,20,${0.28 * pul})`; ctx.lineWidth = (w || 1) * 3.2; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,${150 + Math.floor(70 * pul)},50,${0.55 + 0.4 * pul})`; ctx.lineWidth = (w || 1) * 1.05; ctx.stroke();
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+}
+function obsidianSpire(x, wy, ty, sx, sy, fl, a, sd) {
+  const r = i => hsh(sd * 3.7 + i * 1.9), pul = 0.55 + 0.45 * Math.sin(time * 1.5 + sd * 2.3);
+  ctx.save(); ctx.translate(x, wy); ctx.scale(fl * sx, sy); ctx.globalAlpha = a;
+  const D = 22 + r(1) * 10;
+  // a warm ring and glow where it stands in the sea, and a dark ash bed behind it
+  ctx.fillStyle = `rgba(255,90,30,${0.1 * pul})`; ctx.beginPath(); ctx.ellipse(0, 2.5, 22, 3.4, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,170,110,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 1.5, 15, 2.2, 0, 0, 7); ctx.stroke();
   mgSandN.push([x, wy + (D + 2) * sy, a, sx * 44, sy]);
-  const g = ctx.createLinearGradient(0, 0, 0, D); g.addColorStop(0, 'rgba(44,31,18,0.85)'); g.addColorStop(1, 'rgba(44,31,18,0.55)');
-  ctx.strokeStyle = g; ctx.lineWidth = 1.3;
-  const nr = 3 + Math.floor(r(2) * 4);
-  for (let i = 0; i < nr; i++) { const x0 = (r(i + 3) - 0.5) * 30, x1 = x0 + (r(i + 8) - 0.5) * 24, dd = D * (0.85 + r(i + 12) * 0.15); ctx.beginPath(); ctx.moveTo(x0 * 0.6, 2); ctx.quadraticCurveTo(x0, dd * 0.5, x1, dd); ctx.stroke(); }
-  ctx.strokeStyle = BR;
+  const shard = (bx, by, w, h, lean, cr) => {
+    // the part below the waterline fades into the dark
+    const ug = ctx.createLinearGradient(0, by, 0, by + D); ug.addColorStop(0, 'rgba(14,11,22,0.85)'); ug.addColorStop(1, 'rgba(14,11,22,0)');
+    ctx.fillStyle = ug; ctx.beginPath(); ctx.moveTo(bx - w / 2, by); ctx.lineTo(bx + w / 2, by); ctx.lineTo(bx + w * 0.3, by + D); ctx.lineTo(bx - w * 0.3, by + D); ctx.closePath(); ctx.fill();
+    const mlx = bx - w * 0.44 + lean * 0.3, mly = by - h * 0.55, mrx = bx + w * 0.47 + lean * 0.55, mry = by - h * 0.46, ax = bx + lean, ay = by - h;
+    const g = ctx.createLinearGradient(bx - w / 2, 0, bx + w / 2, 0); g.addColorStop(0, '#07060c'); g.addColorStop(0.55, '#14111f'); g.addColorStop(1, '#241f36');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - w / 2, by); ctx.lineTo(mlx, mly); ctx.lineTo(ax, ay); ctx.lineTo(mrx, mry); ctx.lineTo(bx + w / 2, by); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(150,140,210,0.2)'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(mrx, mry); ctx.lineTo(bx + w * 0.05, by - h * 0.3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(mlx, mly); ctx.lineTo(bx - w * 0.05, by - h * 0.3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,180,240,0.42)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(mlx, mly); ctx.lineTo(ax, ay); ctx.lineTo(mrx, mry); ctx.stroke();
+    if (cr) lavaCrack(bx + (r(bx + 4) - 0.5) * w * 0.4, by - 1, h * (0.45 + r(bx + 8) * 0.4), sd + bx, pul, 1);
+  };
   switch (ty) {
-    case 0: // stilt roots, one trunk, round crown
-      for (let i = 0; i < 5; i++) line(0, -13, (i - 2) * 8 + (r(i) - 0.5) * 4, 4, (i - 2) * 2, 2);
-      line(0, -13, 3, -25, 1, 3); crown(3, -31, 5, 16, 8); break;
-    case 1: // low bush: many short roots, wide flat crown
-      for (let i = 0; i < 7; i++) line((i - 3) * 4, -9, (i - 3) * 7, 4, 0, 1.6);
-      crown(0, -27, 6, 20, 7); break;
-    case 2: // twin trunks leaning apart
-      for (let i = 0; i < 4; i++) line(i < 2 ? -4 : 4, -11, (i - 1.5) * 10, 4, 0, 1.8);
-      line(-4, -11, -11, -26, -2, 2.6); line(4, -11, 12, -27, 2, 2.6); crown(-11, -31, 3, 11, 7); crown(12, -32, 3, 12, 7); break;
-    case 3: // slender trunk with hanging aerial roots
-      line(0, -8, 1, -28, 1, 2.4); for (let i = 0; i < 3; i++) line(0, -8, (i - 1) * 7, 4, 0, 1.6);
-      crown(1, -33, 4, 13, 7); for (let i = 0; i < 5; i++) line(-9 + i * 4.5, -28, -11 + i * 5.5, 3, 0, 0.9); break;
-    case 4: // gnarled, thinner crown with bare twigs showing
-      for (let i = 0; i < 4; i++) line(0, -11, (i - 1.5) * 9, 4, 0, 1.8);
-      line(0, -11, -2, -28, -2, 3); line(-2, -22, -14, -32, -2, 1.5); line(-2, -24, 12, -34, 2, 1.5); line(8, -29, 18, -31, 0, 1);
-      crown(0, -31, 3, 14, 5); leaf(13, -33, 5, 3, L2); break;
-    case 5: // umbrella: flat wide crown on a short trunk
-      for (let i = 0; i < 4; i++) line(0, -9, (i - 1.5) * 8, 4, 0, 1.7);
-      line(0, -9, 0, -25, 1, 3); leaf(0, -30, 28, 5, L2); leaf(-7, -32, 20, 4.5, L1); leaf(10, -33, 15, 4, L3); break;
-    case 6: // arching roots, compact crown
-      for (let s = -1; s <= 1; s += 2) { ctx.strokeStyle = BR; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, -24); ctx.bezierCurveTo(s * 14, -32, s * 28, -16, s * 26, 4); ctx.stroke(); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -21); ctx.bezierCurveTo(s * 8, -27, s * 15, -13, s * 13, 4); ctx.stroke(); }
-      line(0, -24, 0, -29, 0, 3); crown(0, -33, 4, 13, 6.5); break;
-    default: // thick young growth: three shoots, still reaching the canopy line
-      for (let i = 0; i < 3; i++) { const x0 = (i - 1) * 8, h = 24 + r(i + 20) * 6; line(x0, 3, x0 + (i - 1) * 2, -h, 1, 1.6); }
-      crown(0, -29, 4, 13, 6);
+    case 0: shard(0, 0, 12, 52 + r(2) * 12, (r(3) - 0.5) * 12, true); break;
+    case 1: shard(-8, 0, 10, 38 + r(2) * 8, -4, false); shard(5, 0, 13, 58 + r(3) * 10, 4, true); break;
+    case 2: shard(-11, 0, 9, 30, -4, false); shard(0, 0, 15, 62 + r(2) * 10, 2, true); shard(12, 0, 9, 38, 5, true); break;
+    case 3: { // a smouldering stump: a glowing crater on top and a lava runnel down to the water
+      const g = ctx.createLinearGradient(-16, 0, 16, 0); g.addColorStop(0, '#07060c'); g.addColorStop(1, '#241f36');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-12, -24); ctx.lineTo(-5, -31); ctx.lineTo(1, -27); ctx.lineTo(7, -33); ctx.lineTo(13, -24); ctx.lineTo(18, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,180,240,0.4)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-12, -24); ctx.lineTo(-5, -31); ctx.lineTo(1, -27); ctx.lineTo(7, -33); ctx.lineTo(13, -24); ctx.stroke();
+      ctx.fillStyle = `rgba(255,${110 + Math.floor(80 * pul)},40,${0.7 + 0.3 * pul})`; ctx.beginPath(); ctx.ellipse(1, -29, 6, 2, 0, 0, 7); ctx.fill();
+      const lg = ctx.createRadialGradient(1, -30, 1, 1, -30, 22); lg.addColorStop(0, `rgba(255,120,40,${0.4 * pul})`); lg.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(1, -30, 22, 0, 7); ctx.fill();
+      lavaCrack(3, -27, 27, sd + 3, pul, 1.5); lavaCrack(-8, -2, 16, sd + 8, pul, 1);
+      const ex = ((time * 7 + sd * 13) % 26); ctx.fillStyle = `rgba(255,170,70,${0.8 * (1 - ex / 26)})`; ctx.fillRect(1 + Math.sin(time * 2 + sd) * 3, -33 - ex, 1.6, 1.6); break; }
+    case 4: { // a natural arch
+      shard(-15, 0, 11, 42, 3, true); shard(15, 0, 11, 46, -3, true);
+      ctx.fillStyle = '#0e0b17'; ctx.beginPath(); ctx.moveTo(-14, -39); ctx.lineTo(-4, -47); ctx.lineTo(8, -45); ctx.lineTo(14, -43); ctx.lineTo(10, -35); ctx.lineTo(-10, -33); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,180,240,0.4)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-14, -39); ctx.lineTo(-4, -47); ctx.lineTo(8, -45); ctx.lineTo(14, -43); ctx.stroke();
+      lavaCrack(-6, -34, 8, sd + 5, pul, 0.9); break; }
+    case 5: shard(0, 0, 6, 76 + r(2) * 12, 3, true); break;
+    case 6: shard(-17, 0, 8, 30, -8, false); shard(-8, 0, 10, 46, -3, true); shard(1, 0, 13, 64 + r(2) * 8, 1, true); shard(10, 0, 10, 44, 3, false); shard(18, 0, 8, 28, 8, true); break;
+    default: // low, jagged reef rock with a glowing gap
+      shard(-9, 0, 16, 17, -3, false); shard(8, 0, 20, 22, 4, false);
+      ctx.fillStyle = `rgba(255,120,40,${0.55 * pul})`; ctx.fillRect(-1.5, -7, 3, 7); lavaCrack(0, -1, 14, sd + 11, pul, 1);
   }
   ctx.restore();
 }
-function mangroveClump(x, wy, w, sd, a) {
-  const j = i => hsh(sd * 5.3 + i * 2.1), n = 2 + Math.floor(w / 24 * (0.8 + j(1) * 0.5));
+function obsidianClump(x, wy, w, sd, a, dense) {
+  const j = i => hsh(sd * 5.3 + i * 2.1), n = Math.max(1, Math.round((1 + w / 70 * (0.8 + j(1) * 0.5)) * (dense ? 1.9 : 1)));
   for (let i = 0; i < n; i++) {
-    if (j(i + 50) < 0.1) continue; // the odd gap
-    const tx = x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * w) + (j(i + 4) - 0.5) * 12, big = j(i + 60);
-    const sx = big < 0.2 ? 1.5 + j(i + 61) * 0.7 : big < 0.7 ? 0.95 + j(i + 62) * 0.5 : 0.65 + j(i + 63) * 0.25;
-    mangroveTree(tx, waterY + wave(tx), Math.floor(j(i + 70) * 8), sx, 0.93 + j(i + 64) * 0.14, j(i + 71) < 0.5 ? 1 : -1, a, sd * 13 + i);
+    if (j(i + 50) < (dense ? 0.04 : 0.12)) continue; // the odd gap
+    const tx = x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * w) + (j(i + 4) - 0.5) * 16, big = j(i + 60);
+    const sx = big < 0.2 ? 1.5 + j(i + 61) * 0.8 : big < 0.7 ? 0.95 + j(i + 62) * 0.5 : 0.65 + j(i + 63) * 0.25;
+    obsidianSpire(tx, waterY + wave(tx), Math.floor(j(i + 70) * 8), sx, 0.93 + j(i + 64) * 0.14, j(i + 71) < 0.5 ? 1 : -1, a, sd * 13 + i);
   }
-  if (j(40) < 0.5) { const ex = x + (j(41) - 0.5) * w * 0.5, ey = wy - 20 - j(42) * 10, bl = Math.sin(time * 1.1 + sd) > 0.93 ? 0 : 1; ctx.save(); ctx.fillStyle = '#ff2a1a'; ctx.globalAlpha = a * 0.9 * bl; ctx.fillRect(ex - 3, ey, 2, 1.6); ctx.fillRect(ex + 2, ey, 2, 1.6); ctx.restore(); }
+}
+function lavaSeams(lo, hi, surf) {
+  // glowing cracks in the seabed, under the surface of the ash beach
+  for (let x = Math.floor(lo / 70) * 70; x <= hi; x += 70) {
+    const h = hsh(x * 0.0137 + 3.1); if (h > 0.55) continue;
+    const sy = surf(x + 12), pul = 0.5 + 0.5 * Math.sin(time * 1.3 + x * 0.013); if (sy - waterY < 12) continue;
+    let cx = x + 12, cy = sy + 7; ctx.beginPath(); ctx.moveTo(cx, cy);
+    const n = 3 + Math.floor(h * 6); for (let i = 0; i < n; i++) { cx += (hsh(x + i * 3.3) - 0.45) * 22; cy += 5 + hsh(x * 0.7 + i) * 9; ctx.lineTo(cx, cy); }
+    ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,70,20,${0.2 * pul + 0.08})`; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = `rgba(255,${140 + Math.floor(70 * pul)},50,${0.45 + 0.4 * pul})`; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineCap = 'butt';
+  }
+}
+function drawVolcano(X, base, W, H, smokeA, sd, lit) {
+  // a cone with a glowing crater, a lava streak down its flank and a column of smoke
+  const pul = 0.6 + 0.4 * Math.sin(time * 1.2 + sd);
+  ctx.save(); ctx.translate(X, base);
+  const g = ctx.createLinearGradient(0, -H, 0, 0); g.addColorStop(0, '#4a3358'); g.addColorStop(0.45, '#2a1d38'); g.addColorStop(1, '#120d1a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-W / 2, 0); ctx.lineTo(-W * 0.22, -H * 0.72); ctx.lineTo(-W * 0.1, -H * 0.95); ctx.lineTo(-W * 0.04, -H * 0.9); ctx.lineTo(W * 0.04, -H); ctx.lineTo(W * 0.11, -H * 0.93); ctx.lineTo(W * 0.24, -H * 0.7); ctx.lineTo(W / 2, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(150,140,210,0.1)'; ctx.beginPath(); ctx.moveTo(W * 0.04, -H); ctx.lineTo(W * 0.24, -H * 0.7); ctx.lineTo(W / 2, 0); ctx.lineTo(W * 0.1, 0); ctx.closePath(); ctx.fill();
+  const cg = ctx.createRadialGradient(0, -H * 0.94, 2, 0, -H * 0.94, W * 0.5); cg.addColorStop(0, `rgba(255,120,40,${0.5 * pul * lit})`); cg.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, -H * 0.94, W * 0.5, 0, 7); ctx.fill();
+  ctx.fillStyle = `rgba(255,${120 + Math.floor(90 * pul)},40,${0.9 * lit})`; ctx.beginPath(); ctx.ellipse(-0.01 * W, -H * 0.93, W * 0.045, H * 0.014, 0, 0, 7); ctx.fill();
+  // the lava streaks down the flank
+  ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,80,20,${0.35 * lit})`; ctx.lineWidth = Math.max(2, W * 0.016); ctx.beginPath(); ctx.moveTo(W * 0.02, -H * 0.92); ctx.bezierCurveTo(W * 0.1, -H * 0.6, -W * 0.03, -H * 0.35, W * 0.06, 0); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,${150 + Math.floor(60 * pul)},60,${0.85 * lit})`; ctx.lineWidth = Math.max(1, W * 0.006); ctx.stroke(); ctx.lineCap = 'butt';
+  // smoke
+  for (let i = 0; i < 6; i++) { const u = ((time * 0.05 + i / 6 + sd * 0.13) % 1), sx = Math.sin(u * 5 + sd + i) * W * 0.05 + u * W * 0.35, sy = -H * 0.98 - u * H * 1.2, rr = W * (0.05 + u * 0.14); ctx.fillStyle = `rgba(60,48,66,${smokeA * (1 - u) * 0.9})`; ctx.beginPath(); ctx.arc(sx, sy, rr, 0, 7); ctx.fill(); }
+  ctx.restore();
 }
 function ghostLantern(x, y, sd, a) {
   const f = 0.65 + 0.35 * Math.sin(time * 3.1 + sd * 7) * Math.sin(time * 1.3 + sd), bob = Math.sin(time * 1.2 + sd * 3) * 3;
@@ -3358,7 +3534,7 @@ function drawWreckShip(cx, wy, o) {
       else { ctx.moveTo(-L, H * 2); ctx.lineTo(-L, -H * 0.1); for (let i = 1; i <= 12; i++) ctx.lineTo(-L + i * L / 6, -H * 0.12 + Math.abs(jg(i)) * 0.5 - H * 0.12 * (i % 2)); ctx.lineTo(L, H * 2); ctx.closePath(); }
       ctx.clip();
     }
-    const hull = ghost ? 'rgba(150,220,235,0.55)' : under ? (o.deep ? '#1a3a46' : '#0a1014') : o.hero ? (o.dark ? '#3b2819' : '#5a3d27') : '#2b1e15', dark = ghost ? 'rgba(90,160,185,0.5)' : under ? (o.deep ? '#0b1c24' : '#06090c') : o.hero ? (o.dark ? '#140c06' : '#26170d') : '#120c08';
+    const ch = (G.t3 || FLT1) && !ghost, hull = ch && (!under || o.deep) ? (o.hero ? '#1f1512' : '#15100d') : ghost ? 'rgba(150,220,235,0.55)' : under ? (o.deep ? '#1a3a46' : '#0a1014') : o.hero ? (o.dark ? '#3b2819' : '#5a3d27') : '#2b1e15', dark = ch && (!under || o.deep) ? '#060403' : ghost ? 'rgba(90,160,185,0.5)' : under ? (o.deep ? '#0b1c24' : '#06090c') : o.hero ? (o.dark ? '#140c06' : '#26170d') : '#120c08';
     // hull
     { const g = ctx.createLinearGradient(0, -H, 0, H * 0.7); g.addColorStop(0, hull); g.addColorStop(1, dark); ctx.fillStyle = g; }
     ctx.beginPath(); ctx.moveTo(-L / 2, -H * 0.95); ctx.lineTo(-L * 0.45, H * 0.4); ctx.quadraticCurveTo(0, H * 0.75, L * 0.42, H * 0.3); ctx.lineTo(L / 2 + L * 0.03, -H * 0.6);
@@ -3367,12 +3543,23 @@ function drawWreckShip(cx, wy, o) {
     if (!under || o.deep) {
       ctx.strokeStyle = ghost ? 'rgba(200,245,255,0.35)' : 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
       for (let i = 0; i < 5; i++) { const y = -H * 0.5 + i * H * 0.22; ctx.beginPath(); ctx.moveTo(-L * 0.46 + i * 4, y); ctx.lineTo(L * 0.46 - i * 6, y + 2); ctx.stroke(); }
+      if (ch && (!under || o.deep)) { // charred: soot patches and glowing cracks where the hull burned through
+        ctx.fillStyle = 'rgba(0,0,0,0.38)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse((hsh(sd * 2 + i) - 0.5) * L * 0.8, -H * 0.35 + hsh(sd + i * 3) * H * 0.5, L * (0.05 + hsh(sd + i) * 0.07), H * 0.22, (hsh(sd + i * 5) - 0.5) * 0.6, 0, 7); ctx.fill(); }
+        const lavaShip = G.t3 && hsh(sd * 2.9 + 5) < 0.5, nc = (lavaShip ? 1 : 0) * (2 + Math.floor(L / 55)), pu = 0.55 + 0.45 * Math.sin(time * 1.5 + sd); for (let i = 0; i < nc; i++) lavaCrack(-L * 0.42 + (i + 0.3 + hsh(sd + i * 7) * 0.4) * L * 0.84 / nc, H * 0.3, H * (0.55 + hsh(sd + i * 2) * 0.35), sd * 3 + i, 0.55 + 0.45 * Math.sin(time * 1.5 + i + sd), 1.5);
+        if (lavaShip && hsh(sd * 1.7 + 3) < 0.7) { // lava seeping through a breach in the hull
+          const bx2 = (hsh(sd * 2.3) - 0.5) * L * 0.5, by2 = -H * 0.05, br = H * (0.7 + hsh(sd) * 0.5);
+          const lg2 = ctx.createRadialGradient(bx2, by2, 1, bx2, by2, br); lg2.addColorStop(0, `rgba(255,170,60,${0.75 * pu})`); lg2.addColorStop(0.35, `rgba(255,90,25,${0.45 * pu})`); lg2.addColorStop(1, 'rgba(255,60,20,0)');
+          ctx.fillStyle = lg2; ctx.beginPath(); ctx.arc(bx2, by2, br, 0, 7); ctx.fill();
+          ctx.fillStyle = `rgba(255,${190 + Math.floor(50 * pu)},90,0.95)`; ctx.beginPath(); ctx.moveTo(bx2 - L * 0.03, by2 + H * 0.12); ctx.lineTo(bx2 - L * 0.012, by2 - H * 0.16); ctx.lineTo(bx2 + L * 0.02, by2 - H * 0.08); ctx.lineTo(bx2 + L * 0.035, by2 + H * 0.14); ctx.closePath(); ctx.fill();
+          const dr = (time * 0.9 + sd) % 1; ctx.fillStyle = `rgba(255,150,50,${0.9 * (1 - dr)})`; ctx.fillRect(bx2, by2 + H * 0.14 + dr * H * 0.5, 1.8, 3);
+        }
+      }
       // broken side: bare ribs
       if (!ghost) { const bx = -L * 0.1 + hsh(sd) * L * 0.2, bw = L * 0.2; ctx.fillStyle = '#030506'; ctx.beginPath(); ctx.moveTo(bx - bw / 2, -H * 0.55); ctx.lineTo(bx - bw * 0.3, -H * 0.1); ctx.lineTo(bx - bw * 0.1, H * 0.2); ctx.lineTo(bx + bw * 0.4, H * 0.1); ctx.lineTo(bx + bw / 2, -H * 0.5); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#3d2c1c'; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { const rx = bx - bw * 0.35 + i * bw * 0.25; ctx.beginPath(); ctx.moveTo(rx, -H * 0.55); ctx.quadraticCurveTo(rx + 5, -H * 0.2, rx + 1, H * 0.2); ctx.stroke(); } }
       // stern castle with ghost-lit windows
       const chh = 1.55 * (o.castleH || 1);
-      if (!o.nocastle) { ctx.fillStyle = ghost ? 'rgba(150,220,235,0.5)' : '#1d1410'; ctx.beginPath(); ctx.moveTo(-L / 2, -H * 0.95); ctx.lineTo(-L / 2 + 2, -H * chh); ctx.lineTo(-L * 0.27, -H * (chh - 0.05)); ctx.lineTo(-L * 0.25, -H * 0.62); ctx.closePath(); ctx.fill(); }
+      if (!o.nocastle) { ctx.fillStyle = ghost ? 'rgba(150,220,235,0.5)' : '#1d1410'; ctx.beginPath(); ctx.moveTo(-L / 2, -H * 0.95); ctx.lineTo(-L / 2 + 2, -H * chh); ctx.lineTo(-L * 0.27, -H * (chh - 0.05)); ctx.lineTo(-L * 0.25, -H * 0.62); ctx.lineTo(-L * 0.25, -H * 0.3); ctx.lineTo(-L * 0.47, -H * 0.3); ctx.closePath(); ctx.fill(); }
       for (let i = 0; i < (o.nocastle ? 0 : 3); i++) { const wx = -L * 0.45 + i * L * 0.06, f = 0.5 + 0.5 * Math.sin(time * 2 + sd + i); ctx.fillStyle = `rgba(150,240,230,${(ghost ? 0.5 : 0.35 + 0.4 * f) * a})`; ctx.fillRect(wx, -H * 1.3, L * 0.03, H * 0.22); }
       // gun ports with flashes
       const np = Math.max(3, Math.floor(L / 40));
@@ -3390,8 +3577,8 @@ function drawWreckShip(cx, wy, o) {
       }
       if (o.hero && !ghost) { // flagship detail: trim, rails, bowsprit, figurehead, stern gallery, anchor
         const wob = Math.sin(time * 1.3 + sd) * 1.5;
-        ctx.strokeStyle = o.dark ? '#a8853f' : '#c9a24e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-L * 0.46, -H * 0.5); ctx.lineTo(L * 0.47, -H * 0.4); ctx.stroke();
-        ctx.strokeStyle = '#8a6a30'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-L * 0.45, H * 0.12); ctx.quadraticCurveTo(0, H * 0.42, L * 0.4, H * 0.08); ctx.stroke();
+        ctx.strokeStyle = ch ? '#4a3420' : o.dark ? '#a8853f' : '#c9a24e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-L * 0.46, -H * 0.5); ctx.lineTo(L * 0.47, -H * 0.4); ctx.stroke();
+        ctx.strokeStyle = ch ? '#33241a' : '#8a6a30'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-L * 0.45, H * 0.12); ctx.quadraticCurveTo(0, H * 0.42, L * 0.4, H * 0.08); ctx.stroke();
         ctx.strokeStyle = 'rgba(210,170,110,0.22)'; ctx.lineWidth = 0.8; for (let i = 0; i < 9; i++) { const y = -H * 0.45 + i * H * 0.1; ctx.beginPath(); ctx.moveTo(-L * 0.45 + i * 2, y); ctx.lineTo(L * 0.45 - i * 4, y + 2); ctx.stroke(); }
         ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-L * 0.24, -H * 0.8); ctx.lineTo(L * 0.46, -H * 0.66); ctx.stroke();
         for (let i = 0; i < 26; i++) { const bx = -L * 0.24 + i * L * 0.027, by = -H * (0.8 - 0.14 * (i / 26)); if (hsh(sd + i * 2.3) < 0.8) { ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + H * 0.17); ctx.stroke(); } }
@@ -3437,7 +3624,7 @@ function drawWreckShip(cx, wy, o) {
         }
         const yh = top + mh * br * 0.14, yw = L * 0.22;
         ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx - yw, yh); ctx.lineTo(mx + yw, yh + (br < 1 ? 6 : 0)); ctx.stroke();
-        ctx.fillStyle = ghost ? 'rgba(200,245,255,0.3)' : o.hero ? (o.dark ? 'rgba(160,146,112,0.84)' : 'rgba(214,198,158,0.82)') : 'rgba(150,140,120,0.5)'; ctx.beginPath(); ctx.moveTo(mx - yw, yh); ctx.lineTo(mx + yw, yh);
+        ctx.fillStyle = ghost ? 'rgba(200,245,255,0.3)' : ch ? 'rgba(30,24,24,0.72)' : o.hero ? (o.dark ? 'rgba(160,146,112,0.84)' : 'rgba(214,198,158,0.82)') : 'rgba(150,140,120,0.5)'; ctx.beginPath(); ctx.moveTo(mx - yw, yh); ctx.lineTo(mx + yw, yh);
         for (let i = 6; i >= 0; i--) { const t = i / 6; ctx.lineTo(mx - yw + t * yw * 2, yh + mh * br * (0.45 + 0.3 * hsh(sd + m + i * 1.3)) * (0.8 + 0.2 * Math.sin(time * 1.5 + i + m))); }
         ctx.closePath(); ctx.fill();
         ctx.strokeStyle = ghost ? 'rgba(190,240,255,0.25)' : 'rgba(40,30,20,0.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(mx, top + 4); ctx.lineTo(L * 0.46, -H * 0.55); ctx.moveTo(mx, top + 4); ctx.lineTo(-L * 0.45, -H * 0.9); ctx.stroke();
@@ -3449,16 +3636,16 @@ function drawWreckShip(cx, wy, o) {
   if (!o.deep) { ctx.save(); ctx.beginPath(); ctx.rect(cx - L * 2, wy - 600, L * 4, 600 + 1); ctx.clip(); body(false); ctx.restore(); }
   if (!ghost) { ctx.save(); ctx.globalAlpha = a * (o.deep ? 0.85 : 0.4); ctx.beginPath(); ctx.rect(cx - L * 2, wy + 1, L * 4, 300); ctx.clip(); body(true); ctx.restore(); }
   ctx.restore();
-  // mangrove roots grown through the hull, and a few ghost lanterns
-  if (!ghost && o.roots !== false) {
+  // black glass shards pushed through the hull, split by lava, and a few ghost lanterns
+  if (!ghost && o.roots !== false && !FLT1) {
     ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, wy); ctx.rotate(o.heel || 0);
     const nr = Math.max(3, Math.floor(L / 28));
     for (let i = 0; i < nr; i++) {
       const rx = (hsh(sd * 3 + i) - 0.5) * L * 0.9 * flip, top = -H * (0.4 + hsh(sd + i * 2) * 0.9) + sink * H * 0.9, lean = (hsh(sd + i * 7) - 0.5) * 24;
       if (top > 6) continue;
-      ctx.strokeStyle = '#2c1f12'; ctx.lineWidth = 2 + hsh(i + sd) * 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(rx + lean, top); ctx.bezierCurveTo(rx + lean * 0.2, top * 0.4, rx - lean * 0.4, 2, rx - lean * 0.2, 9); ctx.stroke();
-      ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(rx + lean * 0.7, top * 0.8); ctx.quadraticCurveTo(rx + lean * 1.4 + 6, top * 0.3, rx + lean * 1.5 + 8, 8); ctx.stroke();
-      if (top < -4 && hsh(sd * 9 + i) < 0.55) { ctx.fillStyle = i % 2 ? '#0e3320' : '#17502c'; ctx.beginPath(); ctx.ellipse(rx + lean, top - 2, 9 + hsh(i) * 6, 5 + hsh(i + 3) * 3, 0, 0, 7); ctx.fill(); }
+      const sw = 3 + hsh(i + sd) * 3.5; ctx.fillStyle = '#0b0914'; ctx.beginPath(); ctx.moveTo(rx - sw, 9); ctx.lineTo(rx - sw * 0.4 + lean * 0.3, top * 0.55); ctx.lineTo(rx + lean, top); ctx.lineTo(rx + sw * 0.7 + lean * 0.4, top * 0.45); ctx.lineTo(rx + sw, 9); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,180,240,0.4)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(rx - sw * 0.4 + lean * 0.3, top * 0.55); ctx.lineTo(rx + lean, top); ctx.lineTo(rx + sw * 0.7 + lean * 0.4, top * 0.45); ctx.stroke();
+      if (top < -4) lavaCrack(rx, 6, -top * 0.7, sd + i, 0.55 + 0.45 * Math.sin(time * 1.5 + i + sd), 0.9);
     }
     ctx.lineCap = 'butt'; ctx.restore();
     const nl = Math.max(1, Math.floor(L / 90)); for (let i = 0; i < nl; i++) ghostLantern(cx + (hsh(sd * 4 + i) - 0.5) * L * 0.8, wy - H * (1.1 + hsh(sd + i) * 1.8), sd + i, a);
@@ -3476,12 +3663,26 @@ function drawDebris(x, y, kind, a, sd) {
 }
 function drawT3Scenery() {
   if (!G.t3) return;
+  { // one volcano far back on the horizon, one standing in the shallows
+    const rs = G.cut && G.cut.rise != null ? Math.max(0.001, G.cut.rise) : 1; // the volcanoes burst out of the ground right after the meteor
+    const lit = G.phase === 'night' ? 1 : 0.65, bx = T3_LAIR - 330, ix = T3_LAIR + 980;
+    if (bx > camX - 500 && bx < camX + VW + 500) { drawVolcano(bx, waterY - 4 + wave(bx) * 0.3, 520, 300 * rs, 0.32 * rs, 1.3, lit); }
+    if (ix > camX - 400 && ix < camX + VW + 400) {
+      const wy2 = waterY + wave(ix);
+      ctx.save(); ctx.fillStyle = 'rgba(255,90,30,0.13)'; ctx.beginPath(); ctx.ellipse(ix + 10, wy2 + 4, 100, 8, 0, 0, 7); ctx.fill(); ctx.restore();
+      drawVolcano(ix, wy2 + 2, 150, 75 * rs, 0.35 * rs, 4.7, lit);
+      // steam where the lava runs into the sea
+      for (let i = 0; i < 5; i++) { const u = ((time * 0.18 + i / 5) % 1); ctx.fillStyle = `rgba(210,200,210,${0.28 * (1 - u)})`; ctx.beginPath(); ctx.arc(ix + 9 + Math.sin(u * 4 + i) * 5, wy2 - u * 20, 3 + u * 6, 0, 7); ctx.fill(); }
+      obsidianClump(ix - 110, wy2, 40, 91, 1); obsidianClump(ix + 110, wy2, 40, 92, 1);
+    }
+  }
   const x0 = T3_LAIR - 700, x1 = T3_LAIR + 2400, lo = Math.max(x0, camX - 240), hi = Math.min(x1, camX + VW + 240);
   if (hi <= lo) return;
   const nearAt = x => Math.max(0, 1 - Math.abs(x - T3_LAIR) / 2300);
   for (let pass = 0; pass < 2; pass++) for (let i = Math.floor((lo - x0) / 150); i <= Math.floor((hi - x0) / 150); i++) {
     const x = x0 + i * 150 + (hsh(i * 1.3) - 0.5) * 90, near = nearAt(x), wy = waterY + wave(x), fade = 0.2 + 0.8 * near;
-    if (pass === 0 && hsh(i * 2.7) < 0.3 + 0.5 * near) mangroveClump(x, wy, 40 + hsh(i) * 50, i, fade);
+    const fu = Math.max(0, Math.min(1, (T3_LAIR - 120 - x) / 480)); // 0 near the lair, 1 at the far end where the obsidian packs together
+    if (pass === 0 && hsh(i * 2.7) < 0.12 + 0.2 * near + 0.85 * fu) obsidianClump(x, wy, 40 + hsh(i) * 50 + fu * 70, i, fade, fu > 0.5);
     if (pass === 1 && hsh(i * 4.1) < 0.04 + 0.4 * near && x < T3_LAIR + 770 && Math.abs(x - (T3_LAIR + 70)) > 330) {
       const big = hsh(i * 5.3) < 0.25;
       drawWreckShip(x + 20, wy, { len: big ? 190 : 110 + hsh(i + 2) * 60, h: big ? 34 : 22, heel: (hsh(i + 7) - 0.5) * 0.35, sink: 0.35 + hsh(i + 4) * 0.5, sd: i * 1.37 + 3, masts: big ? 3 : 1 + Math.floor(hsh(i + 8) * 2), flip: hsh(i + 9) < 0.5 ? 1 : -1, a: fade });
@@ -3502,6 +3703,7 @@ function drawT3Scenery() {
   }
 }
 function drawGhosts() {
+  return; // the fading ghost ships are gone
   if (!G.t3) return;
   const nearAt = x => Math.max(0, 1 - Math.abs(x - T3_LAIR) / 2300);
   // ghost ships: only four slots, each blinking in somewhere on screen (sky ones for ~1 s, sea and underwater ones for 3-4 s)
@@ -3518,34 +3720,83 @@ function drawGhosts() {
     drawWreckShip(g.x + (u - vis / 2) * 6, waterY + wave(g.x) + yo, Object.assign({ heel: Math.sin(time * 0.6 + k) * 0.03 + (sky ? (hsh(cyc + k) - 0.5) * 0.2 : 0), sink: -0.15, sd: k * 2.3 + cyc, flip: hsh(cyc * 1.3 + k) < 0.5 ? 1 : -1, ghost: true, a: al, roots: false }, V, { len: V.len * sc, h: V.h * sc }));
   }
 }
-function drawLair() {
-  if (!G.t3) return;
-  const X = T3_LAIR, sx = X - camX; if (sx < -800 || sx > VW + 800) return;
+let FLT1 = false; // the tier 1 wreck of the Admiral is the same fleet, not yet burnt: no lava, no obsidian, no red
+function flame(x, y, s, sd, al) {
+  if (al <= 0.01) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(x, y - 10 * s, 1, x, y - 10 * s, 34 * s); gg.addColorStop(0, `rgba(255,140,40,${0.32 * al})`); gg.addColorStop(1, 'rgba(255,60,10,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 34 * s, y - 44 * s, 68 * s, 68 * s); ctx.restore();
+  const cols = ['rgba(255,70,20,', 'rgba(255,150,40,', 'rgba(255,235,150,'];
+  for (let k = 0; k < 3; k++) { const ph = time * (5 + k * 1.3) + sd * 3, h = (26 - k * 7) * s * (0.8 + 0.25 * Math.sin(ph) + 0.1 * Math.sin(ph * 2.3)) * al, w = (8 - k * 2) * s * Math.min(1, al * 1.4);
+    ctx.fillStyle = cols[k] + (0.55 + 0.15 * k) * Math.min(1, al * 1.5) + ')'; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * 0.9, y - h * 0.5, x + Math.sin(ph * 1.7) * w * 0.5, y - h); ctx.quadraticCurveTo(x + w * 0.9, y - h * 0.5, x + w, y); ctx.closePath(); ctx.fill(); }
+  for (let i = 0; i < 3; i++) { const u = (time * 0.55 + sd * 0.37 + i / 3) % 1; ctx.fillStyle = `rgba(255,${170 + 60 * u | 0},80,${0.8 * (1 - u) * al})`; ctx.fillRect(x + Math.sin(u * 6 + i + sd) * 7 * s, y - 24 * s - u * 36 * s, 1.6, 1.6); }
+}
+// the flagship's burn: lava lines growing through the hull, rigging and stern hut, and fire on the masts and deck
+function flagBurn(cx, wy, L, H, sink, heel) {
+  const C = G.cut, p = C ? Math.max(0, Math.min(1, (C.t - (CUT_IMPACT + 1.6)) / 4.2)) : 1; if (p <= 0) return;
+  const sd = 11.7, pu = 0.7 + 0.3 * Math.sin(time * 2.1);
+  ctx.save(); ctx.translate(cx, wy + sink * H * 0.9); ctx.rotate(heel);
+  const lines = [
+    [[-0.46, -0.42], [-0.38, -0.3], [-0.3, -0.5], [-0.2, -0.34], [-0.1, -0.5], [0.02, -0.26], [0.14, -0.46], [0.24, -0.3], [0.34, -0.48], [0.44, -0.32]],
+    [[-0.38, -0.5], [-0.41, -0.9], [-0.37, -1.2], [-0.42, -1.55], [-0.38, -1.9], [-0.4, -2.2]],
+    [[-0.02, -0.5], [0.01, -0.9], [-0.03, -1.4], [0.02, -2.0], [-0.01, -2.6], [0.02, -3.1]]];
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  lines.forEach((pts, li) => {
+    const q = Math.max(0, Math.min(1, p * 1.25 - li * 0.12)), n = pts.length - 1, f = q * n; if (q <= 0) return;
+    const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0] * L, pts[0][1] * H); for (let i = 1; i <= n; i++) { if (f >= i) ctx.lineTo(pts[i][0] * L, pts[i][1] * H); else { const u = f - (i - 1); if (u > 0) ctx.lineTo((pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u) * L, (pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u) * H); break; } } };
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    path(); ctx.strokeStyle = `rgba(255,70,20,${0.22 * pu})`; ctx.lineWidth = 9; ctx.stroke();
+    path(); ctx.strokeStyle = `rgba(255,130,30,${0.75 * pu})`; ctx.lineWidth = 3.2; ctx.stroke();
+    path(); ctx.strokeStyle = 'rgba(255,235,160,0.95)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+  });
+  // fire: on the mast tops, along the deck and on the stern hut roof, flaring up with the burn
+  const fa = Math.min(1, p * 1.6);
+  for (let m = 0; m < 3; m++) { const mx = -L * 0.12 + (m - 1) * L * 0.3 + L * 0.1, mh = H * (2.6 + 0.6 * hsh(sd + m * 2)) * 0.8 * 1.5, br = hsh(sd * 2 + m) < 0.55 ? 0.55 + hsh(sd + m) * 0.3 : 1, top = -H * 0.6 - mh * br; flame(mx + (br < 1 ? 5 : 0), top + 6, 1.1, m, fa * (0.6 + 0.4 * hsh(m + 3))); }
+  for (const [dx, s] of [[-0.18, 1], [0.08, 1.2], [0.2, 0.9], [0.36, 1]]) flame(L * dx, -H * 0.5, s, dx * 9, fa * 0.9);
+  flame(-L * 0.385, -H * 2.2, 1.2, 7, fa);
+  ctx.restore();
+}
+function cutRing() { cutRing1(2.4); cutRing1(4.4); } // the flagship answers the meteor: two glowing disks burst out of it, two seconds apart
+function cutRing1(off) {
+  const C = G.cut; if (!C || !C.col) return; const p = (C.t - (CUT_IMPACT + off)) / 1.8; if (p <= 0 || p >= 1) return;
+  const cx = T3_LAIR + 70, wy = waterY + wave(cx) - 70, r = 30 + 820 * (1 - Math.pow(1 - p, 2)), a = Math.pow(1 - p, 1.1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(cx, wy, 0, cx, wy, r); g.addColorStop(0, `rgba(190,250,255,${0.35 * a})`); g.addColorStop(0.75, `rgba(150,235,255,${0.28 * a})`); g.addColorStop(0.93, `rgba(235,255,255,${1.0 * a})`); g.addColorStop(1, 'rgba(120,220,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, wy, r, 0, 7); ctx.fill(); ctx.restore();
+}
+function drawLair() { if (G.t3) { fleetScene(T3_LAIR, true); cutRing(); } else { FLT1 = true; fleetScene(T3_LAIR, false); FLT1 = false; } }
+function fleetScene(X, t3) {
+  const sx = X - camX; if (sx < -1250 || sx > VW + 800) return;
   const wy = waterY + wave(X), night = G.phase === 'night', pulse = 0.5 + 0.5 * Math.sin(time * 1.7), hot = night ? 1 : 0.6, cx = X + 70;
   // red and ghost-blue haze over the fleet
-  { const g = ctx.createRadialGradient(cx, wy - 60, 20, cx, wy - 60, 420); g.addColorStop(0, `rgba(255,50,30,${0.22 * hot})`); g.addColorStop(0.6, `rgba(80,180,200,${0.08 * hot})`); g.addColorStop(1, 'rgba(255,50,30,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 450, wy - 400, 900, 480); }
-  // mangrove thickets
-  for (let i = 0; i < 9; i++) { mangroveClump(X - 380 + i * 52 + hsh(i) * 14, wy, 70, 200 + i, 1); mangroveClump(X + 330 + i * 56 + hsh(i + 9) * 14, wy, 74, 300 + i, 1); }
+  if (t3) { const g = ctx.createRadialGradient(cx, wy - 60, 20, cx, wy - 60, 420); g.addColorStop(0, `rgba(255,50,30,${0.22 * hot})`); g.addColorStop(0.6, `rgba(80,180,200,${0.08 * hot})`); g.addColorStop(1, 'rgba(255,50,30,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 450, wy - 400, 900, 480); }
+  // obsidian, spaced out
+  if (t3) for (let i = 0; i < 4; i++) { obsidianClump(X - 400 + i * 120 + hsh(i) * 30, wy, 60, 200 + i, 1); obsidianClump(X + 360 + i * 120 + hsh(i + 9) * 30, wy, 60, 300 + i, 1); }
   // the Admiral's flagship: huge, half sunk, listing
   for (let i = 0; i < 9; i++) { // the fleet's broken remains on the seabed under and around the flagship
     const dx = -330 + i * 82 + (hsh(i * 3.7) - 0.5) * 50, fr = hsh(i * 6.1 + 2.2), mm = hsh(i * 2.3 + 1);
     drawWreckShip(cx + dx, wy, { len: 70 + hsh(i * 5.3) * 90, h: 22 + hsh(i) * 10, heel: (hsh(i * 4.3) - 0.5) * 1.0, sink: 3.2 + hsh(i * 7.7 + 1) * 3, sd: i * 3.9 + 5, frag: fr < 0.3 ? 'bow' : fr < 0.55 ? 'stern' : fr < 0.75 ? 'keel' : null, masts: fr < 0.75 && fr > 0.55 ? 0 : mm < 0.3 ? 0 : 1 + Math.floor(mm * 2), flip: hsh(i * 1.9) < 0.5 ? 1 : -1, a: 0.85, deep: true, roots: false });
   }
+  for (let i = 0; i < 8; i++) { // more of the fleet lies further down and out to the right of the flagship
+    const dx = (i < 4 ? -300 + i * 150 : 330 + (i - 4) * 120) + (hsh(i * 3.1 + 9) - 0.5) * 50, fr = hsh(i * 6.7 + 3.2), mm = hsh(i * 2.9 + 4);
+    drawWreckShip(cx + dx, wy, { len: 70 + hsh(i * 4.3 + 2) * 90, h: 22 + hsh(i + 5) * 10, heel: (hsh(i * 5.3 + 1) - 0.5) * 1.2, sink: i < 4 ? 5.6 + hsh(i * 7.7 + 3) * 2.2 : 3.6 + hsh(i * 7.7 + 3) * 3.2, sd: i * 2.9 + 41, frag: fr < 0.35 ? 'bow' : fr < 0.6 ? 'stern' : fr < 0.8 ? 'keel' : null, masts: fr < 0.8 && fr > 0.6 ? 0 : mm < 0.3 ? 0 : 1 + Math.floor(mm * 2), flip: hsh(i * 2.3 + 6) < 0.5 ? 1 : -1, a: 0.85, deep: true, roots: false });
+  }
+  for (let i = 0; i < 16; i++) drawDebris(cx + 300 + hsh(i * 3.7 + 1) * 650, wy + 30 + hsh(i * 7.1 + 2) * 170, Math.floor(hsh(i * 9.1 + 4) * 5), 0.8, i * 3.1 + 120);
+  for (let i = 0; i < 12; i++) drawDebris(cx - 420 + hsh(i * 4.9 + 6) * 840, wy + 120 + hsh(i * 6.3 + 3) * 110, Math.floor(hsh(i * 8.3 + 1) * 5), 0.75, i * 2.3 + 160);
   for (let i = 0; i < 26; i++) { const dx = -400 + hsh(i * 2.9) * 800, surf = hsh(i * 5.1) < 0.2; drawDebris(cx + dx, wy + (surf ? 3 + Math.sin(time * 0.9 + i) * 1.5 : 30 + hsh(i * 7.3) * 135), Math.floor(hsh(i * 9.9) * 5), surf ? 0.9 : 0.8, i * 2.7 + 50); }
   const FL = 360, FH = 70, FS = 0.39, FHEEL = -0.05;
   drawWreckShip(cx, wy, { len: FL, h: FH, heel: FHEEL, sink: FS, sd: 11.7, masts: 3, tall: 0.8, mastMul: 1.5, dark: true, a: 1, roots: true, hero: true });
+  if (t3) flagBurn(cx, wy, FL, FH, FS, FHEEL);
   // the beacon: a tall pole with a big ghost lantern (no fire), brighter with every gate broken
-  { const bx = cx, by = wy - 112, n = G.lair ? G.lair.n : 0;
+  if (t3) { const bx = cx, by = wy - 112, n = G.lair ? G.lair.n : 0;
     ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, wy - 8); ctx.lineTo(bx, by + 6); ctx.stroke();
     ctx.fillStyle = '#1a120c'; ctx.fillRect(bx - 8, by + 4, 16, 3); ctx.fillRect(bx - 7, by - 10, 1.6, 14); ctx.fillRect(bx + 5.4, by - 10, 1.6, 14); ctx.fillRect(bx - 8, by - 12, 16, 2.4);
     for (let i = 0; i < 2 + n; i++) ghostLantern(bx, by - 3, 90 + i, 1);
     ctx.fillStyle = 'rgba(210,255,250,0.9)'; ctx.beginPath(); ctx.ellipse(bx, by - 4, 3.2, 5.6 + n, 0, 0, 7); ctx.fill(); }
   // drifting ghost lanterns
-  for (let i = 0; i < 21; i++) { const ph = (time * 0.05 + i / 21) % 1, lx = cx - 420 + ph * 840 + Math.sin(i * 3.1 + time * 0.4) * 30, ly = wy - 20 - hsh(i * 4.7) * 215 - Math.sin(ph * 6.28) * 14; ghostLantern(lx, ly, i + 40, Math.sin(ph * Math.PI) * 0.9); }
+  if (t3) for (let i = 0; i < 21; i++) { const ph = (time * 0.05 + i / 21) % 1, lx = cx - 420 + ph * 840 + Math.sin(i * 3.1 + time * 0.4) * 30, ly = wy - 20 - hsh(i * 4.7) * 215 - Math.sin(ph * 6.28) * 14; ghostLantern(lx, ly, i + 40, Math.sin(ph * Math.PI) * 0.9); }
   // cannon smoke drifting off the water
-  for (let i = 0; i < 6; i++) { const ph = (time * 0.12 + i / 6) % 1, mx = cx - 200 + i * 80 + ph * 40, my = wy - 30 - ph * 90; ctx.globalAlpha = (1 - ph) * 0.12 * hot; ctx.fillStyle = '#9aa'; ctx.beginPath(); ctx.arc(mx, my, 12 + ph * 24, 0, 7); ctx.fill(); }
+  if (t3) for (let i = 0; i < 6; i++) { const ph = (time * 0.12 + i / 6) % 1, mx = cx - 200 + i * 80 + ph * 40, my = wy - 30 - ph * 90; ctx.globalAlpha = (1 - ph) * 0.12 * hot; ctx.fillStyle = '#9aa'; ctx.beginPath(); ctx.arc(mx, my, 12 + ph * 24, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
-  if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('the Drowned Fleet', cx, wy + 30, '#9fe6ff'); }
+  if (G.phase === 'day') { ctx.font = `600 8px ${FD}`; ctx.textAlign = 'center'; outlined('the Drowned Fleet', cx, wy + 30, t3 ? '#9fe6ff' : K.bone); }
 }
 function coinGlyph(x, y, r) {
   ctx.fillStyle = K.gold; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -3561,6 +3812,12 @@ function outlined(str, x, y, fill) {
 }
 /* ---------- icons and slots ---------- */
 const rgba = (col, a) => { const [r, g, b] = hex(col); return `rgba(${r},${g},${b},${a})`; };
+// true when the crew would go hungry at the next dawn: fish and smoked fish together are enough on a normal morning; after a cold night smoked fish feeds one each and the rest need two fish each
+function foodShort() {
+  const need = Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1)), m = R.m || 0;
+  if (G.cold) return R.f < (need - Math.min(m, need)) * 2;
+  return R.f + m < need;
+}
 function ic(k, x, y, a) {
   ctx.save(); if (a != null) ctx.globalAlpha *= a;
   ctx.lineCap = 'round';
@@ -3618,7 +3875,7 @@ function keycap(x, y, key) {
   ctx.fillText(lab, x + w / 2, y + 0.5);
   return w;
 }
-const shortWhy = w => w === 'light' ? 'bring a light' : w === 'crew' ? 'no free crew' : w === 'yard' ? 'needs shipwright' : w === 'full' ? 'quarters full' : w === 'gl' ? (G.tier === 2 ? 'needs aurora lamp' : 'needs great light') : w === 'day' ? 'only by day' : w === 'fight' ? 'guardians awake' : w === 'relics3' ? 'needs 3 relics' : w.startsWith('lh') ? `lighthouse ${w.slice(2)} first` : '';
+const shortWhy = w => w === 'net' ? 'build a net first' : w === 'light' ? 'bring a light' : w === 'crew' ? 'no free crew' : w === 'yard' ? 'needs shipwright' : w === 'full' ? 'quarters full' : w === 'gl' ? (G.tier === 2 ? 'needs aurora lamp' : 'needs great light') : w === 'day' ? 'only by day' : w === 'fight' ? 'guardians awake' : w === 'relics3' ? 'needs 3 relics' : w.startsWith('lh') ? `lighthouse ${w.slice(2)} first` : '';
 /* one row: [key] [icon] then empty/filled slots, a build bar or a short refusal */
 let HITS = [];
 function drawRow(x, y, r) {
@@ -3667,7 +3924,7 @@ function drawPrompts() {
       const a = actsFor(o);
       for (const key of ['space', 'q', 'e', 'r']) {
         const act = a[key]; if (!act) continue;
-        if (act.why && (act.why === 'yard' || act.why.startsWith('lh'))) continue;
+        if (act.why && (act.why === 'yard' || act.why === 'net' || act.why.startsWith('lh'))) continue;
         const rw = act.why ? { key, icon: act.icon, why: shortWhy(act.why) } : { key, icon: act.icon, items: itemsOf(act.cost, null, act.instant) };
         if (lh && key !== 'space') { rw.side = key; rw.align = key === 'q' ? 'r' : 'l'; }
         rows.push(rw);
@@ -3682,7 +3939,7 @@ function drawPrompts() {
         if (lh) y = waterY - 56;
         ctx.font = `700 10px ${FD}`;
         const w = r.goods.length * 25 + 8; pill(ax - w / 2, y - 10, Math.max(w, 20), 20);
-        r.goods.forEach((k, i) => { const gx = ax - w / 2 + 4 + i * 25; ic(k, gx + 6, y); ctx.fillStyle = k === 'f' && R.f < Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1)) ? K.foe : K.bone; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(String(R[k]), gx + 13, y + 0.5); });
+        r.goods.forEach((k, i) => { const gx = ax - w / 2 + 4 + i * 25; ic(k, gx + 6, y); ctx.fillStyle = k === 'f' && foodShort() ? K.foe : K.bone; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(String(R[k]), gx + 13, y + 0.5); });
         if (!r.goods.length) { ctx.fillStyle = K.muted; ctx.textAlign = 'center'; ctx.fillText('empty', ax, y + 0.5); }
         y -= 22; continue;
       }
@@ -3714,9 +3971,11 @@ function drawHud() {
   const need = Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1)), cr = `${G.idle}/${G.crew}`, fs = `${R.f}${R.m ? '+' + R.m : ''}`;
   ctx.font = `600 12px ${FD}`;
   const w2 = ctx.measureText(cr).width + ctx.measureText(fs).width + 56;
+  if (!G.tut || G.tut.f.crew) {
   chipBox(10 + cw + 6, 10, w2); let px = 10 + cw + 6 + 8;
   ic('u', px + 5, 22); ctx.fillStyle = G.idle > 0 ? K.good : K.bone; ctx.fillText(cr, px + 13, 23.5); px += 18 + ctx.measureText(cr).width + 8;
-  ic('f', px + 6, 23); ctx.fillStyle = R.f < need ? K.foe : K.bone; ctx.fillText(fs, px + 15, 23.5);
+  ic('f', px + 6, 23); ctx.fillStyle = foodShort() ? K.foe : K.bone; ctx.fillText(fs, px + 15, 23.5);
+  }
   if (G.relics.length || G.troops.length) {
     ctx.font = `600 12px ${FD}`; ctx.textAlign = 'left';
     const tt = G.troops.length ? `${G.troops.length} ${G.call ? 'following' : 'stationed'} · V` : '', w3 = (G.relics.length ? 52 : 0) + (tt ? ctx.measureText(tt).width + 24 : 0) + 8;
@@ -3729,8 +3988,9 @@ function drawHud() {
   ctx.fillStyle = K.ink; ctx.fillRect(rx - kw + 46, 18, 62, 10);
   ctx.fillStyle = G.hp / G.maxHp > 0.35 ? K.good : K.foe; ctx.fillRect(rx - kw + 46, 18, 62 * Math.min(1, G.hp / G.maxHp), 10);
   let msg;
-  if (G.phase === 'day') msg = `Day ${dayN()} · dusk in ${Math.ceil(G.dayLen - G.t)}s`;
-  else { const left = G.queue + G.tinyQ + G.enemies.filter(e => !e.sink && !e.guard).length; msg = left > 0 ? `Night ${dayN()}${G.fog ? ' · fog' : ''}${G.green ? ' · green' : ''}` : `Dawn in ${Math.ceil(NIGHT - G.t)}s`; }
+  if (G.phase === 'day') msg = `Day ${dayN()}`;
+  else if (G.tut && G.tut.intro) msg = 'Night';
+  else { const left = G.queue + G.tinyQ + G.enemies.filter(e => !e.sink && !e.guard).length; msg = `Night ${dayN()}${G.fog ? ' · fog' : ''}${G.green ? ' · green' : ''}`; }
   if (G.sp) msg = G.sp.run ? `Wave ${Math.max(1, G.sp.wi)} of ${G.sp.waves.length}` : `The night comes in ${Math.ceil(Math.max(0, G.sp.pre))}s`;
   ctx.font = `600 12px ${FD}`; ctx.textAlign = 'center'; const mw = ctx.measureText(msg).width + 22;
   chipBox(rx - mw, 42, mw); ctx.fillStyle = G.phase === 'night' ? K.foe : K.bone; ctx.fillText(msg, rx - mw / 2, 55.5);
@@ -4113,7 +4373,7 @@ function ntDraw(e) {
   if (e.flash > 0 && !t.wrap) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.5, e.flash * 5); const fr = t.half + 6, fg = ctx.createRadialGradient(e.x, wy - t.h * 0.35, 1, e.x, wy - t.h * 0.35, fr); fg.addColorStop(0, 'rgba(255,255,255,0.9)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = fg; ctx.fillRect(e.x - fr, wy - t.h * 0.35 - fr, 2 * fr, 2 * fr); }
   ctx.restore();
   if (sk > 0.35) return;
-  const showBar = t.big || e.hp < e.max || NT_N <= 30, showName = t.big || NT_N <= 16;
+  const showBar = t.big || e.hp < e.max || NT_N <= 30, showName = !!(t.gd || e.guard); // only the guardians carry a name
   if (!showBar) return;
   const bw = t.big ? 34 : 20, by = wy - t.h - 10, a = 1 - sk * 2;
   ctx.save(); ctx.globalAlpha = a;
@@ -4194,7 +4454,7 @@ function ntContact(e, t, noTroops) {
   return Math.abs(e.x - CX) <= t.half + 52 ? 'lh' : null;
 }
 function ntHurtSlot(s, amt) {
-  s.hp -= amt; s.flash = 0.15; splash(s.x, 3); if (amt >= 0.05) addText(s.x + (Math.random() - 0.5) * 14, sh(s) + 22, '-' + amt.toFixed(1), K.foe);
+  s.hp -= amt; s.flash = 0.15; splash(s.x, 3);
   if (s.hp <= 0) {
     if (s.kind === 'wh' || s.kind === 'ship') { s.hp = maxHp(s); return; }
     G.ntDest = (G.ntDest || 0) + 1; s.lvl = 0; s.hp = maxHp(s); s.order = null; s.hired = Math.min(s.hired, s.lvl); s.ready = Math.min(s.ready, s.hired);
@@ -4204,9 +4464,9 @@ function ntHurtSlot(s, amt) {
   }
 }
 function ntHurt(c, amt) {
-  if (c === 'lh' || c.lh) { if (G.over) return; if (G.tree.d >= 3) amt *= 0.6; G.hp -= amt; addText(CX, 80, '-' + amt.toFixed(1), K.foe); if (G.hp <= 0 && !G.testEnv && !G.over) { G.hp = 0; gameOver(); } return; }
+  if (c === 'lh' || c.lh) { if (G.over) return; if (G.tree.d >= 3) amt *= 0.6; G.hp -= amt; if (G.hp <= 0 && !G.testEnv && !G.over) { G.hp = 0; gameOver(); } return; }
   if ('lvl' in c) return ntHurtSlot(c, amt);
-  c.hp -= amt; splash(c.x, 3); if (amt >= 0.05) addText(c.x, 22, '-' + amt.toFixed(1), K.foe);
+  c.hp -= amt; splash(c.x, 3);
 }
 function ntStrike(e, c, amt, cd) { if (e.cd > 0) return; e.cd = cd || 0.9; e.lunge = 0.25; snd('thud', e.x, 90); ntHurt(c, amt); }
 function ntShoot(e, tg, kind, mult) {
@@ -4446,12 +4706,140 @@ function startTest(mode) {
 document.getElementById('vTest').addEventListener('click', () => startTest('norm'));
 document.getElementById('vTestMax').addEventListener('click', () => startTest('max'));
 document.getElementById('vTestLv2').addEventListener('click', () => startTest('lv2'));
+/* ---------- tutorial: the opening night and the first two days, played step by step ---------- */
+const TUT_IN = 0.66, TUT_STAY = 6.6, TUT_OUT = 1, TUT_GAP = 6.6, TUT_FREE = 4; // text fades in, stays, fades out; a pause before the next event; the boat is free to row after the intro
+const tutSm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let TSK = null, TSKX = null, TVL = null, TVLX = null;
+function tutSay(x, str) {
+  const U = G.tut; let lane = 0; while (U.says.some(s => s.lane === lane)) lane++;
+  U.says.push({ x, str, t: 0, lane }); U.gap = 0;
+}
+const tutReady = () => G.tut.says.length === 0 && G.tut.gap >= TUT_GAP;
+function tutEnsure(c, s) { if (G.coins < c) G.coins = Math.min(G.coinCap, c); if (R.s < s) R.s = s; }
+function tutPlace(x, kind, extra) { sites.push(Object.assign({ x: CX + x, kind, stock: 1, max: 1, temp: true, res: 0, tut: true, born: time }, extra || {})); }
+function tutStart() {
+  newGame(); G.started = true; paused = false; G.hint = false; G.pre = G.preTot = 4; G.noSave = true;
+  G.coins = 16; G.crew = 0; R.s = 7; G.phase = 'night'; G.t = 0; G.dayLen = DAY; G.queue = 0; G.tinyQ = 0; G.giants = []; G.fog = false; G.pink = false; G.cloudy = false; G.castQ = [];
+  sites = sites.filter(q => q.kind !== 'crate' && q.kind !== 'chest');
+  slotOf('lh').lvl = 0; slotOf('lh').hp = 0;
+  G.tut = { s: 'intro', T: 0, f: {}, says: [], gap: 99, intro: true, free: false, saved: 0, said: {} };
+  P.x = CX - 70; camX = CX - VW / 2;
+  devSpeedBtn(false);
+  document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false; cv.focus();
+}
+function tutEnd() { G.tut = null; G.noSave = false; planRafts(); }
+const tutSlot = (kind, off) => slots.find(s => s.kind === kind && s.x === CX + off);
+// which tutorial group a building belongs to; it only shows once its group has been opened
+function tutVis(s) {
+  const U = G.tut; if (!U || s.lvl > 0) return true;
+  const o = s.x - CX, f = U.f;
+  if (s.kind === 'fish' && o === 90 || s.kind === 'sal' && o === -185) return !!f.huts;
+  if (s.kind === 'wh' && o === -95) return !!f.wh;
+  if (s.kind === 'tower' && o === 185) return !!f.tower;
+  return !!f.rest;
+}
+const tutNoHire = () => !!G.tut && !G.tut.f.recruit;
+// a rescued castaway
+function tutCast() {
+  const U = G.tut, x = P.x; U.saved++;
+  if (U.saved === 1) tutSay(x, 'Save castaways to increase your crew');
+  else if (U.saved === 4) tutSay(x, 'Idle crew also serve as haulers');
+}
+function tutPicked(q) { // a crate or the chest
+  const U = G.tut; if (!U.said.loot) { U.said.loot = true; tutSay(q.x, 'Sometimes the ocean gives extra wood'); }
+}
+// the clock: the night waits for its tasks, the first day waits for the musket boat and the second for the lighthouse
+function tutClock(dt) {
+  const U = G.tut;
+  if (G.phase === 'night' && U.intro && !U.free) G.t = Math.min(G.t, NIGHT * 0.55);
+  if (G.phase === 'day' && G.day === 1 && !U.f.tower0 && ['wh', 'whb', 'cast2', 'tower'].includes(U.s)) { G.t -= dt * 0.5; G.t = Math.min(G.t, G.dayLen * 0.75); }
+  if (G.phase === 'day' && U.s === 'lhup') G.t = Math.min(G.t, G.dayLen * 0.92);
+  tutUpdate(dt);
+}
+function tutUpdate(dt) {
+  const U = G.tut, f = U.f; U.T += dt; G.castQ = [];
+  for (const s of U.says) s.t += dt / (DEVSPD || 1); // texts last their full time even at test speed
+  U.says = U.says.filter(s => s.t < TUT_IN + TUT_STAY + TUT_OUT);
+  if (!U.says.length) U.gap += dt;
+  const lh = slotOf('lh'), fish = tutSlot('fish', 90), sal = tutSlot('sal', -185), wh = tutSlot('wh', -95), tw = tutSlot('tower', 185), net = tutSlot('wall', 285);
+  if (G.sailors.length === 0) U.arrived = true; else U.arrived = false;
+  switch (U.s) {
+    case 'intro': if (U.T >= 6.6) { tutPlace(-300, 'cast'); tutPlace(-345, 'cast'); tutPlace(-440, 'cast'); U.s = 'cast'; } break;
+    case 'cast': if (U.saved >= 3 && U.arrived && tutReady()) { f.lh = true; tutEnsure(2, 2); U.s = 'lh'; } break;
+    case 'lh':
+      if (lh.lvl === 0 && !U.said.lh && Math.abs(P.x - CX) < 70) { U.said.lh = true; tutSay(CX, 'Spend resources to build'); }
+      if (lh.lvl >= 1 && tutReady()) { f.huts = true; tutEnsure(4, 5); U.s = 'huts'; }
+      break;
+    case 'huts':
+      for (const [s, key, txt] of [[sal, 'sal', 'The salvage hut finds wood'], [fish, 'fish', 'The fisher will fish']]) if (s.lvl > 0 && !U.said[key]) { U.said[key] = true; tutSay(s.x, txt); }
+      if (sal.lvl > 0 && fish.lvl > 0 && tutReady()) { f.recruit = true; f.crew = true; tutEnsure(3, 0); tutSay(Math.abs(P.x - fish.x) < Math.abs(P.x - sal.x) ? fish.x : sal.x, 'Recruit workers from your idle crew'); U.s = 'recruit'; }
+      break;
+    case 'recruit':
+      if (fish.hired >= 1 && sal.hired >= 1 && tutReady()) { tutPlace(210, 'crate', { stock: 2, max: 2 }); tutPlace(-150, 'crate', { stock: 2, max: 2 }); tutPlace(-255, 'crate', { stock: 2, max: 2 }); U.s = 'crates'; }
+      break;
+    case 'crates': {
+      const left = sites.filter(q => q.tut && (q.kind === 'crate' && !q.gone)).length;
+      if (left === 0) { U.free = true; G.t = Math.max(G.t, NIGHT - 6); U.s = 'dawn'; }
+      break; }
+    case 'dawn': if (G.phase === 'day') U.s = 'wh'; break;
+    case 'wh': if (tutReady() && G.t > 4) { f.wh = true; tutEnsure(2, 2); tutSay(wh.x, 'From the warehouse your haulers sail to distribute goods'); U.s = 'whb'; } break;
+    case 'whb':
+      if (wh.lvl > 0 && tutReady()) { tutPlace(-245, 'cast'); tutPlace(345, 'cast'); tutPlace(395, 'cast'); U.s = 'cast2'; }
+      break;
+    case 'cast2': if (U.saved >= 6 && U.arrived && tutReady()) { f.tower = true; tutEnsure(2, 2); tutSay(tw.x, 'The day is safe, but for the night we need protection'); U.s = 'tower'; } break;
+    case 'tower': if (tw.lvl > 0) { f.tower0 = true; U.s = 'dusk'; } break;
+    case 'dusk': if (G.phase === 'night') U.s = 'night1'; break;
+    case 'night1': if (G.phase === 'day') { U.s = 'day2'; tutEnsure(4, 4); } break;
+    case 'day2': if (tutReady() && G.t > 4) { f.rest = true; tutSay(net.x, 'Defend the lighthouse with nets'); U.s = 'day2b'; } break;
+    case 'day2b': if (G.t >= G.dayLen * 0.5 && net.lvl > 0 && tutReady()) { tutEnsure(4, 3); tutSay(CX, 'Upgrade the lighthouse to expand the realm'); U.s = 'lhup'; } break;
+    case 'lhup': if (lh.lvl >= 2) tutEnd(); break;
+  }
+}
+// the black of the first minutes: first only the lamp, then the sky, the boat, and at last the world
+function tutSnapSky() {
+  const U = G.tut; if (!U || U.T > 8) return;
+  if (!TSK || TSK.width !== cv.width || TSK.height !== cv.height) { TSK = document.createElement('canvas'); TSK.width = cv.width; TSK.height = cv.height; TSKX = TSK.getContext('2d'); }
+  TSKX.setTransform(1, 0, 0, 1, 0, 0); TSKX.clearRect(0, 0, TSK.width, TSK.height); TSKX.drawImage(cv, 0, 0);
+}
+function tutVeil() {
+  const U = G.tut; if (!U || U.T > 8 || !TSK) return;
+  if (!TVL || TVL.width !== cv.width || TVL.height !== cv.height) { TVL = document.createElement('canvas'); TVL.width = cv.width; TVL.height = cv.height; TVLX = TVL.getContext('2d'); }
+  const T = U.T, A = 1 - tutSm(3.3, 6, T), skyA = tutSm(0.33, 2, T), hl = tutSm(0.66, 2, T), pl = tutSm(2.3, 3.6, T), v = TVLX;
+  v.setTransform(1, 0, 0, 1, 0, 0); v.globalCompositeOperation = 'source-over'; v.clearRect(0, 0, TVL.width, TVL.height);
+  v.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); v.fillStyle = `rgba(0,0,0,${A})`; v.fillRect(0, 0, VW, VH);
+  v.save(); v.setTransform(1, 0, 0, 1, 0, 0); v.beginPath(); v.rect(0, 0, TVL.width, waterY * dpr * scale); v.clip(); v.globalAlpha = skyA * A; v.drawImage(TSK, 0, 0); v.restore();
+  v.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); v.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r, st] of [[CX - camX, waterY - 60, 68, hl], [P.x - camX, waterY - 8, 70, pl]]) {
+    if (st < 0.01) continue; const g = v.createRadialGradient(x, y, 4, x, y, r);
+    g.addColorStop(0, `rgba(0,0,0,${st})`); g.addColorStop(0.55, `rgba(0,0,0,${st * 0.85})`); g.addColorStop(1, 'rgba(0,0,0,0)'); v.fillStyle = g; v.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(TVL, 0, 0); ctx.restore();
+}
+// the big hints, drawn where the thing they talk about is
+function tutDraw() {
+  const U = G.tut; if (!U) return;
+  ctx.save(); ctx.font = `700 30px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const s of U.says) {
+    const a = Math.min(1, s.t / TUT_IN, (TUT_IN + TUT_STAY + TUT_OUT - s.t) / TUT_OUT);
+    const maxW = Math.min(VW - 40, 400), words = s.str.split(' '), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; }
+    lines.push(cur);
+    const w = Math.max(...lines.map(l => ctx.measureText(l).width)), x = s.x - camX; if (x < -w / 2 - 20 || x > VW + w / 2 + 20) continue; // pinned above its thing: it scrolls away with it
+    const y0 = waterY * 0.40 + s.lane * 96 - (lines.length - 1) * 17;
+    ctx.globalAlpha = Math.max(0, a);
+    lines.forEach((l, i) => outlined(l, x, y0 + i * 34, K.bone));
+  }
+  ctx.restore();
+}
 const dk = { c: null, x: null };
 function render() {
   ntSync();
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   const L = G.started ? light() : 1;
   drawSky(L);
+  if (G.t3) { darkenSky(L); drawMeteors(); }
+  if (G.cut) drawCutMeteor();
+  tutSnapSky();
   isles(0.2, waterY - 2, 34, mix(K['isle-far-n'], K['isle-far-d'], L));
   isles(0.5, waterY, 20, mix(K['isle-near-n'], K['isle-near-d'], L));
   drawSea(L);
@@ -4495,7 +4883,8 @@ function render() {
   for (const p of G.parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x, waterY - p.h, p.r, p.r); }
   ctx.globalAlpha = 1;
 
-  const k = Math.max(1 - L, G.fogA * 0.5);
+  tutVeil();
+  const k = Math.max(1 - L, G.fogA * 0.5) * (slotOf('lh').lvl === 0 ? 0.6 : 1);
   if (k > 0.1) {
     const beamSrc = [[CX, waterY - 97 - lhTop(), beamIdx()]]; if (G.t3 && G.lh2) beamSrc.push([DKX(), waterY - 97 - (Math.min(G.lh2, 3) - 1) * 10 - (G.lh2 >= 4 ? 8 : 0), 2]);
     ctx.globalCompositeOperation = 'lighter';
@@ -4511,7 +4900,10 @@ function render() {
       bg.addColorStop(0, rgba(K.lamp, 0.95)); bg.addColorStop(0.5, rgba(K.lamp, 0.3 + 0.12 * f)); bg.addColorStop(1, rgba(K.lamp, 0.1 + 0.2 * f));
       ctx.globalAlpha = Math.min(1, k * (0.3 + bi * 0.1) * (0.8 + 0.4 * f));
       ctx.fillStyle = bg;
-      ctx.beginPath(); ctx.moveTo(lx - 2, ly); ctx.lineTo(tx - pw, ty); ctx.ellipse(tx, ty, pw, ph, 0, Math.PI, 0, true); ctx.lineTo(lx + 2, ly); ctx.closePath(); ctx.fill();
+      { // the sides run straight into the water-spot along its tangents, so the end of the beam is one smooth round shape
+        const S = pw / ph, ax = lx - tx, ay = (ly - ty) * S, dd = Math.hypot(ax, ay), th0 = Math.atan2(ay, ax), al = Math.acos(Math.min(1, pw / dd));
+        ctx.beginPath(); ctx.moveTo(lx - 2, ly); ctx.lineTo(tx + pw * Math.cos(th0 + al), ty + ph * Math.sin(th0 + al)); ctx.ellipse(tx, ty, pw, ph, 0, th0 + al, th0 + Math.PI * 2 - al, false); ctx.lineTo(lx + 2, ly); ctx.closePath(); ctx.fill();
+      }
       if (f > 0.02) {
         ctx.globalAlpha = Math.min(1, k * 0.55 * f);
         const pr = pw * 1.25, pg = ctx.createRadialGradient(tx, ty, 2, tx, ty, pr);
@@ -4520,9 +4912,11 @@ function render() {
       }
     }
     }
+    if (!(G.tut && G.tut.T < 2.3)) {
     const pl = ctx.createRadialGradient(P.x - 12 * P.face, waterY - 28, 2, P.x - 12 * P.face, waterY - 28, 46);
     pl.addColorStop(0, K.lamp); pl.addColorStop(1, '#ffd27a00');
-    ctx.globalAlpha = k * 0.4; ctx.fillStyle = pl; { const px = P.x - 12 * P.face; ctx.fillRect(px - 46, waterY - 74, 92, 92); }
+    ctx.globalAlpha = k * 0.4 * (G.tut ? tutSm(2.3, 3.6, G.tut.T) : 1); ctx.fillStyle = pl; { const px = P.x - 12 * P.face; ctx.fillRect(px - 46, waterY - 74, 92, 92); }
+    }
     for (const t of G.troops) if (t.kind === 'tadm') { const ag = ctx.createRadialGradient(t.x, waterY - 20, 2, t.x, waterY - 20, ADM_AURA); ag.addColorStop(0, K.lamp); ag.addColorStop(1, '#ffd27a00'); ctx.globalAlpha = k * 0.1; ctx.fillStyle = ag; ctx.fillRect(t.x - ADM_AURA, waterY - 20 - ADM_AURA, ADM_AURA * 2, ADM_AURA * 2); }
     for (const s of slots) if (s.kind === 'wall' && s.lamp && s.lvl > 0) {
       const ny = waterY - sh(s) - 3, ng = ctx.createRadialGradient(s.x, ny, 2, s.x, ny, 52);
@@ -4559,13 +4953,14 @@ function render() {
   ctx.restore();
   if (STX) drawStormFx(); else if (G.tier === 2 && !G.t3 && !(G.cut && G.cut.heat > 0.25)) drawSnow(0);
 
-  if (G.cut && G.cut.flash > 0.01) { ctx.fillStyle = '#fff4d8'; ctx.globalAlpha = 0.85 * G.cut.flash; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  if (G.cut && G.cut.flash > 0.01) { ctx.fillStyle = '#fff4d8'; ctx.globalAlpha = Math.min(1, G.cut.flash); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   { const hx = G.hx || 0; if (hx > 0.01) { ctx.fillStyle = '#ff4a10'; ctx.globalAlpha = 0.17 * hx; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { const pa = pinkAmt(); if (pa > 0.01) { ctx.fillStyle = G.tier === 2 ? '#8fe8e2' : '#ff4f6e'; ctx.globalAlpha = (G.tier === 2 ? 0.2 : 0.16) * pa; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { const ca = coldAmt(); if (ca > 0.01) { ctx.fillStyle = '#8fd0ff'; ctx.globalAlpha = 0.13 * ca; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; drawSnow(0.35 * ca); const cg = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.4, VW / 2, VH / 2, VW * 0.65); cg.addColorStop(0, 'rgba(200,236,255,0)'); cg.addColorStop(1, 'rgba(200,236,255,0.5)'); ctx.globalAlpha = ca; ctx.fillStyle = cg; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { const ga = greenAmt(); if (ga > 0.01) { ctx.fillStyle = '#35d07a'; ctx.globalAlpha = 0.13 * ga; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
   { G.spA += ((G.sp && G.sp.run ? 1 : 0) - G.spA) * 0.03; if (G.spA > 0.01) { ctx.fillStyle = G.spCol; ctx.globalAlpha = (G.spCol === '#000000' ? 0.4 : 0.3) * G.spA; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
-  if (G.started) { drawHud(); drawStick(); }
+  tutDraw();
+  if (G.started && !(G.tut && G.tut.T < TUT_FREE)) { drawHud(); drawStick(); }
   if (paused) {
     ctx.fillStyle = K.ink; ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
     ctx.font = `700 28px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4664,10 +5059,12 @@ refreshCont();
 const svb = document.getElementById('bSv');
 svb.addEventListener('click', () => { saveGame(true); svb.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(false); });
+document.getElementById('vTut').addEventListener('click', tutStart);
 document.getElementById('vBtn').addEventListener('click', () => {
   newGame(); G.started = true; paused = false; G.pre = G.preTot = 4;
   document.getElementById('veil').hidden = true;
   document.getElementById('vList').hidden = false;
+  devSpeedBtn(false);
   banner('Day 1', 'A red dawn. Row to the floating crates for salvage.');
   cv.focus();
 });
@@ -4709,7 +5106,7 @@ const startEnd = m3 => {
   G.nest = true; G.hint = false; G.banner = null; P.carry = null;
   G.crew = 600; for (const s of slots) if (BOATS.includes(s.kind) && s.lvl > 0) updateBoats(s, 0); staff(); G.crew = 600 - G.idle + 50; staff();
   G.dk = { pieces: m3 ? 3 : 2, st: m3 ? 'done' : 'build' };
-  G.chart = 3; G.lost = true; G.front = G.fx = CX - 3000; for (const s of slots) if (s.kind === 'expl') { s.lvl = 0; s.hp = 0; s.boats = []; }
+  G.chart = 3; G.lost = true; G.front = G.fx = FLAG_LIM; for (const s of slots) if (s.kind === 'expl') { s.lvl = 0; s.hp = 0; s.boats = []; }
   if (m3) {
     G.t3 = true; G.melt = 1; G.cut = null; G.hx = T3_HEAT; Object.assign(K, K3); G.won = true; G.t3day = 1; G.lh2 = 4; G.front = G.fx = T3_END; G.day = 30; G.noSpawn = true; G.lair = { n: 2, st: 'idle' };
     for (const q of sites) if (q.kind === 'wheel' || q.kind === 'wreck' && q.t3) q.gone = true;
@@ -4745,7 +5142,7 @@ const startMax = () => {
 document.getElementById('vMax').addEventListener('click', startMax);
 document.getElementById('vEnd2').addEventListener('click', () => startEnd(false));
 document.getElementById('vEnd3').addEventListener('click', () => startEnd(true));
-document.getElementById('vBtn').focus();
+document.getElementById('vTut').focus();
 const rs = document.getElementById('bRs'); let rsT = 0;
 rs.addEventListener('click', () => {
   if (!rs.classList.contains('sure')) { rs.classList.add('sure'); if (G.started) addText(P.x, 66, 'Tap again to restart', K.foe); clearTimeout(rsT); rsT = setTimeout(() => rs.classList.remove('sure'), 3000); return; }
@@ -4828,7 +5225,9 @@ const ENC = [
   const sel = i => { cur = i; tab = 0; draw(); };
   function draw() {
     list.innerHTML = '';
-    ENC.forEach((e, i) => { const d = document.createElement('div'); if (e.g) { d.className = 'eg'; d.textContent = e.g; } else { d.className = 'ei' + (i === cur ? ' on' : ''); d.textContent = e.n; d.onclick = () => sel(i); } list.appendChild(d); });
+    const open = e => !e.k || slots.some(s => s.kind === e.k && visible(s) && (e.t2 ? G.tier === 2 : G.tier === 1 || s.t1)); // only what you have been able to build
+    if (!ENC[cur] || ENC[cur].g || !open(ENC[cur])) cur = Math.max(0, ENC.findIndex(x => !x.g && open(x)));
+    ENC.forEach((e, i) => { if (e.g) { let j = i + 1, any = false; while (j < ENC.length && !ENC[j].g) { if (open(ENC[j])) any = true; j++; } if (!any) return; } else if (!open(e)) return; const d = document.createElement('div'); if (e.g) { d.className = 'eg'; d.textContent = e.g; } else { d.className = 'ei' + (i === cur ? ' on' : ''); d.textContent = e.n; d.onclick = () => sel(i); } list.appendChild(d); });
     const e = ENC[cur]; page.innerHTML = '';
     const h = document.createElement('h2'); h.textContent = e.n; page.appendChild(h);
     const p = document.createElement('p'); p.className = 'eb'; p.textContent = e.b; page.appendChild(p);
