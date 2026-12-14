@@ -161,7 +161,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v239</div>
+<button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v247</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -1355,7 +1355,6 @@ function vetLoot(s, mode) {
   const ch = p => rn() < Math.min(0.95, p);
   const c = Math.round((1 + rn() * 2) * m); for (let i = 0; i < c; i++) drop(s.x + 14, (Math.random() - 0.5) * 70, 120 + Math.random() * 40); got.push(c);
   add('s', Math.round((2 + rn() * 2) * m));
-  add('t', Math.round((ch(0.45 * (s.lvl >= 2 ? 1.5 : 1) * k2) ? 1 + rn() * 1.5 : 0) * (big ? 3 : 1)));
   if (big) { add('i', 2 + (rn() * 3 | 0)); add('b', 1 + (rn() * 2 | 0)); add('r', 1 + (rn() * 2 | 0)); add('p', rn() < 0.7 ? 1 : 0); add('h', 1 + (rn() * 2 | 0)); add('d', rn() < 0.6 ? 1 : 0); add('l', rn() < 0.4 ? 1 : 0); }
   else {
     if (ch(0.35 * m)) add('p', 1);
@@ -1383,7 +1382,7 @@ const randSiteX = () => {
   }
   return CX + 380;
 };
-const kindsOf = s => s.kind === 'sal' ? (G.tier === 2 ? ['floe', 'wreck', 'crate'] : ['wreck', 'crate']) : s.kind === 'farm' ? ['kelp'] : s.kind === 'wood' ? ['tree'] : ['deep'];
+const kindsOf = s => s.kind === 'sal' ? (G.tier === 2 ? ['floe'] : ['wreck', 'crate']) : s.kind === 'farm' ? ['kelp'] : s.kind === 'wood' ? ['tree'] : ['deep'];
 
 let GATH = new Map();
 function staff() {
@@ -1448,7 +1447,7 @@ function finishWork(s, b) {
   if (!q) return;
   if (s.kind === 'wood') {
     const n = Math.min(q.stock, woodHaul() + (G.tech.hooks ? 1 : 0) + (s.lvl >= 3 ? 1 : 0) + (hasR('compass') ? 1 : 0));
-    q.stock -= n; if (n > 0) { b.cargo = { t: n }; if (Math.random() < 0.15) b.cargo.w = 1; }
+    q.stock -= n; if (n > 0) { b.cargo = { s: n }; if (Math.random() < 0.15) b.cargo.w = 1; }
     if (q.stock <= 0) addText(q.x, 30, 'The island is bare', K.muted);
     return;
   }
@@ -1457,7 +1456,7 @@ function finishWork(s, b) {
     const wdone = q.kind === 'wreck' ? 1 - q.stock / q.max : 0, wpick = q.kind === 'wreck' && s.kind === 'sal' && Math.random() < 0.15 + (wdone >= 1 / 3 ? 0.05 : 0) + (wdone >= 2 / 3 ? 0.05 : 0);
     q.stock -= n; if (q.temp && q.stock <= 0) q.gone = true;
     if (q.kind === 'wreck' && q.stock <= 0) { q.kind = 'kelp'; q.stock = 0; q.max = 6; q.rg = 0; linkKelp(q); addText(q.x, 30, 'Seaweed grows here', K.good); }
-    if (n > 0) b.cargo = wpick ? { w: n } : s.kind === 'sal' ? (q.kind === 'floe' ? Object.assign({ v: n }, Math.random() < 0.4 ? { s: 1 } : {}) : { s: n }) : { w: n };
+    if (n > 0) b.cargo = wpick ? { w: n } : s.kind === 'sal' ? (q.kind === 'floe' ? { v: n } : { s: n }) : { w: n };
     if (s.kind === 'farm' && n > 0 && Math.random() < 0.15) b.cargo.s = (b.cargo.s || 0) + 1;
     if (s.kind === 'sal' && Math.random() < 0.25) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
   } else {
@@ -5193,15 +5192,15 @@ const ENC = [
   { n: 'Musket boat', k: 'tower', b: 'The backbone of your night defence. Musketeers shoot from boats parked along the line.', lv: ['A small boat with a lone musketeer.', 'A bigger boat with more guns and a quicker reload.', 'The largest boat. Needs a shipwright. After the Great Light it may get a tall mast or a searchlight.'] },
   { n: 'Net', k: 'wall', b: 'Monsters have to chew through nets before they reach anything behind them.', lv: ['A simple net.', 'Sturdier. A guard may stand on it and a lamp can be hung from it.', 'The thickest net. After the Great Light it can be reinforced.'] },
   { n: 'Sleeping ship', k: 'ship', b: 'Where the crew sleep. More bunks, more hands. It also carries the fleet call.', lv: ['Each upgrade brings 4 new sailors straight away. There is no crew limit.', '12 sailors.', '16 sailors. Then choose one path: a larger crew (6 sailors join at once) or a war room (3 more fleet slots and 1 more cannoneer slot). You still recruit the fleet at the Admiralty and Gunnery.'] },
-  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish), salvage hooks (+1 salvage; in the frozen sea also +1 fur and +1 timber) and deep lungs for divers.', 'Fishing rods II (another +1 fish), platforms for a second guard on nets, and lucky divers (+1 coin per dive). In the frozen sea also the replanter: the pine islands grow back 10 more timber every morning.'] },
+  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish), salvage hooks (+1 salvage; in the frozen sea also +1 fur) and deep lungs for divers.', 'Fishing rods II (another +1 fish), platforms for a second guard on nets, and lucky divers (+1 coin per dive). In the frozen sea also the replanter: the pine islands grow back 10 more salvage every morning.'] },
   { n: 'Shipwright', k: 'yard', b: 'Builds sturdier hulls and bigger sails. Required for the largest musket boats.', lv: ['Stronger hulls, which also heal your buildings.', 'Bigger sails.'] },
   { n: 'Admiralty', k: 'barr', b: 'Trains a fleet that fights beside you: musketeers and swordsmen, two per level. Hold the call to make them follow you.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the one Admiral: a heavy flagship that does not shoot, but it stays among the fleet and gives a faint glow. Fleet members near it, about twice the reach of your lantern, have 33% more health and attack 25% faster.'] },
   { n: 'Gunnery', k: 'gun', b: 'Casts cannons for the fleet. Cannoneers fire slow, heavy shots that splash.', lv: ['Train cannoneers. They need iron.'] },
   { g: 'Tier 2 · The Frozen Sea' },
   { n: 'Lighthouse', k: 'lh', t2: 1, b: 'Restored, scarred and snowbound. It grows whiter with each level.', lv: ['The restored light, dark stone with a snow cap.', 'Taller, paler and trimmed in blue. Costs whale fat.', 'The Aurora Lamp can crown it once both trees are done.'] },
   { n: 'Whaler', k: 'fish', t2: 1, b: 'Harpoon boats hunt the great whales gliding beneath the ice. Whales bring fish and sometimes whale fat.', lv: ['One whaler.', 'A second whaler.', 'A third whaler.'] },
-  { n: 'Seal hunter', k: 'sal', t2: 1, b: 'Hunts the floes for fur and the odd piece of salvage.', lv: ['One hunter.', 'A second hunter.', 'A third hunter.'] },
-  { n: 'Woodcutter', k: 'wood', t2: 1, b: 'Rows out to a small pine island and fells timber. Costs iron to build. Each island holds 750 timber and grows back 10 every morning (20 with the replanter upgrade). A cut-down island rests for two more mornings and on the third it is replanted with 100 timber; as the pines fall, small plants take their place. A woodcutter always works the island nearest to his hut.', lv: ['One woodcutter. The hut stores 5 timber. A trip brings 1 log, or sometimes 2 to 4.', 'A second woodcutter. The hut stores 7 timber.', 'A third woodcutter, a store of 12 timber, and every trip carries one extra log.'], note: 'About one trip in seven also brings back a plant.' },
+  { n: 'Seal hunter', k: 'sal', t2: 1, b: 'Hunts the floes for fur.', lv: ['One hunter.', 'A second hunter.', 'A third hunter.'] },
+  { n: 'Woodcutter', k: 'wood', t2: 1, b: 'Rows out to a small pine island and fells salvage. Costs iron to build. Each island holds 750 salvage and grows back 10 every morning (20 with the replanter upgrade). A cut-down island rests for two more mornings and on the third it is replanted with 100 salvage; as the pines fall, small plants take their place. A woodcutter always works the island nearest to his hut.', lv: ['One woodcutter. The hut stores 5 salvage. A trip brings 1 piece, or sometimes 2 to 4.', 'A second woodcutter. The hut stores 7 salvage.', 'A third woodcutter, a store of 12 salvage, and every trip carries one extra piece.'], note: 'About one trip in seven also brings back a plant (seaweed).' },
   { n: 'Polar diver', k: 'dive', t2: 1, b: 'Dives beneath the ice for rarities.', lv: ['One diver.', 'A second diver.', 'A third diver.'] },
   { n: 'Smokehouse', k: 'smoke', t2: 1, b: 'Smokes one fish into one smoked fish. Each morning the crew eats fish first and only then smoked fish. After a cold night it is the other way round: a smoked fish feeds a crew member in place of two fish.', lv: ['One smoked fish every 7 seconds. Stores 16.', 'Every 4 seconds. Stores 24.'] },
   { n: 'Harpoon boat', k: 'tower', t2: 1, b: 'The icebound version of the musket boat.', lv: ['A small harpoon boat.', 'Bigger, with more throwers.', 'The largest harpoon boat.'] },
@@ -5211,7 +5210,7 @@ const ENC = [
   { n: 'Flying Dutchman', k: 'ship', t2: 1, b: 'Bring the steering wheel from the wreck of the Admiral to the ghost ship. It joins the fleet as a slow, tough flagship with five cannons and a very long range. It stays behind the fleet. The fleet must follow you to the Crimson Reef before the beacon can be rung.', lv: ['A ghostly flagship with five cannons.'] },
   { n: 'Longhouse', k: 'barr', t2: 1, b: 'The northern admiralty: trains the fleet, and at level 3 the Admiral.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the Admiral, who strengthens the whole fleet.'] },
   { n: 'Wintering ship', k: 'ship', t2: 1, b: 'A weathered wooden ship in the style of the Nova Zembla expeditions: a floating bunkhouse that also carries the fleet call.', lv: ['An old wooden expedition ship. 4 sailors join at once.', 'Two masts. 4 more sailors join.', 'Three masts. 4 more sailors join. Then choose: a larger crew (6 sailors at once) or a war room (3 fleet slots, 1 cannoneer slot).'] },
-  { n: 'Ruin raider', k: 'vet', t2: 1, b: 'Salvages the old ruins you order him to, sailing out each morning and back before dusk. A ruin takes 2 to 3 days of work, and every day he returns with twice what a scouting trip brings. Without an order he scouts past the buoy. He is your main source of iron and brass, and also brings timber, salvage, coins, harpoons, rods, rope, sails and now and then a survivor.', lv: ['A raider and a small boat.', 'Better loot, about one and a half times as much.'] },
+  { n: 'Ruin raider', k: 'vet', t2: 1, b: 'Salvages the old ruins you order him to, sailing out each morning and back before dusk. A ruin takes 2 to 3 days of work, and every day he returns with twice what a scouting trip brings. Without an order he scouts past the buoy. He is your main source of iron and brass, and also brings salvage, coins, harpoons, rods, rope, sails and now and then a survivor.', lv: ['A raider and a small boat.', 'Better loot, about one and a half times as much.'] },
   { n: 'Explorer ship', k: 'expl', t2: 1, b: 'Sails out once a day, charts the dark and pushes the buoys farther. The fourth voyage never returns.', lv: ['One voyage a day.', 'One voyage a day.'] },
   { n: 'Whale-oil forge', k: 'forge', t2: 1, b: 'One costly research: explosive harpoon tips for 25% more damage.', lv: ['Research the tips.'] },
   { n: 'Winter academy', k: 'acad', t2: 1, b: 'The same tricks, learned in the cold.', lv: ['First techs.', 'Advanced techs.'] },
