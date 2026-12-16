@@ -214,7 +214,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v347</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v350</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -954,7 +954,7 @@ const GUARD_N = { 1: { adm: [26, 28, 30], dk: [32, 34, 36] }, 2: { adm: [26, 28,
 const nightEd = (tier, n) => tier === 3 ? Math.max(1, n * 1.2) : tier === 2 ? Math.max(1, n * 24 / 55) : Math.max(1, n * 0.75);
 const GUARD_ED = {}; for (const t in GUARD_N) { GUARD_ED[t] = {}; for (const g in GUARD_N[t]) GUARD_ED[t][g] = GUARD_N[t][g].map(n => nightEd(+t, n)); }
 // on top of that each stage has multipliers for health, damage and head count, tuned in the guardian arena
-const GUARD_F = { 1: { adm: [1.7, 2.2, 1.2], dk: [2.2, 1.15, { h: 0.8, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 2: { adm: [2.1, 3.52, 1.98], dk: [2.34, 1.27, { h: 1.98, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 3: { lair: [3.05, 2.1, 1.03] } };   // one strength factor per stage (a number: health f, damage and head count the square root of f; or explicit h, d, n, boss health b and mothership spawn m); tuned in the guardian arena
+const GUARD_F = { 1: { adm: [1.7, 2.42, { h: 1.2, d: 1.095, n: 1.095, b: 0.396, bd: 0.986, m: 1 }], dk: [2.2, 1.15, { h: 0.8, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 2: { adm: [2.1, 3.52, 1.98], dk: [2.34, 1.27, { h: 1.98, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 3: { lair: [3.05, 2.1, 1.03] } };   // one strength factor per stage (a number: health f, damage and head count the square root of f; or explicit h, d, n, boss health b and mothership spawn m); tuned in the guardian arena
 const GUARD_MUL = {}; for (const t in GUARD_N) { GUARD_MUL[t] = {}; for (const g in GUARD_N[t]) GUARD_MUL[t][g] = GUARD_F[t][g].map(f => typeof f === 'number' ? { h: f, d: Math.sqrt(f), n: Math.sqrt(f), b: f, m: 1 } : f); }
 const guardMul = (tag, k) => GUARD_MUL[G.t3 ? 3 : G.tier === 2 ? 2 : 1][tag][Math.max(0, Math.min(2, k || 0))];
 const guardEd = (tag, k) => GUARD_ED[G.t3 ? 3 : G.tier === 2 ? 2 : 1][tag][Math.max(0, Math.min(2, k || 0))];
@@ -4233,11 +4233,11 @@ function fogSprite(col) {
   }
   return c;
 }
-let FOGD = null, FOGN = null, FOGT = 0;
+let FOGD = null, FOGN = null, FOGT = 0, FOGM = null; const FOG_ST = 16;
 const FOGL = [{ par: 0.22, dy: -34, sc: 2.2, n: 4, al: 0.55, sp: 3 }, { par: 0.55, dy: -10, sc: 1.7, n: 5, al: 0.6, sp: 6 }, { par: 1.0, dy: 6, sc: 1.35, n: 6, al: 0.62, sp: 11 }];
 function drawFog(L) {
   const a0 = 0.1 + G.fogA * 0.9; if (G.fogA < 0.01 && L > 0.9 && false) return;
-  if (!FOGD || FOGT !== G.tier) { FOGT = G.tier; FOGD = fogSprite(K.fog); FOGN = fogSprite(mix(K.fog, K['sky-n-bot'], 0.72)); }
+  if (!FOGD || FOGT !== G.tier) { FOGT = G.tier; FOGD = fogSprite(K.fog); FOGN = fogSprite(mix(K.fog, K['sky-n-bot'], 0.72)); FOGM = [FOGN]; for (let i = 1; i < FOG_ST; i++) FOGM.push(fogSprite(mix(mix(K.fog, K['sky-n-bot'], 0.72), K.fog, i / FOG_ST))); FOGM.push(FOGD); }   // FOGM: the same sprite in 16 colours between night and day, so dusk draws one sprite per patch instead of two
   const hc = mix(mix(K.fog, K['sky-n-bot'], 0.72), K.fog, L);
   let hz = null; if (G.fogA > 0.004) { hz = ctx.createLinearGradient(0, waterY - 120, 0, waterY + 110);
   hz.addColorStop(0, rgba(hc, 0)); hz.addColorStop(0.5, rgba(hc, 0.42 * G.fogA)); hz.addColorStop(1, rgba(hc, 0.12 * G.fogA)); }
@@ -4245,6 +4245,7 @@ function drawFog(L) {
     ctx.fillStyle = hz; ctx.fillRect(0, waterY - 120, VW, VH - waterY + 120);
     ctx.fillStyle = rgba(hc, 0.14 * G.fogA); ctx.fillRect(0, 0, VW, VH);
   }
+  const mid = G.fogA <= 0.004 && L > 0.05 && L < 0.95;
   const lamps = slots.filter(n => n.lvl > 0 && ((n.kind === 'wall' && n.lamp) || (n.kind === 'tower' && n.spec === 'beam')));
   FOGL.forEach((ly, li) => {
     const sw = 256 * ly.sc, sh2 = 140 * ly.sc * 0.55, span = VW + sw * 1.5, gap = span / ly.n;
@@ -4255,6 +4256,7 @@ function drawFog(L) {
       let al2 = al * (0.75 + 0.25 * hash(j * 5 + li));
       if (lamps.length) { const wx = fx + sw / 2 + camX; let cl = 0; for (const n of lamps) cl = Math.max(cl, 1 - Math.abs(wx - n.x - (n.spec === 'beam' ? (n.side || 1) * 90 : 0)) / 170); al2 *= 1 - 0.85 * Math.max(0, cl); }
       if (al2 < 0.01 || fx > VW || fx + sw < 0) continue;   // transparent or off screen: nothing to draw
+      if (mid) { ctx.globalAlpha = Math.min(1, al2); ctx.drawImage(FOGM[Math.round(L * FOG_ST)], fx, fy, sw, sh2); continue; }   // thin dusk fog: one sprite in the blended colour (the two-sprite blend differs by under one colour level here)
       if (L < 0.95) { ctx.globalAlpha = Math.min(1, al2 * (1 - L) + 0); ctx.drawImage(FOGN, fx, fy, sw, sh2); }
       if (L > 0.05) { ctx.globalAlpha = Math.min(1, al2 * L); ctx.drawImage(FOGD, fx, fy, sw, sh2); }
     }
@@ -4734,9 +4736,9 @@ function ntAI(e, dt) {
   const adv = (mult, noTroops, cd) => { const c = ntContact(e, t, noTroops); if (c) { ntStrike(e, c, ntAmt(e, mult), cd); return true; } e.x += d * e.sp * dt; return false; };
   switch (t.ai) {
     case 'melee': adv(t.dmg); break;
-    case 'galleon': {   // the wreck is no sitting duck: it sends swimmers ahead of it every few seconds and hits hard
+    case 'galleon': {   // the wreck is no sitting duck: it sends swimmers out behind it every few seconds and hits hard
       e.sw = (e.sw == null ? 2.5 : e.sw) - dt;
-      if (e.sw <= 0) { e.sw = 3 + Math.random() * 2; const o = { skin: e.skin, child: true }; ntSpawn('swimmer', e.x + d * (t.half + 8), o); ntSpawn('swimmer', e.x + d * (t.half + 26), o); e.lunge = 0.25; }
+      if (e.sw <= 0) { e.sw = 3 + Math.random() * 2; const o = { skin: e.skin, child: true }; ntSpawn('swimmer', e.x - d * 80, o); ntSpawn('swimmer', e.x - d * 60, o); e.lunge = 0.25; }
       adv(t.dmg); break;
     }
     case 'cabin':
@@ -4892,7 +4894,7 @@ function ntSpawnGuard(key, tag, home, x, big, bonus) {
   const e = ntSpawn(key, x, { guard: tag, home, prov: !!(G.sp && G.sp.run), seed: Math.random() * 6, bounty: big ? 1 : 0 });
   if (!t.gm) { const base = big ? 24 + 10 * n + bn[1] : 6 + 3 * n + bn[0]; e.hp = e.max = base * (big ? t.hp / 6 : t.hp) * sk.hp * ntDD() * (t.big ? 2 : 1) * 0.8; e.sp = ((big ? 36 : 50) + n * 4) * t.sp * sk.sp; }
   else e.sp = 22 * sk.sp;
-  if (G.sp && !G.testEnv) { const gm = guardMul(tag, G.sp.k); e.hp = e.max = e.hp * (t.gd ? gm.b : gm.h); e.df *= gm.d; e.dmg *= gm.d; }
+  if (G.sp && !G.testEnv) { const gm = guardMul(tag, G.sp.k); e.hp = e.max = e.hp * (t.gd ? gm.b : gm.h); const bd = t.gd && gm.bd != null ? gm.bd : gm.d; e.df *= bd; e.dmg *= bd; }
   e.cd = 0.6 + Math.random(); return e;
 }
 function ntTick(dt) {
@@ -5814,7 +5816,7 @@ function duFish(L) {
     if (i % 5 === 0 || i % 5 === 3) continue;   // 40% fewer fish in the water
     const f = FISH[i], big = f.hi - f.lo >= 100; if (t === 2 && !big) continue;
     const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1, sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
-    const y = waterY + f.dy + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
+    const y = waterY + 8 + (f.dy - 14) / 62 * (duBedY(x) - waterY - 22) + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.globalAlpha = al;
     if (sp === 0) { for (let k = 0; k < 4; k++) { const ox = -k * 7 * s, oy = (k % 2 ? 3 : -2) * s + Math.sin(time * 3 + k) * 0.8; ctx.fillStyle = '#3e5460'; ctx.beginPath(); ctx.ellipse(ox, oy, 4.6 * s, 1.7 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ox - 4 * s, oy); ctx.lineTo(ox - 7.4 * s, oy - 2 * s); ctx.lineTo(ox - 7.4 * s, oy + 2 * s); ctx.fill(); ctx.fillStyle = 'rgba(214,230,236,0.6)'; ctx.fillRect(ox - 3 * s, oy + 0.3 * s, 6 * s, 0.9 * s); } } // haring: a little shoal, silver bellies
     else if (sp === 1) { ctx.fillStyle = '#2e4c50'; ctx.beginPath(); ctx.ellipse(0, 0, 7.6 * s, 2.3 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-6.6 * s, 0); ctx.lineTo(-11 * s, -3 * s); ctx.lineTo(-11 * s, 3 * s); ctx.fill(); ctx.strokeStyle = 'rgba(10,20,24,0.8)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let k = 0; k < 5; k++) { ctx.moveTo(-4 * s + k * 2.2 * s, -2 * s); ctx.lineTo(-3 * s + k * 2.2 * s, 0.2 * s); } ctx.stroke(); ctx.fillStyle = 'rgba(200,220,220,0.5)'; ctx.fillRect(-5 * s, 1 * s, 10 * s, 0.8 * s); } // makreel: striped back
@@ -5832,13 +5834,13 @@ function duLife(L) {
     ctx.save();
     if (l.k === 'jelly') { // kwal: a small, grey moon jellyfish; only every other one is drawn
       if (Math.floor(l.ph * 10) % 2) { ctx.restore(); continue; }
-      const p = Math.sin(t * 2.2 + l.ph), s = l.sz * 0.55, w = (10 + p * 2) * s, h = (7 - p * 1.8) * s, y = waterY + l.y; ctx.translate(l.x, y);
+      const p = Math.sin(t * 2.2 + l.ph), s = l.sz * 0.55, w = (10 + p * 2) * s, h = (7 - p * 1.8) * s, y = waterY + 8 + Math.max(0, Math.min(1, (l.y - 40) / 100)) * (duBedY(l.x) - waterY - 38); ctx.translate(l.x, y);
       if (night > 0.2) { const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 30 * s); g.addColorStop(0, `rgba(150,165,172,${0.1 * night})`); g.addColorStop(1, 'rgba(150,165,172,0)'); ctx.fillStyle = g; ctx.fillRect(-30 * s, -30 * s, 60 * s, 60 * s); }
       ctx.globalAlpha = fade * (0.28 + 0.12 * night); ctx.fillStyle = '#8f9ca2'; ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, Math.PI, 0); ctx.quadraticCurveTo(w * 0.5, 3, 0, 1.6); ctx.quadraticCurveTo(-w * 0.5, 3, -w, 0); ctx.fill();
       ctx.strokeStyle = 'rgba(120,130,136,0.7)'; ctx.lineWidth = 0.9; for (let i = -1; i <= 1; i += 2) for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(i * w * 0.3, -h * 0.35 - k * h * 0.12, w * 0.22, 0, 7); ctx.stroke(); }
       ctx.strokeStyle = '#9aa6ac'; ctx.lineWidth = 0.6; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * w * 0.38, 1); for (let j = 1; j <= 4; j++) ctx.lineTo(i * w * 0.38 + Math.sin(t * 2 + j * 0.9 + i) * 1.8, 1 + j * 3.6 * s); ctx.stroke(); }
     } else if (l.k === 'octo') { // zeehond: a harbour seal that dives and lifts its head to look around
-      const u = t * 0.5 + l.ph, dep = 44 + Math.sin(u) * 8, y = waterY + dep; ctx.translate(l.x, y); ctx.scale(d, 1);
+      const u = t * 0.5 + l.ph, dep = 44 + Math.sin(u) * 8, y = Math.min(waterY + dep, duBedY(l.x) - 10); ctx.translate(l.x, y); ctx.scale(d, 1);
       const body = mix('#7a7468', '#3a3a38', night * 0.5 + Math.min(1, dep / 60)), sw = Math.sin(t * 3 + l.ph); ctx.globalAlpha = fade;
       ctx.rotate(Math.cos(u) * 0.08); ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, 15, 6.4, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-23, -3 + sw * 3); ctx.lineTo(-23, 3 + sw * 3); ctx.closePath(); ctx.fill();
@@ -5847,7 +5849,7 @@ function duLife(L) {
       ctx.fillStyle = '#0c0c0c'; ctx.beginPath(); ctx.arc(16, -3, 1, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(19.4, -0.4, 1.1, 0, 7); ctx.fill();
       ctx.strokeStyle = body; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(0, 10 + sw * 2); ctx.stroke();
     } else { // bruinvis: a harbour porpoise arching through the surface
-      const u = t * 0.6 + l.ph, y = waterY + 62 + Math.sin(u) * 9, ang = Math.cos(u) * 0.1;
+      const u = t * 0.6 + l.ph, y = Math.min(waterY + 62 + Math.sin(u) * 9, duBedY(l.x) - 16), ang = Math.cos(u) * 0.1;
       ctx.translate(l.x, y); ctx.scale(d, 1); ctx.rotate(ang * 0.9); ctx.globalAlpha = Math.min(1, t / 3) * 0.95;
       const back = mix('#4a5058', '#1c2228', night * 0.5);
       ctx.fillStyle = back; ctx.beginPath(); ctx.moveTo(22, 0); ctx.bezierCurveTo(18, -9, 4, -10, -10, -5); ctx.bezierCurveTo(-18, -2, -24, 0, -30, -4); ctx.lineTo(-30, 5); ctx.bezierCurveTo(-24, 2, -18, 4, -8, 6); ctx.bezierCurveTo(6, 9, 20, 6, 22, 0); ctx.fill();
@@ -6102,6 +6104,22 @@ function duNet(s) {
   if (lv >= 2) { ctx.fillStyle = duC(snow ? '#b4dbe8' : '#5a5f66', L); for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x - w / 2 - 2 + i * (w + 4) / 5, g - 5); ctx.lineTo(x - w / 2 + 1 + i * (w + 4) / 5, g - 11); ctx.lineTo(x - w / 2 + 6 + i * (w + 4) / 5, g - 5); ctx.fill(); } } // basalt blocks along the foot
   if (snow) duR(x - w / 2, g - h - 5, w, 2, 'rgba(244,250,252,0.85)');
   if (lv === 3 && duMax(s)) duMaxFlag(x, g - h - 4, 14);
+  const out = s.side || 1, xs = x - w / 2;
+  if (s.spec === 'plat') for (const sd of [-1, 1]) {   // a platform on piles at each side of the fence, for the third and fourth harpooner
+    const bx = x + sd * (w / 2 + 22), by = g - h + 4;
+    duPile(bx - 10, g); duPile(bx + 8, g);
+    ctx.strokeStyle = duC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + sd * (w / 2), g - h + 2); ctx.lineTo(bx - sd * 12, by); ctx.stroke();
+    duR(bx - 12, by, 24, 3, duC('#3a2c20', L)); duR(bx - 12, by - 1, 24, 1.6, duC('#6a4a2c', L));
+  }
+  for (let i = 0; i < (s.gm || 0); i++) {   // the net harpooners: two stand on the fence top at its ends, the next two on the platforms
+    const pf = i >= 2, px = pf ? x + (i === 2 ? out : -out) * (w / 2 + 22) : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, py = pf ? g - h + 3 : g - h - 3, dir = px > x ? 1 : -1;
+    if (!pf) duR(px - 6, py, 12, 3, duC('#3a2c20', L));
+    duMan(px, py, { coat: duC('#a83a2a', L), skin: duC('#d2a98a', L), hc: duC('#1a1a20', L), hat: i % 2 ? 'pet' : 'hoed' }, dir);
+    const p = s.thr > 0 && (s.gi || 0) === i ? Math.sin(Math.min(1, s.thr / 0.25) * Math.PI) : 0;
+    ctx.strokeStyle = duC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
+    if (p > 0.02) { const hx = px + dir * 3, hy = py - 6, ex = hx + dir * (8 + 26 * p), ey = hy + 6 + 24 * p; ctx.moveTo(hx - dir * 3, hy - 6 * (1 - p)); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = duC('#9aa4aa', L); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 3, ey - 5); ctx.lineTo(ex + dir * 2, ey - 4); ctx.closePath(); ctx.fill(); }
+    else { ctx.moveTo(px + dir * 3.5, py - 2); ctx.lineTo(px + dir * 3.5, py - 22); ctx.stroke(); ctx.fillStyle = duC('#9aa4aa', L); ctx.beginPath(); ctx.moveTo(px + dir * 3.5, py - 25); ctx.lineTo(px + dir * 2.3, py - 21); ctx.lineTo(px + dir * 4.7, py - 21); ctx.fill(); }
+  }
 }
 const duStone = s => s.lvl === 3 && (s.spec === 'hp' || s.spec3 === 'bunker');   // reinforced / bunker fences are all stone
 function duStoneCourse(x0, x1, yb, hh, L, solid) {   // rubble courses on a fixed world grid
@@ -6154,8 +6172,8 @@ function duBackSeg(e, L, g) {
 /* ---------- the botter: the musket boat of this pack ---------- */
 function duBoat(s) {
   const x = s.x, wy = waterY + wave(x), lv = s.lvl, W = [0, 34, 46, 58][lv], L = duL(), md = s.aim >= 0 ? 1 : -1;
+  { const ay = duBedY(x) + 9; ctx.strokeStyle = 'rgba(160,170,170,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, wy + 5); ctx.lineTo(x, ay - 2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, ay, 4.4, 0.2, Math.PI - 0.2); ctx.moveTo(x - 3.5, ay - 5); ctx.lineTo(x + 3.5, ay - 5); ctx.stroke(); }   // the anchor lies fixed on the seabed; only the line follows the boat up and down
   ctx.save(); ctx.translate(x, wy); ctx.rotate(Math.sin(time * 1.5 + x * 0.05) * 0.02);
-  ctx.strokeStyle = 'rgba(160,170,170,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, 80); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 82, 4.4, 0.2, Math.PI - 0.2); ctx.moveTo(-3.5, 77); ctx.lineTo(3.5, 77); ctx.stroke(); // anchor line
   duHull(ctx, W / 2, 11, { col: duC(lv === 3 ? '#1c1814' : '#2a2622', L), colD: duC('#100c08', L), stripe: duC(lv >= 2 ? '#b0472c' : '#c9a24a', L), bow: 1.4, stern: 1.1 });
   duLee(ctx, W * 0.1, -9, 17, -0.45, duC('#6a4a2c', L)); // the leeboard
   const mb = s.spec === 'mast' ? 16 : 0, mastH = [0, 0, 46, 64][lv] + mb, nestH = [0, 8, 30, 44][lv] + mb;
