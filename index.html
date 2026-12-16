@@ -205,10 +205,13 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn dv" id="vTest" type="button">Enemy test arena</button>
       <button class="btn dv" id="vTestMax" type="button">Enemy arena, max power</button>
       <button class="btn dv" id="vTestLv2" type="button">Enemy arena, level 2</button>
+      <button class="btn dv" id="vAr1" type="button">Guardian arena: tier 1</button>
+      <button class="btn dv" id="vAr2" type="button">Guardian arena: tier 2</button>
+      <button class="btn dv" id="vAr3" type="button">Guardian arena: tier 3</button>
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v318</div>
+<button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v343</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -234,9 +237,11 @@ const K = {};
 ].forEach(n => K[n] = T('--' + n));
 const FD = T('--font-display');
 
-const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+const hexC = new Map(); const hex = h => { let r = hexC.get(h); if (!r) { r = [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16)); hexC.set(h, r); } return r; };
 const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-const mix = (a, b, t) => { const A = hex(a), B = hex(b); return toHex(A.map((v, i) => v + (B[i] - v) * t)); };
+const HB = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0')), mixC = new Map();
+const mixSlow = (a, b, t) => { const A = hex(a), B = hex(b); return toHex(A.map((v, i) => v + (B[i] - v) * t)); };
+const mix = (a, b, t) => { let m1 = mixC.get(a); if (!m1) { m1 = new Map(); mixC.set(a, m1); } let m2 = m1.get(b); if (!m2) { m2 = new Map(); m1.set(b, m2); } let r = m2.get(t); if (r === undefined) { const A = hex(a), B = hex(b), r0 = A[0] + (B[0] - A[0]) * t, g0 = A[1] + (B[1] - A[1]) * t, b0 = A[2] + (B[2] - A[2]) * t; if (r0 !== r0 || g0 !== g0 || b0 !== b0) return mixSlow(a, b, t); r = '#' + HB[Math.max(0, Math.min(255, Math.round(r0)))] + HB[Math.max(0, Math.min(255, Math.round(g0)))] + HB[Math.max(0, Math.min(255, Math.round(b0)))]; if (m2.size > 300) m2.clear(); m2.set(t, r); } return r; };
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -903,8 +908,8 @@ function doKey(key) {
 /* ---------- monsters, shots, day cycle ---------- */
 // giants are scheduled to arrive spread over the whole night, not rolled on the first spawns
 function planGiants(q, day) {
-  const bcap = day >= 18 ? 3 : day >= 14 ? 2 : 1, p = 0.18 + Math.min(0.2, day * 0.015); let n = 0;
-  if (day >= 11) for (let i = 0; i < q; i++) if (n < bcap && Math.random() < p) n++;
+  const bcap = Math.round((day >= 18 ? 3 : day >= 14 ? 2 : 1) * lateF() * bigF()), p = 0.18 + Math.min(0.2, day * 0.015); let n = 0;
+  if (day >= (G.tier === 2 || G.t3 ? 7 : 11)) for (let i = 0; i < q; i++) if (n < bcap && Math.random() < p) n++;
   const out = []; for (let i = 0; i < n; i++) out.push({ t: 4 + Math.random() * 40 });
   if (G.bigLeft > 0) { out.push({ t: 10 + Math.random() * 28, force: true }); G.bigLeft = 0; }
   return out.sort((a, b) => a.t - b.t);
@@ -939,8 +944,15 @@ function lampNear(s) { return slots.some(n => ((n.kind === 'wall' && n.lamp) || 
 const dayN = () => G.day + (G.preTot || 0) - (G.pre || 0);
 // the day number the enemy balance runs on: tier 1 now ramps 25% slower per night (shown night 20 plays like the old night 15)
 // guardian events (wreck, dark lighthouse, lair) always play at one fixed strength, whatever the day: the same numbers as their test-arena nights
-const GUARD_ED = { adm: [15, 29], dk: [17, 27], lair: [37, 39, 41] };
-const guardEd = (tag, k) => tag === 'lair' ? GUARD_ED.lair[Math.max(0, Math.min(2, k || 0))] : GUARD_ED[tag][G.tier === 2 ? 1 : 0];
+// each of the three stages of a guardian plays like a shown night of that tier: tier 1 and 2 wreck / Dutchman nights 26, 28, 30 and dark / old lighthouse 32, 34, 36; tier 3 gates like nights 10, 12, 16
+const GUARD_N = { 1: { adm: [26, 28, 30], dk: [32, 34, 36] }, 2: { adm: [26, 28, 30], dk: [32, 34, 36] }, 3: { lair: [10, 12, 16] } };
+const nightEd = (tier, n) => tier === 3 ? Math.max(1, n * 1.2) : tier === 2 ? Math.max(1, n * 24 / 55) : Math.max(1, n * 0.75);
+const GUARD_ED = {}; for (const t in GUARD_N) { GUARD_ED[t] = {}; for (const g in GUARD_N[t]) GUARD_ED[t][g] = GUARD_N[t][g].map(n => nightEd(+t, n)); }
+// on top of that each stage has multipliers for health, damage and head count, tuned in the guardian arena
+const GUARD_F = { 1: { adm: [2.1, 2.93, 1.63], dk: [2.81, 1.51, { h: 1.05, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 2: { adm: [2.1, 3.52, 1.98], dk: [2.34, 1.27, { h: 1.98, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 3: { lair: [3.05, 2.1, 1.03] } };   // one strength factor per stage (a number: health f, damage and head count the square root of f; or explicit h, d, n, boss health b and mothership spawn m); tuned in the guardian arena
+const GUARD_MUL = {}; for (const t in GUARD_N) { GUARD_MUL[t] = {}; for (const g in GUARD_N[t]) GUARD_MUL[t][g] = GUARD_F[t][g].map(f => typeof f === 'number' ? { h: f, d: Math.sqrt(f), n: Math.sqrt(f), b: f, m: 1 } : f); }
+const guardMul = (tag, k) => GUARD_MUL[G.t3 ? 3 : G.tier === 2 ? 2 : 1][tag][Math.max(0, Math.min(2, k || 0))];
+const guardEd = (tag, k) => GUARD_ED[G.t3 ? 3 : G.tier === 2 ? 2 : 1][tag][Math.max(0, Math.min(2, k || 0))];
 // tier 3 counts its own nights again: night 1 is the first night after the cutscene, 1.2 steps of strength per night
 const ed = () => G.sp && !G.testEnv ? guardEd(G.sp.tag, G.sp.k) : G.t3 && !G.testEnv ? Math.max(1, (G.day - (G.t3day || 1) + 1) * 1.2) : G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 24 / 55) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
 function dawn() {
@@ -985,6 +997,15 @@ function dawn() {
   banner(G.hot ? `Day ${dayN()} - scorching dawn` : `Day ${dayN()}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
 }
 const DAYF = [1, 0.45, 0.5, 0.6, 0.75, 0.85];
+// late-night head count: enemy stats stay constant, so only the amount (and big-enemy count) grows faster as the nights go on; tier 3 grows fastest
+// per-night factor on the number of big enemies, one table per tier (index = shown night, 1-based; index 0 unused): 1 = the normal count, 2 = twice as many, 0.5 = half. Edit these to make single nights easier or harder
+const BIG_F = {
+  1: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.57, 2.14, 2.71, 3.29, 3.86, 4.43, 5, 5.57, 6.14, 6.71, 7.29, 7.86, 8.43, 9],
+  2: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.27, 1.53, 1.8, 2.07, 2.33, 2.6, 2.87, 3.13, 3.4, 3.67, 3.93, 4.2, 4.47, 4.73, 5],
+  3: [1, 1, 1, 1, 1, 1.83, 2.67, 3.5, 4.33, 5.17, 6]
+};
+const bigF = () => { if (G.sp || G.testEnv) return 1; const t = G.t3 ? 3 : G.tier === 2 ? 2 : 1, n = G.t3 ? G.day - (G.t3day || 1) + 1 : t === 2 ? G.day : dayN(), a = BIG_F[t]; return a[Math.max(1, Math.min(a.length - 1, n))]; };
+const lateF = () => { if (G.sp || G.testEnv) return 1; const e = ed(); return G.t3 ? 1 + Math.max(0, e - 3) * 0.25 : G.tier === 2 ? 1 + Math.max(0, e - 4) * 0.24 : 1 + Math.max(0, e - 10) * 0.05; };
 const amtF = d => d < 8 ? 0.6 : d < 11 ? 0.8 : d < 14 ? 0.9 : 1;
 const hpF = d => d <= 7 ? 0.67 : d >= 14 ? 1 : 0.67 + 0.33 * (d - 7) / 7;
 const coinMul = () => dm().coin / DAYF[Math.min(G.day, 5)];
@@ -1024,6 +1045,7 @@ function giveRelic() {
   banner(r.n, r.t); snd('relic'); spark(P.x, 40, 24, K.gold);
 }
 function spawnGuards(tag, home, smalls, bigs, boss) {
+  const gm = guardMul(tag, G.sp ? G.sp.k : 0); smalls = Math.round(smalls * gm.n); bigs = Math.round(bigs * gm.n);
   const bonus = tag === 'dk' ? [3, 10] : tag === 'lair' ? [6, 16] : [0, 0], k = G.sp ? G.sp.k : 0;
   for (let i = 0; i < smalls + bigs; i++) {
     const big = i >= smalls, key = big ? (ntPickGiant(ed()) || 'sloop') : (Math.random() < 0.4 ? 'swimmer' : ntPickNormal(ed()));
@@ -1048,7 +1070,7 @@ const SP_COL = ['#6a2fa8', '#a3182a', '#000000'];
 const WAVES = {
   adm: [[[5, 0], [7, 0], [8, 1]], [[7, 0], [8, 1], [9, 1], [10, 2]], [[8, 1], [10, 2], [12, 2], [10, 3], [14, 4]]],
   lair: [[[10, 2], [12, 3], [14, 3]], [[12, 3], [14, 4], [16, 4], [14, 5]], [[14, 4], [16, 5], [18, 6], [16, 6], [22, 8]]],
-  dk: [[[8, 1], [10, 2], [12, 2]], [[10, 2], [12, 3], [14, 3], [12, 4]], [[12, 3], [14, 4], [16, 4], [14, 5], [18, 6]]]
+  dk: [[[8, 1], [10, 2], [12, 2]], [[10, 3], [12, 4], [14, 4], [12, 5]], [[12, 3], [14, 4], [16, 4], [14, 5], [18, 6]]]
 };
 function startSpecial(tag, k, name) {
   G.sp = { tag, k, waves: WAVES[tag][k], wi: 0, pre: tag === 'lair' ? 12 : 6, run: false, age: 0, since: 3 };
@@ -1746,6 +1768,7 @@ function beamHits(e, dt) {
   if (bi > 0 && Math.abs(e.x - CX) < BEAM_RNG[bi] * (hasR('light') ? 1.5 : 1) * finalMul()) { const q2 = BEAM_DPS[bi] * (hasR('light') ? 2.5 : 1) * (G.final ? 1.5 : 1) * dt; dstat('main lighthouse beam', q2, e); e.hp -= q2; }
 }
 function update(dt) {
+  if (G.arena) arenaTick(dt);
   if (G.storm) { updateStorm(dt); return; }
   if (G.cut) { updateCut(dt); return; }
   G.hx = (G.hx || 0) + (heatTarget() - (G.hx || 0)) * Math.min(1, dt * 0.6);
@@ -1767,7 +1790,7 @@ function update(dt) {
       G.nextPink = Math.random() < 0.15;
       G.shoot = Math.random() < 0.2; G.shootT = 6 + Math.random() * (NIGHT - 18); G.shx = 0.1 + Math.random() * 0.5; G.shy = 0.05 + Math.random() * 0.25;
       G.green = ed() >= 11 && Math.random() < 0.1; G.bigLeft = G.green ? 1 : 0; G.bigN = [0, 0];
-      snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + ed() * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(Math.round(ed()), 5)] * 1.15 * amtF(ed()) * (1 + 0.12 * REL_F * nRel()) * (G.tier === 2 && !G.t3 && !G.testEnv ? 0.8 : 1) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (ed() <= 3 ? 1.5 : ed() <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4; G.gT = 0; G.giants = planGiants(G.queue, ed());
+      snd('night'); G.phase = 'night'; G.t = 0; G.queue = Math.ceil((3 + ed() * 2) * [1, 0.45, 0.5, 0.6, 0.75, 0.85][Math.min(Math.round(ed()), 5)] * 1.15 * amtF(ed()) * lateF() * (1 + 0.12 * REL_F * nRel()) * (G.tier === 2 && !G.t3 && !G.testEnv ? 0.8 : 1) * (G.green ? 1.5 : 1)) + (G.green ? 1 : 0); G.spawnGap = 30 / G.queue; G.spawnT = 2.5; G.tinyQ = Math.ceil(G.queue * (ed() <= 3 ? 1.5 : ed() <= 5 ? 2.2 : 3)); G.tinyGap = 40 / G.tinyQ; G.tinyT = 4; G.gT = 0; G.giants = planGiants(G.queue, ed());
       if (G.pre > 0 && G.tier === 1) { // opening nights: 1-2, 3-4, then a little under the old first night
         const pn = G.preTot - G.pre + 1;
         G.queue = pn === 1 ? 1 + (Math.random() < 0.5 ? 1 : 0) : pn === 2 ? 3 + (Math.random() < 0.5 ? 1 : 0) : Math.max(1, Math.round(G.queue * (pn === 3 ? 0.8 : 0.9)));
@@ -1777,6 +1800,7 @@ function update(dt) {
       if (G.tier === 2) { G.fog = false; G.cold = G.day >= 3 && !G.t3 && Math.random() < 1 / 3; }
       const quiet = G.tier === 2 && (G.day < 3 || (G.t3 && G.day < G.t3day + 2)); if (quiet) { G.queue = 0; G.tinyQ = 0; G.giants = []; G.fog = false; G.green = false; }
       if (dm().en !== 1 && G.queue > 0) { G.queue = Math.max(1, Math.round(G.queue * dm().en)); G.tinyQ = Math.round(G.tinyQ * dm().en); G.spawnGap = 30 / G.queue; G.tinyGap = 40 / Math.max(1, G.tinyQ); if (dm().en < 1) G.giants = G.giants.filter((_, i) => i % 2 === 0); }
+      { const cE = ((G.queue || 0) * 0.56 + (G.tinyQ || 0) * 0.05 + (G.giants ? G.giants.length : 0) * 0.4) * coinMul() * (G.day >= 6 ? 0.8 : 1); G.coinK = cE > COIN_CAP ? COIN_CAP / cE : 1; }  // expected coins from kills in one night are capped near COIN_CAP: later nights have many more enemies, so each drops less
       if (quiet) banner(`Night ${dayN()}`, ''); else if (G.cold) banner(`Cold night ${dayN()}`, ''); else banner(G.green ? `Green night ${dayN()}` : `Night ${dayN()}`, G.green ? 'The sea glows sick green. More of them, and a great one.' : G.fog ? 'Fog rolls in. Musketeers see less.' : 'Something stirs in the deep. They come from both sides.');
     }
   } else {
@@ -1901,7 +1925,7 @@ function update(dt) {
     } else if (Math.abs(e.x - CX) <= (e.big ? 58 : 52)) {
       if (e.cd <= 0) {
         e.cd = 0.9; e.lunge = 0.25; snd('thud', e.x, 80); G.hp -= dmgL(e); splash(CX - d * 44, 4);
-        if (G.hp <= 0) { G.hp = 0; gameOver(); }
+        if (G.hp <= 0) { G.hp = 0; if (G.arena) arenaFall(); else gameOver(); }
       }
     } else {
       e.x += d * e.sp * dt * (Math.min(td, Math.abs(e.x - CX)) > 220 ? 3 : 1);
@@ -4241,8 +4265,8 @@ const NT = {
   brigC: { n: 'Cannon Brig', hp: 8, dmg: 2, sp: 0.8, ai: 'brig', rng: 320, half: 54, h: 70, gh: 14, big: true },
   brigR: { n: 'Ram Brig', hp: 14, dmg: 8, sp: 0.55, ai: 'ram', half: 62, h: 54, big: true },
   fire: { n: 'Fire Ship', hp: 2.5, dmg: 0, sp: 0.9, ai: 'fire', half: 44, h: 60, big: true },
-  galleon: { n: 'Rotting Galleon (guardian)', gm: 8, dmg: 1.5, sp: 0.5, ai: 'melee', half: 100, h: 100, big: true, gd: true, wrap: true },
-  mother: { n: 'Mothership (guardian)', gm: 5, dmg: 4, sp: 0.5, ai: 'mother', half: 66, h: 70, gh: 20, big: true, gd: true, stand: 170 },
+  galleon: { n: 'Rotting Galleon (guardian)', gm: 8, dmg: 4, sp: 0.5, ai: 'galleon', half: 100, h: 100, big: true, gd: true, wrap: true },
+  mother: { n: 'Mothership (guardian)', gm: 10, dmg: 4, sp: 0.5, ai: 'mother', half: 66, h: 70, gh: 20, big: true, gd: true, stand: 170 },
   frigate: { n: 'Frozen Frigate (guardian)', gm: 2, dmg: 1, sp: 2, ai: 'frigate', half: 44, h: 70, big: true, gd: true, aura: 100 },
   barque: { n: "Chaplain's Barque (guardian)", gm: 4, dmg: 0, sp: 0.3, ai: 'barque', half: 52, h: 80, big: true, gd: true, heal: 160, rate: 0.15 },
   flag: { n: "Admiral's Flagship (guardian)", gm: 10, dmg: 4, sp: 0.5, ai: 'flag', half: 150, h: 120, gh: 34, big: true, gd: true, wrap: true, stand: 180 }
@@ -4585,8 +4609,10 @@ function ntDrawFx() {
 }
 
 /* ----- behaviour: simulated nights ----- */
-const ntUnit = d => (2 + Math.floor(d / 3)) * 0.75 * hpF(d);
-const ntDF = d => Math.max(0.6, Math.min(1, 0.6 + (d - 20) * 0.02));
+// enemy health, damage and speed no longer depend on the night: only how many come, and which kinds, grows. Tiers still add their own modifiers.
+const NT_UNIT = 3.0, NT_DMG = 0.65, NT_SPD = 0.7 * 66;
+const ntUnit = () => NT_UNIT;
+const ntDF = () => NT_DMG;
 const ntSkinOf = n => n <= 17 ? 'dark' : n <= 29 ? 'frozen' : 'burning';
 const NT_SK = { dark: { hp: 1, dm: 1, sp: 1 }, frozen: { hp: 1.3, dm: 1, sp: 0.8 }, burning: { hp: 1, dm: 1.3, sp: 1.1 } };
 const NT_GATES = {
@@ -4603,7 +4629,7 @@ function ntPickNormal(n) {
   const w = [['rowboat', 3, 1], ['cutlass', 4, 3], ['musket', 2.5, 5], ['surgeon', 1, 8], ['longboat', 1.2, 8]].filter(a => n >= a[2]);
   let r = Math.random() * w.reduce((a, b) => a + b[1], 0); for (const a of w) { r -= a[1]; if (r <= 0) return a[0]; } return w[0][0];
 }
-function ntPickGiant(n) { const a = []; if (n >= 11) a.push('sloop'); if (n >= 14) a.push('brigC'); if (n >= 17) a.push('brigR'); if (G.testEnv ? n >= 31 : G.t3) a.push('fire'); return a.length ? a[Math.floor(Math.random() * a.length)] : null; }
+function ntPickGiant(n) { if (!G.sp && !G.testEnv && (G.tier === 2 || G.t3)) n *= 1.6; const a = []; if (n >= 11) a.push('sloop'); if (n >= 14) a.push('brigC'); if (n >= 17) a.push('brigR'); if (G.testEnv ? n >= 31 : G.t3) a.push('fire'); return a.length ? a[Math.floor(Math.random() * a.length)] : null; }
 function ntPickSmall(n) { if (Math.random() < 0.4) return 'swimmer'; return ntPickNormal(n); }
 const ntSkinNow = () => G.testEnv ? NTS.skin : G.t3 ? 'burning' : G.tier === 2 ? 'frozen' : 'dark';
 function ntSpawn(key, x, o) {
@@ -4611,7 +4637,7 @@ function ntSpawn(key, x, o) {
   const dd = ntDD(skin), rs = live ? 1 + 0.2 * REL_F * nRel() : 1, nr = live ? REL_F * nRel() : (n > 29 ? 3 : 2);
   const sx = live ? (1 + 0.06 * REL_F * nRel()) * (G.tier === 2 ? (G.t3 ? 1.6 : 1) : 1.15) : 1;
   const hp = (t.gm ? t.gm * (24 + 10 * nr) : t.hp * ntUnit(n) * rs) * sk.hp * dd * (t.gd ? 4 : t.big ? 2 : 1), d = x < CX ? 1 : -1, df = ntDF(n) * sk.dm * dd;
-  const e = Object.assign({ x, hp, max: hp, nt: key, big: !!t.big, tiny: key === 'swimmer' || key === 'cabin', d, face: d, anim: Math.random() * 6, flash: 0, lunge: 0, cd: 0.6, sink: 0, sp: 0.7 * (48 + Math.min(30, n * 3)) * t.sp * sk.sp * dd * sx, df, dmg: (t.dmg || 0.5) * 0.5 * df, st: 'go', t0: 0, shot: 0, fireT: 0, passed: [] }, o, { skin });
+  const e = Object.assign({ x, hp, max: hp, nt: key, big: !!t.big, tiny: key === 'swimmer' || key === 'cabin', d, face: d, anim: Math.random() * 6, flash: 0, lunge: 0, cd: 0.6, sink: 0, sp: NT_SPD * t.sp * sk.sp * dd * sx, df, dmg: (t.dmg || 0.5) * 0.5 * df, st: 'go', t0: 0, shot: 0, fireT: 0, passed: [] }, o, { skin });
   if (t.big) e.hp = e.max = e.hp * 0.8; // large and giant enemies: 20% less health
   G.enemies.push(e); splash(x, 6); return e;
 }
@@ -4649,7 +4675,7 @@ function ntHurtSlot(s, amt) {
   }
 }
 function ntHurt(c, amt) {
-  if (c === 'lh' || c.lh) { if (G.over) return; if (G.tree.d >= 3) amt *= 0.6; G.hp -= amt; if (G.hp <= 0 && !G.testEnv && !G.over) { G.hp = 0; gameOver(); } return; }
+  if (c === 'lh' || c.lh) { if (G.over) return; if (G.tree.d >= 3) amt *= 0.6; G.hp -= amt; if (G.hp <= 0 && !G.testEnv && !G.over) { G.hp = 0; if (G.arena) arenaFall(); else gameOver(); } return; }
   if ('lvl' in c) return ntHurtSlot(c, amt);
   c.hp -= amt; splash(c.x, 3);
 }
@@ -4665,7 +4691,8 @@ const NT_EF = [[1, 2.6], [3, 4.3], [5, 6], [7, 8], [9, 11.5], [11, 15.8], [13, 1
 const ntTarget = n => n <= 3 ? 10 : n <= 10 ? 10 + (n - 3) * 10 / 7 : n <= 25 ? 20 + (n - 10) * 10 / 15 : 30;
 const ntEF = n => { for (let i = 1; i < NT_EF.length; i++) if (n <= NT_EF[i][0]) { const [x0, y0] = NT_EF[i - 1], [x1, y1] = NT_EF[i]; return y0 + (y1 - y0) * (n - x0) / (x1 - x0); } return 90; };
 let NT_COIN = null;  // set to the array above to rescale (not used: the old drop rates stay)
-function ntCoinScale(n) { if (!NT_COIN) return 1; const k = Math.max(1, Math.min(NT_COIN.length, n)) - 1, i = Math.floor(k), f = k - i; return NT_COIN[i] * (1 - f) + NT_COIN[Math.min(NT_COIN.length - 1, i + 1)] * f; }
+const COIN_CAP = 30;
+function ntCoinScale(n) { if (!G.sp && !G.testEnv && G.coinK) return G.coinK; if (!NT_COIN) return 1; const k = Math.max(1, Math.min(NT_COIN.length, n)) - 1, i = Math.floor(k), f = k - i; return NT_COIN[i] * (1 - f) + NT_COIN[Math.min(NT_COIN.length - 1, i + 1)] * f; }
 function ntDie(e, quiet) {
   e.sink = 0.001; splash(e.x, 10);
   if (quiet) return;
@@ -4696,6 +4723,11 @@ function ntAI(e, dt) {
   const adv = (mult, noTroops, cd) => { const c = ntContact(e, t, noTroops); if (c) { ntStrike(e, c, ntAmt(e, mult), cd); return true; } e.x += d * e.sp * dt; return false; };
   switch (t.ai) {
     case 'melee': adv(t.dmg); break;
+    case 'galleon': {   // the wreck is no sitting duck: it sends swimmers ahead of it every few seconds and hits hard
+      e.sw = (e.sw == null ? 2.5 : e.sw) - dt;
+      if (e.sw <= 0) { e.sw = 3 + Math.random() * 2; const o = { skin: e.skin, child: true }; ntSpawn('swimmer', e.x + d * (t.half + 8), o); ntSpawn('swimmer', e.x + d * (t.half + 26), o); e.lunge = 0.25; }
+      adv(t.dmg); break;
+    }
     case 'cabin':
       for (const s of slots) if (s.kind === 'wall' && s.lvl > 0 && s.side === -d && !e.passed.includes(s) && ntAhead(e, s.x) < 16 && ntAhead(e, s.x) > -14) { e.passed.push(s); e.under = 1.1; splash(s.x, 8); }
       if (e.under > 0) e.x += d * e.sp * dt; else adv(t.dmg);
@@ -4724,13 +4756,16 @@ function ntAI(e, dt) {
     case 'ram': adv(t.dmg, true, 1.4); break;
     case 'fire': if (ntContact(e, t)) ntExplode(e); else e.x += d * e.sp * dt; break;
     case 'mother':
-      if (e.st === 'go') { if (ta <= t.stand) { e.st = 'hold'; e.cd = 2; e.lt = 4; } else e.x += d * e.sp * dt; }
+      // it halts far out first, shells and spawns a few enemies, then creeps forward in steps until it sits within reach of the defences
+      if (e.sg == null) e.sg = 0;
+      if (e.st === 'go') { if (ta <= [t.stand + 280, t.stand + 140, t.stand - 90][e.sg]) { e.st = 'hold'; e.cd = 2; e.lt = 4; e.hs = 0; e.nsp = 0; } else e.x += d * e.sp * dt; }
       else {
-        if (e.cd <= 0) { e.gun = ((e.gun || 0) + 1) % 3; ntShoot(e, fl, 'cannon', t.dmg); e.cd = 9; }
+        if (e.cd <= 0) { e.gun = ((e.gun || 0) + 1) % 3; ntShoot(e, fl, 'cannon', t.dmg); e.hs = (e.hs || 0) + 1; e.cd = e.sg < 2 ? 3.2 : 9; }
+        if (e.sg < 2 && e.hs >= 3 && e.nsp >= 1) { e.sg++; e.st = 'go'; return; }
         e.lt -= dt; if (e.lt <= 0) {
-          e.lt = 6 + Math.random() * 6; const n = 2 + (Math.random() < 0.5 ? 1 : 0), r = Math.random();
-          for (let i = 0; i < n; i++) { const key = r < 0.6 ? 'musket' : r < 0.85 ? 'longboat' : 'sloop'; if (key === 'sloop' && i > 0) break; ntSpawn(key, e.x + d * (t.half + 12 + i * 22), { skin: e.skin, child: true }); }
-          e.lunge = 0.25;
+          e.lt = 4 + Math.random() * 3; const n = Math.max(1, Math.round((3 + Math.floor(Math.random() * 2)) * (guardMul('dk', 2).m || 1)));   // a big batch of small and medium enemies every few seconds
+          for (let i = 0; i < n; i++) { const r = Math.random(), key = r < 0.4 ? 'musket' : r < 0.6 ? 'swimmer' : r < 0.8 ? 'longboat' : 'sloop'; ntSpawn(key, e.x + d * (t.half + 12 + i * 20), { skin: e.skin, child: true }); }
+          e.lunge = 0.25; e.nsp = (e.nsp || 0) + 1;
         }
       }
       break;
@@ -4846,6 +4881,7 @@ function ntSpawnGuard(key, tag, home, x, big, bonus) {
   const e = ntSpawn(key, x, { guard: tag, home, prov: !!(G.sp && G.sp.run), seed: Math.random() * 6, bounty: big ? 1 : 0 });
   if (!t.gm) { const base = big ? 24 + 10 * n + bn[1] : 6 + 3 * n + bn[0]; e.hp = e.max = base * (big ? t.hp / 6 : t.hp) * sk.hp * ntDD() * (t.big ? 2 : 1) * 0.8; e.sp = ((big ? 36 : 50) + n * 4) * t.sp * sk.sp; }
   else e.sp = 22 * sk.sp;
+  if (G.sp && !G.testEnv) { const gm = guardMul(tag, G.sp.k); e.hp = e.max = e.hp * (t.gd ? gm.b : gm.h); e.df *= gm.d; e.dmg *= gm.d; }
   e.cd = 0.6 + Math.random(); return e;
 }
 function ntTick(dt) {
@@ -6507,10 +6543,11 @@ const dk = { c: null, x: null };
 /* ---------- night lighting: lights near the player (lantern, fence lanterns) make things brighten slowly; everything else is darker at night ---------- */
 let LT_DT = 0, LT_SRC = [], DIM_CV = null;
 function lightUpdate() {
+  if (DU && G.started && (!DIM_CV || DIM_CV.width !== cv.width || DIM_CV.height !== cv.height)) { if (!DIM_CV) DIM_CV = document.createElement('canvas'); DIM_CV.width = cv.width; DIM_CV.height = cv.height; DIM_CV.getContext('2d').clearRect(0, 0, 1, 1); }   // allocate the night layer ahead of time, so dusk never hitches on it
   LT_DT = Math.min(0.1, Math.max(0, time - (lightUpdate.t == null ? time : lightUpdate.t))); lightUpdate.t = time;
   const a = [];
   if (G.started) { const lx = P.x + P.face * (P.ship2 ? 30 : 21); lightUpdate.s = lightUpdate.s == null ? lx : lightUpdate.s + (lx - lightUpdate.s) * Math.min(1, LT_DT * 9); a.push([lightUpdate.s, P.ship2 ? 190 : 90]); } else lightUpdate.s = null;
-  if (G.started) { const lh = slots.find(s => s.kind === 'lh'); if (lh && lh.lvl > 0) for (const sd of [-1, 1]) { const f = lhReach(lh, sd); if (f > 0) a.push([lh.x, f + 70, f, sd]); } }   // the lighthouse: its reach grows with its level
+  if (G.started) { const lh = slots.find(s => s.kind === 'lh'); if (lh && lh.lvl > 0) { const ck = lhLvl() + '|' + (G.final ? 1 : 0) + '|' + slots.length + '|' + G.tier + '|' + lh.x; if (lhReach.k !== ck) { lhReach.k = ck; lhReach.c = {}; } for (const sd of [-1, 1]) { let f = lhReach.c[sd]; if (f === undefined) f = lhReach.c[sd] = lhReach(lh, sd); if (f > 0) a.push([lh.x, f + 70, f, sd]); } } }   // the lighthouse: its reach grows with its level
   if (G.started) for (const s of slots) if (s.kind === 'wall' && s.lamp && s.lvl > 0 && visible(s)) a.push([s.x, 110]);
   if (G.started) for (const s of slots) { if (s.lvl > 0 && s.hp > 0 && s.kind === 'tower' && s.spec === 'beam') a.push([s.x, 270, 190, s.side || 1]); else if (s.lvl > 0 && s.hp > 0 && s.kind === 'wall' && s.spec2 === 'chain') a.push([s.x, 270, 190]); }   // searchlights light the monsters ahead of them from afar
   LT_SRC = a;
@@ -6523,16 +6560,21 @@ function lhReach(lh, sd) {   // how far the lighthouse lights one side: lvl 1 th
 }
 const lightAt = x => { let m = 0; for (const [sx, R, F, sd] of LT_SRC) { if (sd && (x - sx) * sd < 0) continue; m = Math.max(m, Math.min(1, (R - Math.abs(x - sx)) / (R - (F != null ? F : R / 2)))); } return m; };
 const lightBox = (x0, x1) => { let m = 0; for (const [sx, R, F, sd] of LT_SRC) { if (sd && ((x0 + x1) / 2 - sx) * sd < 0) continue; const d = sx < x0 ? x0 - sx : sx > x1 ? sx - x1 : 0; m = Math.max(m, Math.min(1, (R - d) / (R - (F != null ? F : R / 2)))); } return m; };
-function dimUnits(fn) {   // draw crew, boats and monsters on their own layer, darken only their pixels (source-atop), then lay the layer over the scene
+function dimUnits(fn) {   // draw crew, boats, monsters, wrecks and sea life on their own layer, darken only their pixels (source-atop), then lay the layer over the scene
   const night = 1 - (G.started ? light() : 1);
   if (!DU || !G.started || night < 0.05) { fn(); return; }
+  // the darkening ramp only changes once per frame, so it is built once and shared between the layers
+  if (dimUnits.fr !== time || dimUnits.g == null) {
+    const g = ctx.createLinearGradient(camX, 0, camX + VW, 0), da0 = 0.88 * (0.3 + 0.7 * night), N = 40; let dk = 0;
+    for (let i = 0; i <= N; i++) { const a = da0 * (1 - lightAt(camX + VW * i / N)); if (a > dk) dk = a; g.addColorStop(i / N, `rgba(4,8,14,${a})`); }
+    dimUnits.g = g; dimUnits.fr = time; dimUnits.dk = dk;
+  }
+  if (dimUnits.dk < 0.012) { fn(); return; }   // everything in view is fully lit: no layer needed
   const main = ctx, m = main.getTransform(), w = cv.width, h = cv.height;
   if (!DIM_CV) DIM_CV = document.createElement('canvas'); if (DIM_CV.width !== w || DIM_CV.height !== h) { DIM_CV.width = w; DIM_CV.height = h; }
   const lc = DIM_CV.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, w, h); lc.setTransform(m);
   ctx = lc; try { fn(); } finally { ctx = main; }
-  const g = lc.createLinearGradient(camX, 0, camX + VW, 0), da0 = 0.88 * (0.3 + 0.7 * night), N = 40;
-  for (let i = 0; i <= N; i++) g.addColorStop(i / N, `rgba(4,8,14,${da0 * (1 - lightAt(camX + VW * i / N))})`);
-  lc.save(); lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = g; lc.fillRect(camX - 10, 0, VW + 20, waterY + 400); lc.restore();
+  lc.save(); lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = dimUnits.g; lc.fillRect(camX - 10, -1500, VW + 20, 5000); lc.restore();
   main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.drawImage(DIM_CV, 0, 0); main.restore();
 }
 function render() {
@@ -6546,10 +6588,7 @@ function render() {
   isles(0.2, waterY - 2, 34, mix(K['isle-far-n'], K['isle-far-d'], L));
   isles(0.5, waterY, 20, mix(K['isle-near-n'], K['isle-near-d'], L));
   drawSea(L);
-  ctx.save(); ctx.translate(-camX, 0); drawLife(L); ctx.restore();
-
-  ctx.save(); ctx.translate(-camX, 0);
-  drawMangroveSand(); drawFishShadows(L); drawBergs(); drawT3Scenery(); drawLair(); drawGhosts(); drawSites();
+  ctx.save(); ctx.translate(-camX, 0); dimUnits(() => { drawLife(L); drawMangroveSand(); drawFishShadows(L); drawBergs(); drawT3Scenery(); drawLair(); drawGhosts(); drawSites(); });
   drawLighthouse(L);
   slots.forEach(drawSlot);
   dimUnits(() => { drawWorkBoats(); G.enemies.forEach(drawEnemy); });
@@ -6856,6 +6895,67 @@ const startMax = () => {
   P.cannon = true; P.bigsail = true; P.ship2 = true; P.rowers = true; P.x = CX - 200;
   camX = Math.max(0, Math.min(WORLD - VW, P.x - VW / 2));
 };
+
+/* ---------- guardian arenas (developer): a fully built tier, day 1; sail to the guardians yourself ---------- */
+const arSlotSnap = s => { const o = {}; for (const k in s) { const v = s[k]; if (v === null || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') o[k] = v; } return o; };
+function arenaBuild(tier) {
+  const ar = { tier, snap: [], troops: [], lost: 0, lostKinds: {}, falls: 0, gateLost: 0, gates: [], prevSp: null, prevLvl: new Map(), t0: 0, gateT: 0 };
+  const maxAll = withT3 => {
+    for (const s of slots) { if (s.t3 && !withT3) continue; const mx = Math.min(3, maxLvl(s)); s.lvl = s.kind === 'lh' ? 3 : Math.max(s.lvl, mx); if (s.kind === 'wall') { s.spec = 'hp'; if (withT3) { s.spec2 = 'chain'; s.spec3 = 'bunker'; } s.guards = 3; s.gready = 3; } if (s.kind === 'tower') { s.spec = 'mast'; if (withT3) { s.spec2 = 'sniper'; s.spec3 = 'mortar'; } } if (s.kind === 'ship') s.spec = 'fleet'; s.hp = maxHp(s); const h = (s.kind === 'harp' ? 2 : 1) * s.lvl; if (typeof s.hired === 'number' && s.lvl > 0) { s.hired = h; s.ready = h; } }
+  };
+  if (tier === 1) {
+    newGame(); G.started = true; paused = false; G.hint = false; G.banner = null;
+    G.tree = { d: 3, e: 3 }; G.final = true; G.maxHp = 75; G.hp = 75; G.atkX = 2; for (const t of TECH) G.tech[t.id] = true; G.tech.expl = true;
+    P.cannon = true; P.bigsail = true; P.ship2 = true; P.rowers = true; P.light = true;
+    maxAll(false);
+  } else if (tier === 2) {
+    startEnd(false);
+    G.relics = []; G.admRelic = false; G.dk = { pieces: 0, st: 'idle' }; G.won = false; G.final = true; G.tree = { d: 3, e: 3 }; G.maxHp = 75; G.hp = 75; G.atkX = 2; for (const t of TECH) G.tech[t.id] = true; G.tech.expl = true;
+    maxAll(false);
+  } else {
+    startMax(); G.lair = { n: 0, st: 'idle' }; G.noSpawn = true;
+  }
+  G.arena = ar; G.noSpawn = true; G.noSave = true; G.day = 1; if (tier === 3) G.t3day = 1; G.phase = 'day'; G.t = 8; G.coinCap = 200; G.coins = 200; for (const k of KEYS) if (k !== 'c') R[k] = 999;
+  G.crew = 900; for (const s of slots) if (BOATS.includes(s.kind) && s.lvl > 0) updateBoats(s, 0); staff(); G.crew = 900 - G.idle + 60; staff();
+  for (const s of slots) { ar.snap.push([s, arSlotSnap(s)]); ar.prevLvl.set(s, s.lvl); }
+  ar.troops = G.troops.map(t => Object.assign({}, t)); ar.hp = G.hp; ar.crew = G.crew;
+  P.x = CX - 200; camX = Math.max(0, Math.min(WORLD - VW, P.x - VW / 2));
+  let box = document.getElementById('arInfo'); if (!box) { box = document.createElement('div'); box.id = 'arInfo'; box.style.cssText = 'position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:7;font:700 11px/1.3 var(--font-display);letter-spacing:0.05em;color:#ffe9a8;background:rgba(10,14,18,0.7);padding:4px 10px;border-radius:6px;pointer-events:none;text-align:center;white-space:pre'; document.getElementById('veil').parentNode.appendChild(box); } box.hidden = false;
+  devSpeedBtn(false); document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false; cv.focus();
+  banner(`Guardian arena: tier ${tier}`, 'Everything built, day 1. Sail to the guardians. Destroyed buildings return after each gate.');
+}
+function arenaRebuild() {
+  const ar = G.arena;
+  for (const [s, o] of ar.snap) { Object.assign(s, o); s.hp = maxHp(s); s.flash = 0; s.order = null; if (s.boats && !BOATS.includes(s.kind)) s.boats = []; }
+  G.hp = G.maxHp; G.crew = ar.crew; G.coins = 200;
+  for (const s of slots) if (BOATS.includes(s.kind) && s.lvl > 0) updateBoats(s, 0);
+  staff();
+  G.troops = ar.troops.map(t => Object.assign({}, t)); for (const s of slots) ar.prevLvl.set(s, s.lvl);
+}
+function arenaFall() {   // the lighthouse went down: count it, put everything back and let the player retry the gate
+  const ar = G.arena; ar.falls++;
+  for (const e of G.enemies) if (e.guard || e.nt) e.hp = 0; G.enemies = G.enemies.filter(e => !(e.guard || e.nt)); G.ntP = [];
+  const sp = G.sp; G.sp = null; G.admDive = false; if (G.dk && G.dk.st === 'fight') G.dk.st = 'idle'; if (G.lair && G.lair.st === 'fight') G.lair.st = 'idle';
+  if (sp) ar.gates.push({ tag: sp.tag, k: sp.k, fell: true, lost: ar.gateLost, time: Math.round(ar.gateT), hp: Math.round(ar.hpMin) }); ar.gateLost = 0; ar.hpMin = null;
+  G.phase = 'day'; G.t = 8; arenaRebuild(); banner('The lighthouse fell', 'Everything rebuilt. Try the gate again.');
+}
+function arenaTick(dt) {
+  const ar = G.arena; ar.t0 += dt; if ((G.sp && G.sp.run) || ar.track) ar.hpMin = Math.min(ar.hpMin == null ? 1e9 : ar.hpMin, G.hp);
+  if (G.coins < 200) G.coins = 200; for (const k of KEYS) if (k !== 'c' && R[k] < 300) R[k] = 999;
+  if (!G.sp && G.phase === 'day' && !ar.free) G.t = Math.min(G.t, 8);
+  if (G.sp) ar.gateT = G.sp.run ? ar.gateT + dt : 0;
+  for (const s of slots) { const pl = ar.prevLvl.get(s); if (pl != null && s.lvl < pl && pl > 0 && (G.sp || ar.track)) { ar.lost++; ar.gateLost++; ar.lostKinds[s.kind] = (ar.lostKinds[s.kind] || 0) + 1; } ar.prevLvl.set(s, s.lvl); }
+  if (ar.prevSp && !G.sp && !G.arenaDone) {   // a gate was won
+    ar.gates.push({ tag: ar.prevSp.tag, k: ar.prevSp.k, fell: false, lost: ar.gateLost, time: Math.round(ar.gateT), hp: Math.round(ar.hpMin) }); ar.gateLost = 0; ar.hpMin = null; G.enemies = G.enemies.filter(e => !e.nt); G.ntP = []; arenaRebuild();
+    banner('Gate cleared', 'Destroyed buildings are back.');
+  }
+  ar.prevSp = G.sp;
+  const box = document.getElementById('arInfo');
+  if (box) box.textContent = `ARENA T${ar.tier} · ${G.sp ? G.sp.tag + ' gate ' + (G.sp.k + 1) + ', wave ' + Math.min(G.sp.wi, G.sp.waves.length) + '/' + G.sp.waves.length : 'waiting'}\nlost this gate ${ar.gateLost} · lost in total ${ar.lost} · lighthouse falls ${ar.falls} · relics ${nRel()}`;
+}
+document.getElementById('vAr1').addEventListener('click', () => arenaBuild(1));
+document.getElementById('vAr2').addEventListener('click', () => arenaBuild(2));
+document.getElementById('vAr3').addEventListener('click', () => arenaBuild(3));
 document.getElementById('vEnd2').addEventListener('click', () => startEnd(false));
 document.getElementById('vEnd3').addEventListener('click', () => startEnd(true));
 { const vl = document.getElementById('veil'), dv = document.getElementById('vDevOpen');
