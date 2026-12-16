@@ -1,3 +1,4 @@
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a1119">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,7 +104,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
 @keyframes bob { 0%,100% { transform: translateY(0) rotate(-0.8deg); } 50% { transform: translateY(-1.5px) rotate(0.8deg); } }
 @keyframes flow { from { transform: translateX(0); } to { transform: translateX(-96px); } }
 @keyframes spl { 0% { opacity: 0; transform: scale(0.96); } 25% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
-#encBtn { position: absolute; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 6; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bone); background: rgba(20,26,32,0.8); border: 1px solid var(--line); cursor: pointer; padding: 0; }
+#encBtn { position: absolute; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(var(--bt, 78px) + env(safe-area-inset-top, 0px)); z-index: 6; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bone); background: rgba(20,26,32,0.8); border: 1px solid var(--line); cursor: pointer; padding: 0; }
 #enc { position: absolute; inset: 0; z-index: 60; background: rgba(6,10,14,0.985); display: flex; padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px)); gap: 12px; color: var(--bone); }
 #enc[hidden] { display: none; }
 #enc .el { width: 32%; max-width: 210px; overflow-y: auto; border-right: 1px solid var(--line); padding-right: 8px; }
@@ -124,16 +125,18 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
 #devSpd5 { top: calc(112px + env(safe-area-inset-top, 0px)); }
 #devSpd.on, #devSpd5.on { background: var(--gold); color: #111; border-color: var(--gold); }
 #ver { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 4; font: 600 15px/1 var(--font-body); color: rgba(230, 236, 228, 0.7); pointer-events: none; letter-spacing: 0.04em; }
+html, body { margin: 0; }
+#pauseBtn { position: absolute; left: calc(90px + env(safe-area-inset-left, 0px)); top: calc(var(--bt, 78px) + env(safe-area-inset-top, 0px)); z-index: 6; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bone); background: rgba(20,26,32,0.8); border: 1px solid var(--line); cursor: pointer; padding: 0; }
 .dv { display: none; } .devOn .dv { display: block; }
 .veil.intro { background: #000; }
-#stage:has(.veil.intro:not([hidden])) :is(#encBtn, #muteBtn, #mBtn, #devSpd, #ver) { display: none; }
+#stage:has(.veil.intro:not([hidden])) :is(#encBtn, #muteBtn, #pauseBtn, #mBtn, #devSpd, #ver) { display: none; }
 .veil.intro .card { background: none; border: 0; opacity: 0; visibility: hidden; transition: opacity 1s ease; align-items: stretch; }
 .veil.intro.show .card { visibility: visible; transition: opacity 1s ease, visibility 0s linear 0.8s; }
 * { -webkit-tap-highlight-color: transparent; }
 .veil.intro.show .card { opacity: 1; }
 .veil.intro #vTitle, .veil.intro #vText, .veil.intro #vList { display: none; }
 @keyframes vin { to { opacity: 1; } }
-#muteBtn { position: absolute; left: calc(50px + env(safe-area-inset-left, 0px)); top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 6; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bone); background: rgba(20,26,32,0.8); border: 1px solid var(--line); cursor: pointer; padding: 0; }
+#muteBtn { position: absolute; left: calc(50px + env(safe-area-inset-left, 0px)); top: calc(var(--bt, 78px) + env(safe-area-inset-top, 0px)); z-index: 6; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bone); background: rgba(20,26,32,0.8); border: 1px solid var(--line); cursor: pointer; padding: 0; }
 #muteBtn.off { color: var(--muted); }
 #muteBtn [hidden] { display: none; }
 #diffMenu { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(8,12,18,0.94); }
@@ -211,7 +214,7 @@ body { padding: 0; gap: 0; height: 100dvh; padding-left: env(safe-area-inset-lef
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v345</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v346</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -248,15 +251,17 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- canvas sizing ---------- */
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d');
+// the picture is drawn 1.25 times bigger than before (a view of 280 x 374 game units instead of 350 x 467), the horizon sits 100 units above the bottom so the lighthouse top, the sky and the seabed all stay in view; the canvas is drawn at most 1.5 device pixels per CSS pixel
+const ZOOM = 1.25, ZH = 350 / ZOOM, ZW = 467 / ZOOM, ZSEA = 100, DPR_CAP = 1.5;
 let dpr = 1, scale = 1, VW = 520, VH = 360, waterY = 166;
 function resize() {
   const r = cv.getBoundingClientRect();
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
   cv.width = Math.max(1, Math.round(r.width * dpr));
   cv.height = Math.max(1, Math.round(r.height * dpr));
-  scale = Math.min(r.height / 350, r.width / 467) || 1;
+  scale = Math.min(r.height / ZH, r.width / ZW) || 1;
   VW = r.width / scale; VH = r.height / scale;
-  waterY = Math.round(VH * 0.66);
+  waterY = Math.round(VH - ZSEA); document.documentElement.style.setProperty("--bt", Math.round(scale * 68) + "px");
 }
 new ResizeObserver(resize).observe(cv);
 resize();
@@ -5602,7 +5607,8 @@ function duUnwalk(n) {
   for (const c of n.childNodes) duUnwalk(c);
 }
 function duWalk(n) {
-  if (n.nodeType === 3) { const o = n.nodeValue, v = duT(o); if (v !== o) { duTxt.set(n, { o, t: v }); n.nodeValue = v; } return; }
+  if (n.nodeType === 3) { const o = n.nodeValue, r0 = duTxt.get(n); if (r0 && o === r0.t) return;   // already translated: never translate a translation again (a rule like Tanner -> Tanner's Yard would loop forever)
+    const v = duT(o); if (v !== o) { duTxt.set(n, { o, t: v }); n.nodeValue = v; } return; }
   if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
   for (const c of n.childNodes) duWalk(c);
 }
@@ -6722,7 +6728,7 @@ function render() {
     ctx.fillStyle = K.ink; ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
     ctx.font = `700 28px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     outlined('Paused', VW / 2, VH / 2 - 8, K.bone);
-    ctx.font = `500 13px ${FD}`; outlined('Press P to continue', VW / 2, VH / 2 + 22, K.muted);
+    ctx.font = `500 13px ${FD}`; outlined('Press P or the play button to continue', VW / 2, VH / 2 + 22, K.muted);
   }
 }
 
@@ -6810,6 +6816,7 @@ function refreshCont() {
 document.getElementById('vCont').addEventListener('click', () => {
   if (!loadGame()) return;
   paused = false; document.getElementById('veil').hidden = true; document.getElementById('vList').hidden = false;
+  devSpeedBtn(false, G.spdUi === false);   // saves from before this was recorded keep the buttons
   banner(`Day ${dayN()}`, 'Welcome back.'); cv.focus();
 });
 refreshCont();
@@ -6828,7 +6835,7 @@ function beginPlain(d) {
 }
 document.getElementById('vBtn').addEventListener('click', () => pickD(beginPlain));
 function devSpeedBtn(on, hide) { // hide: normal starts (Begin, tutorial) have no speed buttons at all
-  DEVSPD = on ? 2.5 : 0; const db = document.getElementById('devSpd'); db.hidden = !!hide;
+  DEVSPD = on ? 2.5 : 0; if (G) G.spdUi = !hide; const db = document.getElementById('devSpd'); db.hidden = !!hide;   // G.spdUi is saved with the game: a save made where the speed buttons existed brings them back
   let d5 = document.getElementById('devSpd5'); if (!d5) { d5 = document.createElement('button'); d5.id = 'devSpd5'; d5.type = 'button'; db.parentNode.appendChild(d5); }
   const sync = () => { db.classList.toggle('on', DEVSPD === 2.5); d5.classList.toggle('on', DEVSPD === 3.5); db.textContent = 'Speed x2.5: ' + (DEVSPD === 2.5 ? 'on' : 'off'); d5.textContent = 'Speed x3.5: ' + (DEVSPD === 3.5 ? 'on' : 'off'); };
   db.onclick = () => { DEVSPD = DEVSPD === 2.5 ? 0 : 2.5; sync(); cv.focus(); };
@@ -6985,7 +6992,11 @@ rs.addEventListener('click', () => {
 }
 
 /* ---------- loop ---------- */
-let last = performance.now(), DEVSPD = 0;
+let last = performance.now(), DEVSPD = 0, pauseShown = null;
+function pauseSync() {   // the pause button shows a play triangle while the game is paused
+  pauseShown = paused; const pb = document.getElementById('pauseBtn'); if (!pb) return;
+  pb.querySelector('.pp').toggleAttribute('hidden', paused); pb.querySelector('.pl').toggleAttribute('hidden', !paused); pb.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+}
 let frameErrs = 0;
 function frame(now) {
   requestAnimationFrame(frame); // scheduled first, so one bad frame can never stop the game loop
@@ -6994,6 +7005,7 @@ function frame(now) {
     if (G.started && !G.over && !paused) { const n = DEVSPD ? DEVSPD * 2 : 1; for (let i = 0; i < n; i++) update(DEVSPD ? dt * 0.5 : dt); }
     const target = Math.max(0, Math.min(WORLD - VW, (G.started ? (G.cut && G.camOv != null ? G.camOv : P.x) : CX) - VW / 2));
     camX += (target - camX) * Math.min(1, dt * 6);
+    if (pauseShown !== paused) pauseSync();
     render();
   } catch (err) { if (frameErrs++ < 5) console.error('frame error', err); }
 }
@@ -7068,6 +7080,7 @@ const ENC = [
   function close() { enc.hidden = true; paused = was; cv.focus(); }
   document.getElementById('encBtn').addEventListener('click', open);
   { const mb = document.getElementById('muteBtn'); mb.addEventListener('click', () => { toggleMute(); mb.blur(); cv.focus(); }); }
+  { const pb = document.getElementById('pauseBtn'); pb.addEventListener('click', () => { togglePause(); pb.blur(); cv.focus(); }); }
   enc.querySelector('.ex').addEventListener('click', close);
   document.addEventListener('keydown', e => { if (!enc.hidden && (e.key === 'Escape' || e.key === 'b' || e.key === 'B')) { e.preventDefault(); close(); } });
 })();
