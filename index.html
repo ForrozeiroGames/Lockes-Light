@@ -214,7 +214,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v346</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v347</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -954,12 +954,14 @@ const GUARD_N = { 1: { adm: [26, 28, 30], dk: [32, 34, 36] }, 2: { adm: [26, 28,
 const nightEd = (tier, n) => tier === 3 ? Math.max(1, n * 1.2) : tier === 2 ? Math.max(1, n * 24 / 55) : Math.max(1, n * 0.75);
 const GUARD_ED = {}; for (const t in GUARD_N) { GUARD_ED[t] = {}; for (const g in GUARD_N[t]) GUARD_ED[t][g] = GUARD_N[t][g].map(n => nightEd(+t, n)); }
 // on top of that each stage has multipliers for health, damage and head count, tuned in the guardian arena
-const GUARD_F = { 1: { adm: [2.1, 2.93, 1.63], dk: [2.81, 1.51, { h: 1.05, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 2: { adm: [2.1, 3.52, 1.98], dk: [2.34, 1.27, { h: 1.98, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 3: { lair: [3.05, 2.1, 1.03] } };   // one strength factor per stage (a number: health f, damage and head count the square root of f; or explicit h, d, n, boss health b and mothership spawn m); tuned in the guardian arena
+const GUARD_F = { 1: { adm: [1.7, 2.2, 1.2], dk: [2.2, 1.15, { h: 0.8, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 2: { adm: [2.1, 3.52, 1.98], dk: [2.34, 1.27, { h: 1.98, d: 0.7, n: 0.9, b: 1.2, m: 0.45 }] }, 3: { lair: [3.05, 2.1, 1.03] } };   // one strength factor per stage (a number: health f, damage and head count the square root of f; or explicit h, d, n, boss health b and mothership spawn m); tuned in the guardian arena
 const GUARD_MUL = {}; for (const t in GUARD_N) { GUARD_MUL[t] = {}; for (const g in GUARD_N[t]) GUARD_MUL[t][g] = GUARD_F[t][g].map(f => typeof f === 'number' ? { h: f, d: Math.sqrt(f), n: Math.sqrt(f), b: f, m: 1 } : f); }
 const guardMul = (tag, k) => GUARD_MUL[G.t3 ? 3 : G.tier === 2 ? 2 : 1][tag][Math.max(0, Math.min(2, k || 0))];
 const guardEd = (tag, k) => GUARD_ED[G.t3 ? 3 : G.tier === 2 ? 2 : 1][tag][Math.max(0, Math.min(2, k || 0))];
 // tier 3 counts its own nights again: night 1 is the first night after the cutscene, 1.2 steps of strength per night
-const ed = () => G.sp && !G.testEnv ? guardEd(G.sp.tag, G.sp.k) : G.t3 && !G.testEnv ? Math.max(1, (G.day - (G.t3day || 1) + 1) * 1.2) : G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 24 / 55) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0)) : G.day;
+// tier 1 late nights are eased: from shown night 20 on, the balance runs 0.6 nights per night, so night 30 plays like the old night 26
+const t1cmp = n => n <= 20 ? n : 20 + (n - 20) * 0.6;
+const ed = () => G.sp && !G.testEnv ? guardEd(G.sp.tag, G.sp.k) : G.t3 && !G.testEnv ? Math.max(1, (G.day - (G.t3day || 1) + 1) * 1.2) : G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 24 / 55) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0) - 0.75 * (dayN() - t1cmp(dayN()))) : G.day;
 function dawn() {
   if (G.tier === 2) for (const q of sites) if (q.kind === 'floe') q.stock = Math.min(q.max, q.stock + 14);
   if (G.tier === 2) for (const q of sites) if (q.kind === 'tree') { // the pines grow back 10 each morning (20 with the replanter); a bare island rests two more dawns, and on the third it is replanted with 100
@@ -1009,7 +1011,7 @@ const BIG_F = {
   2: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.27, 1.53, 1.8, 2.07, 2.33, 2.6, 2.87, 3.13, 3.4, 3.67, 3.93, 4.2, 4.47, 4.73, 5],
   3: [1, 1, 1, 1, 1, 1.83, 2.67, 3.5, 4.33, 5.17, 6]
 };
-const bigF = () => { if (G.sp || G.testEnv) return 1; const t = G.t3 ? 3 : G.tier === 2 ? 2 : 1, n = G.t3 ? G.day - (G.t3day || 1) + 1 : t === 2 ? G.day : dayN(), a = BIG_F[t]; return a[Math.max(1, Math.min(a.length - 1, n))]; };
+const bigF = () => { if (G.sp || G.testEnv) return 1; let t = G.t3 ? 3 : G.tier === 2 ? 2 : 1, n = G.t3 ? G.day - (G.t3day || 1) + 1 : t === 2 ? G.day : dayN(), a = BIG_F[t]; if (t === 1) n = t1cmp(n); n = Math.max(1, Math.min(a.length - 1, n)); const i = Math.floor(n); return i + 1 < a.length ? a[i] + (a[i + 1] - a[i]) * (n - i) : a[i]; };
 const lateF = () => { if (G.sp || G.testEnv) return 1; const e = ed(); return G.t3 ? 1 + Math.max(0, e - 3) * 0.25 : G.tier === 2 ? 1 + Math.max(0, e - 4) * 0.24 : 1 + Math.max(0, e - 10) * 0.05; };
 const amtF = d => d < 8 ? 0.6 : d < 11 ? 0.8 : d < 14 ? 0.9 : 1;
 const hpF = d => d <= 7 ? 0.67 : d >= 14 ? 1 : 0.67 + 0.33 * (d - 7) / 7;
@@ -1568,11 +1570,11 @@ function finishWork(s, b) {
   } else {
     const rolls = 1 + (G.tech.lungs ? 1 : 0) + (s.lvl >= 3 ? 1 : 0), c = {};
     for (let i = 0; i < rolls && q.stock > 0; i++) {
-      q.stock--; const r = Math.random(), t = r < 0.3 ? 'p' : r < 0.52 ? 'i' : r < 0.65 ? 'b' : r < 0.78 ? 'd' : r < 0.88 ? 'h' : r < 0.94 ? 'r' : 'l';
+      q.stock--; const t = diveLoot();
       c[t] = (c[t] || 0) + 1;
     }
     if (Math.random() < 0.5) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
-    if (G.tech.dive2) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
+    if (G.tech.dive2) { if (Math.random() < 0.25) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40); else { const t = diveLoot(); c[t] = (c[t] || 0) + 1; } } // lucky divers: a quarter of the dives bring a coin, the rest one more item from the same loot pool
     if (Math.random() < 0.1) for (let i = 0; i < 4; i++) drop(b.x, (Math.random() - 0.5) * 90, 120 + Math.random() * 50); // a lucky dive: 4 coins
     if (G.t3 && !G.sack2 && (G.coinCap || 0) < 45 && Math.random() < 0.05) { G.sack2 = true; G.coinCap = 45; banner('A bigger sack', 'The diver found a sturdy sack. You can now carry 45 coins.'); snd('bell'); }
     if (G.day >= 13 && !G.sack && Math.random() < 0.01) { G.sack = true; G.coinCap = 30; banner('A sack of coins', 'The diver found a sack. You can now carry 30 coins.'); snd('bell'); }
@@ -1580,6 +1582,8 @@ function finishWork(s, b) {
     splash(b.x, 6);
   }
 }
+// what one dive roll brings up: pearl 30%, iron 22%, brass 13%, rod 13%, harpoon 10%, rope 6%, sail 6%
+const diveLoot = () => { const r = Math.random(); return r < 0.3 ? 'p' : r < 0.52 ? 'i' : r < 0.65 ? 'b' : r < 0.78 ? 'd' : r < 0.88 ? 'h' : r < 0.94 ? 'r' : 'l'; };
 function unload(s, b) {
   if (!b.cargo) return;
   let n = 0;
@@ -7028,7 +7032,7 @@ const ENC = [
   { n: 'Musket boat', k: 'tower', b: 'The backbone of your night defence. Musketeers shoot from boats parked along the line.', lv: ['A small boat with a lone musketeer.', 'A bigger boat with more guns and a quicker reload.', 'The largest boat. Needs a shipwright. After the Great Light it may get a tall mast or a searchlight.'] },
   { n: 'Net', k: 'wall', b: 'Monsters have to chew through nets before they reach anything behind them.', lv: ['A simple net.', 'Sturdier. A guard may stand on it and a lamp can be hung from it.', 'The thickest net. After the Great Light it can be reinforced.'] },
   { n: 'Sleeping ship', k: 'ship', b: 'Where the crew sleep. More bunks, more hands. It also carries the fleet call.', lv: ['Each upgrade brings 4 new sailors straight away. There is no crew limit.', '12 sailors.', '16 sailors. Then choose one path: a larger crew (6 sailors join at once) or a war room (3 more fleet slots and 1 more cannoneer slot). You still recruit the fleet at the Admiralty and Gunnery.'] },
-  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish), salvage hooks (+1 salvage; in the frozen sea also +1 fur) and deep lungs for divers.', 'Fishing rods II (another +1 fish), platforms for a second guard on nets, and lucky divers (+1 coin per dive). In the frozen sea also the replanter: the pine islands grow back 10 more salvage every morning.'] },
+  { n: 'Academy', k: 'acad', b: 'Researches the tricks that make every boat better.', lv: ['Fishing rods (+1 fish), salvage hooks (+1 salvage; in the frozen sea also +1 fur) and deep lungs for divers.', 'Fishing rods II (another +1 fish), platforms for a second guard on nets, and lucky divers (every dive a 25% chance of a coin, otherwise one extra item from the loot). In the frozen sea also the replanter: the pine islands grow back 10 more salvage every morning.'] },
   { n: 'Shipwright', k: 'yard', b: 'Builds sturdier hulls and bigger sails. Required for the largest musket boats.', lv: ['Stronger hulls, which also heal your buildings.', 'Bigger sails.'] },
   { n: 'Admiralty', k: 'barr', b: 'Trains a fleet that fights beside you: musketeers and swordsmen, two per level. Hold the call to make them follow you.', lv: ['Up to two fleet members.', 'Up to four fleet members.', 'Up to six, and the one Admiral: a heavy flagship that does not shoot, but it stays among the fleet and gives a faint glow. Fleet members near it, about twice the reach of your lantern, have 33% more health and attack 25% faster.'] },
   { n: 'Gunnery', k: 'gun', b: 'Casts cannons for the fleet. Cannoneers fire slow, heavy shots that splash.', lv: ['Train cannoneers. They need iron.'] },
