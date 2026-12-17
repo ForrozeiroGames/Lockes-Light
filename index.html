@@ -214,7 +214,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v354</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v362</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -360,7 +360,7 @@ const heatN = n => { if (!G || !G.t3 || !G.hot || G.phase !== 'day') return n; c
 const finalMul = () => G.final ? 1.25 : 1;
 // team attack speed: the tech bonus, and in tier 1 a 0.7x slowdown for the whole crew
 const jit = () => 1 + (Math.random() * 2 - 1) * 0.05; // every shot's cooldown varies by up to 5%
-const DIFFS = { easy: { en: 0.5, atk: 1.5, coin: 2, res: 1.25 }, normal: { en: 1, atk: 1, coin: 1, res: 1 }, hard: { en: 1.15, atk: 1, coin: 1, res: 1 } };
+const DIFFS = { easy: { en: 0.5, atk: 1, coin: 2.5, res: 1.25 }, normal: { en: 1, atk: 1, coin: 1, res: 1 }, hard: { en: 1.15, atk: 1, coin: 1, res: 1 } };
 const dm = () => DIFFS[G.diff] || DIFFS.normal;
 const atkM = () => (G.atkX || 1) * (G.tier === 1 ? 0.7 : 1) * dm().atk;
 const beamIdx = () => Math.max(hasR('light') ? 1 : 0, G.tree.d >= 3 ? 2 : G.tree.d >= 1 ? 1 : 0);
@@ -850,7 +850,7 @@ function actsFor(o) {
   }
   const sp = specActs(o); if (sp) { a.space = sp[0]; a.q = sp[1]; } else { const s2 = spec2Act(o) || spec3Act(o); if (s2) a.space = s2; }
   if (!a.q) a.q = direct2Act(o);
-  if (k === 'lh' && G.tier === 2) {
+  if (k === 'lh' && DEVHUT) {
     const ch = act('u', {}, 0, () => { for (const kk of KEYS) if (kk !== 'c') R[kk] = (R[kk] || 0) + 200; G.crew += 20; G.coinCap = 200; G.coins = 200; snd('bell'); banner('Test cheat', '+200 of each resource, 200 coins, +20 crew'); }, { instant: true });
     if (!a.q) a.q = ch; else if (!a.e) a.e = ch;
   }
@@ -1033,7 +1033,7 @@ function gameOver() {
   document.getElementById('vTitle').textContent = 'The light has gone out';
   document.getElementById('vText').textContent = `You kept the light burning for ${n} ${n === 1 ? 'night' : 'nights'}. Best run: ${best}.`;
   document.getElementById('vList').hidden = true;
-  document.getElementById('vBtn').textContent = 'Play again';
+  document.getElementById('vBtn').textContent = 'Main menu';
   document.getElementById('veil').hidden = false;
   document.getElementById('veil').classList.remove('devOn'); document.getElementById('vDevOpen').hidden = false;
   document.getElementById('vBtn').focus();
@@ -1213,7 +1213,7 @@ function winOld() {
   document.getElementById('vTitle').textContent = 'The light is restored';
   document.getElementById('vText').textContent = `The old lighthouse burns again and the sea falls quiet. You did it in ${dayN()} ${dayN() === 1 ? "day" : "days"}.` + (G.tier === 2 ? ' The drowned fleet sinks back into silence and the fleet comes home.' : '');
   document.getElementById('vList').hidden = true;
-  document.getElementById('vBtn').textContent = 'Play again';
+  document.getElementById('vBtn').textContent = 'Main menu';
   document.getElementById('veil').hidden = false;
   document.getElementById('veil').classList.remove('devOn'); document.getElementById('vDevOpen').hidden = false;
   document.getElementById('vBtn').focus();
@@ -1356,7 +1356,7 @@ function snapshot() {
   }
   const st = sites.map(q => { const c = Object.assign({}, q); refundOrder(q.order, g, r); c.order = null; return c; });
   const tr = G.troops.map(t => Object.assign({}, t, { slot: t.slot ? si(t.slot) : -1 }));
-  return { v: 1, day: G.day, g, r, p: Object.assign({}, P, { vx: 0, inv: 0 }), sl, st, tr };
+  return { v: 1, day: G.day, pack: hubPack(), g, r, p: Object.assign({}, P, { vx: 0, inv: 0 }), sl, st, tr };
 }
 function saveGame(manual) {
   if (G.storm || G.cut || G.testEnv || G.noSave) return false;
@@ -4594,7 +4594,7 @@ function ntDraw(e) {
   ctx.restore();
   if (sk > 0.35) return;
   const showBar = t.big || e.hp < e.max || NT_N <= 30, showName = !!(t.gd || e.guard); // only the guardians carry a name
-  if (!showBar) return;
+  if (!showBar || e.nobar) return;
   const bw = t.big ? 34 : 20, by = wy - t.h - 10, a = 1 - sk * 2;
   ctx.save(); ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(e.x - bw / 2 - 1, by - 1, bw + 2, 4);
@@ -6791,6 +6791,20 @@ function jpFuji(x, y, sc, L, col, snow) { // Mount Fuji: a long, quiet cone with
   const w = 150 * sc, h = 78 * sc; jpP(jpC(col, L), [x - w, y, x - w * 0.42, y - h * 0.5, x - w * 0.1, y - h * 0.92, x - w * 0.045, y - h, x + w * 0.045, y - h, x + w * 0.1, y - h * 0.92, x + w * 0.44, y - h * 0.5, x + w, y]);
   if (snow) { ctx.fillStyle = jpC('#f2f0ea', L); ctx.beginPath(); ctx.moveTo(x - w * 0.1, y - h * 0.92); ctx.lineTo(x - w * 0.045, y - h); ctx.lineTo(x + w * 0.045, y - h); ctx.lineTo(x + w * 0.1, y - h * 0.92); ctx.lineTo(x + w * 0.2, y - h * 0.72); ctx.lineTo(x + w * 0.1, y - h * 0.76); ctx.lineTo(x + w * 0.04, y - h * 0.66); ctx.lineTo(x - w * 0.04, y - h * 0.78); ctx.lineTo(x - w * 0.12, y - h * 0.68); ctx.lineTo(x - w * 0.2, y - h * 0.74); ctx.closePath(); ctx.fill(); }
 }
+function jpRange(x, y, sc, col, r, snow) { // a ridge of three or four steep peaks; high ones may carry a little snow
+  const n = 3 + Math.floor(r * 2), W = 70 * sc, pts = [[-W * 1.2, 0]]; for (let k = 0; k < n; k++) { const u = (k + 0.5) / n; pts.push([-W * 1.2 + u * W * 2.4 - W * 0.12, -(18 + 30 * Math.sin(u * Math.PI) * (0.6 + 0.4 * ((k * 7 + Math.floor(r * 10)) % 3) / 2)) * sc]); pts.push([-W * 1.2 + (u + 0.5 / n) * W * 2.4, -(8 + 6 * ((k + 1) % 2)) * sc]); }
+  pts.push([W * 1.2, 0]); ctx.fillStyle = col; ctx.beginPath(); for (const [px, py] of pts) ctx.lineTo(x + px, y + py); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); for (let k = 1; k < pts.length - 1; k += 2) { const [px, py] = pts[k]; ctx.moveTo(x + px, y + py); ctx.lineTo(x + px + 10 * sc, y + py + 14 * sc); ctx.lineTo(x + px + 2 * sc, y + 3 * sc); ctx.closePath(); } ctx.fill();
+  if (snow) { ctx.fillStyle = 'rgba(236,240,244,0.7)'; for (let k = 1; k < pts.length - 1; k += 2) { const [px, py] = pts[k]; if (py < -34 * sc) { ctx.beginPath(); ctx.moveTo(x + px, y + py); ctx.lineTo(x + px - 6 * sc, y + py + 9 * sc); ctx.lineTo(x + px - 1 * sc, y + py + 7 * sc); ctx.lineTo(x + px + 3 * sc, y + py + 10 * sc); ctx.lineTo(x + px + 6 * sc, y + py + 8 * sc); ctx.closePath(); ctx.fill(); } } }
+}
+function jpSakura(x, y, s, L, far) { // a cherry tree in bloom: dark crooked trunk, a cloud of pink blossom, a few petals drifting down
+  const tr = far ? far : jpC('#3a2a24', L), pk = far ? mix(far, '#e6a0b8', 0.55) : jpC('#eaa6bc', L), pk2 = far ? mix(far, '#f6c8d6', 0.5) : jpC('#f7ccd8', L);
+  ctx.strokeStyle = tr; ctx.lineWidth = Math.max(1, 2.2 * s); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 3 * s, y - 9 * s, x - 1 * s, y - 17 * s); ctx.stroke();
+  ctx.lineWidth = Math.max(0.8, 1.2 * s); ctx.beginPath(); ctx.moveTo(x, y - 11 * s); ctx.lineTo(x + 9 * s, y - 18 * s); ctx.moveTo(x - 1 * s, y - 15 * s); ctx.lineTo(x - 9 * s, y - 21 * s); ctx.stroke();
+  ctx.fillStyle = pk; for (const [dx, dy, r] of [[-9, -22, 7], [9, -20, 7], [0, -26, 9], [-4, -20, 8], [5, -24, 7]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); }
+  ctx.fillStyle = pk2; for (const [dx, dy, r] of [[-3, -29, 4], [8, -24, 3.6], [-10, -24, 3.4], [2, -21, 3.4]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); }
+  if (!far) { ctx.fillStyle = pk2; const q = (time * 0.35 + x * 0.1) % 1; for (let k = 0; k < 3; k++) { const u = (q + k / 3) % 1; ctx.fillRect(x + (Math.sin(u * 6 + k * 2) * 7 + (k - 1) * 8) * s, y - 20 * s + u * 24 * s, 1.5, 1.2); } }
+}
 function jpPine(x, y, s, col) { // a windswept coastal pine: bent trunk and flat cloud-like needle pads
   ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 3 * s, y - 9 * s, x + 2 * s, y - 16 * s); ctx.stroke();
   ctx.fillStyle = col; for (const [dx, dy, w] of [[-6, -11, 6], [4, -15, 7], [-1, -19, 6]]) { ctx.beginPath(); ctx.ellipse(x + dx * s, y + dy * s, w * s, 2.1 * s, 0, 0, 7); ctx.fill(); }
@@ -6801,13 +6815,15 @@ function jpIsles(f, base, amp, color) {
   ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, base + 30);
   for (let x = 0; x <= VW + 8; x += 8) ctx.lineTo(x, dY(x));
   ctx.lineTo(VW + 8, base + 30); ctx.closePath(); ctx.fill();
+  if (far) jpFuji(CX * f + 300 - off, dY(CX * f + 300 - off) + 3, 0.85, 1, mix(mix(color, '#05070d', 0.2), '#4a5a78', 0.4), t !== 3);   // the one and only Mount Fuji, far away
+  for (const [gx, n] of far ? [[1500, 7]] : [[-1400, 6]]) { const sx0 = CX * f + gx - off; if (sx0 > -200 && sx0 < VW + 200) for (let k = 0; k < n; k++) { const px = sx0 + k * 15 + hsh(k * 3.1) * 8; jpSakura(px, dY(px) + 3, (far ? 0.5 : 0.8) * (0.8 + hsh(k) * 0.5), L, mix(color, '#05070d', far ? 0.15 : 0.3)); } }   // two small cherry groves, one far and one nearer
   const dk = mix(color, '#05070d', far ? 0.2 : 0.34), sc = far ? 0.62 : 1.0, step = far ? 190 : 140, i0 = Math.floor(off / step) - 1, win = L < 0.65, nt = G.day || 0;
   for (let i = i0; i < i0 + VW / step + 3; i++) {
     const r = hsh(i * 3.7 + f * 11), x = i * step + r * step * 0.5 - off, y = dY(x) + 2;
     if (x < -150 || x > VW + 150) continue;
     ctx.fillStyle = dk;
     if (r < 0.16) jpMill(x, y, sc * (0.9 + hsh(i) * 0.3), 1, mix(dk, '#6a3a30', far ? 0.1 : 0.2), 0);   // a pagoda
-    else if (r < 0.3 && far) jpFuji(x, y + 3, 0.5 + hsh(i * 2.2) * 0.3, 1, mix(dk, '#4a5a78', 0.35), t !== 3);   // Fuji-like cones, only in the far layer
+    else if (r < 0.3) jpRange(x, y + 3, (far ? 1.1 : 0.8) * (0.8 + hsh(i * 2.2) * 0.6), mix(dk, far ? '#4a5a78' : '#3a4a48', far ? 0.3 : 0.15), hsh(i * 9.1), t !== 3 && far);   // jagged green ranges: Japan is mountainous
     else if (r < 0.42) { // a torii at the water's edge, with a small shrine roof behind it
       const w = 9 * sc, hh = 20 * sc; jpR(x - w, y - hh, 2.6 * sc, hh, mix(dk, '#9a2a1a', 0.4)); jpR(x + w - 2.6 * sc, y - hh, 2.6 * sc, hh, mix(dk, '#9a2a1a', 0.4)); ctx.fillStyle = mix(dk, '#9a2a1a', 0.5); ctx.beginPath(); ctx.moveTo(x - w - 4 * sc, y - hh - 1 * sc); ctx.quadraticCurveTo(x, y - hh + 2 * sc, x + w + 4 * sc, y - hh - 1 * sc); ctx.lineTo(x + w + 3 * sc, y - hh + 2 * sc); ctx.lineTo(x - w - 3 * sc, y - hh + 2 * sc); ctx.closePath(); ctx.fill(); jpR(x - w - 1, y - hh + 5 * sc, 2 * w + 2, 1.8 * sc, mix(dk, '#9a2a1a', 0.45));
       jpP(dk, [x - 10 * sc, y - 8 * sc, x, y - 15 * sc, x + 10 * sc, y - 8 * sc]); ctx.fillRect(x - 7 * sc, y - 8 * sc, 14 * sc, 8 * sc);
@@ -6837,7 +6853,7 @@ function jpSeabed(L, t) {
   const step = 64, i0 = Math.floor(camX / step) - 1;
   for (let i = i0; i < i0 + VW / step + 3; i++) {
     const r = hsh(i * 1.7 + 3), wx = i * step + hsh(i * 2.3) * step, sx = wx - camX, y = jpBedY(wx);
-    if (r < 0.3) { for (let j = 0; j < 4; j++) { const bx = sx + j * 2.6 - 4, hh = 20 + (j % 3) * 7, sw = Math.sin(time * 1.1 + i + j) * 2.2; ctx.strokeStyle = jpC('#8a8a4a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y + 2); ctx.quadraticCurveTo(bx + sw * 0.4, y - hh * 0.5, bx + sw, y - hh); ctx.stroke(); ctx.fillStyle = jpC('#6a4a30', k); ctx.beginPath(); ctx.ellipse(bx + sw, y - hh - 2, 1.1, 2.6, 0, 0, 7); ctx.fill(); } } // riet: reed stands on the mud flats
+    if (r < 0.3) { jpGrass(sx, y + 2, 4, k, i); }   // susuki: a clump of tall silver grass on the sea floor
     else if (r < 0.45) { ctx.fillStyle = jpC('#cdbf9c', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 3, 1.8, 0.2, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(sx - 2, y + 2); ctx.lineTo(sx + 2, y + 1.6); ctx.stroke(); } // a cockle shell
     else if (r < 0.56) { ctx.fillStyle = jpC('#4a4a48', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 5 + hsh(i) * 4, 3, 0, Math.PI, 0); ctx.fill(); }
     else if (r < 0.64) { ctx.fillStyle = jpC('#1e2a3a', k); for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(sx + j * 3 - 5, y + 2 - (j % 2), 2.6, 3.8, 0.3 * (j - 1.5), 0, 7); ctx.fill(); } } // a mussel bed
@@ -6857,13 +6873,20 @@ function jpSea(L) {
   for (let i = i0; i < i0 + VW / step + 3; i++) {
     const r = hsh(i * 5.3 + 1), wx = i * step + r * step * 0.7, sx = wx - camX; if (sx < -260 || sx > VW + 260) continue;
     const w = 90 + hsh(i * 2.9) * 150, y = waterY + wave(wx) * 0.5 + 2;
-    ctx.fillStyle = jpC(t === 2 ? '#dfe6e8' : t === 3 ? '#6a4a34' : '#cdb98e', L); ctx.beginPath(); ctx.ellipse(sx, y + 1, w / 2, 3.2, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = jpC('#2a2622', L); for (let k = 0; k < 4; k++) { const bx = sx - w * 0.3 + k * w * 0.2 + hsh(i * 7 + k) * 10; ctx.fillRect(bx, y - 3.4, 1.2, 1.8); ctx.fillRect(bx + 1.4, y - 2.6, 1.6, 1); } // oystercatchers and waders
-    for (const [pi, px] of [sx + w * 0.6, sx + w * 0.6 + 34, sx - w * 0.62].entries()) { // prikken: a bare birch stake; a tight bundle of twigs (the besem) says which side of the channel it marks
-      ctx.strokeStyle = jpC('#7a6a50', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px, y + 2); ctx.lineTo(px, y - 15); ctx.stroke();
-      const up = pi !== 1, by0 = y - 15; ctx.fillStyle = jpC('#4a3a28', L); ctx.beginPath();
-      if (up) { ctx.moveTo(px - 0.6, by0); ctx.lineTo(px + 0.6, by0); ctx.lineTo(px + 1.8, by0 - 6); ctx.lineTo(px - 1.8, by0 - 6); } else { ctx.moveTo(px - 0.6, by0 + 1); ctx.lineTo(px + 0.6, by0 + 1); ctx.lineTo(px + 1.8, by0 + 7); ctx.lineTo(px - 1.8, by0 + 7); }
-      ctx.closePath(); ctx.fill();
+    { // a reef of rocks instead of a sandbank: jagged grey boulders, foam at their feet, a wind-bent pine on the biggest
+      const rc = t === 2 ? '#7d8a92' : t === 3 ? '#3a2a26' : '#5c5f60', rd = t === 2 ? '#56626a' : t === 3 ? '#241a18' : '#3c3f42', n = 3 + (i % 3);
+      for (let q = 0; q < n; q++) { const u = (q + 0.5) / n - 0.5, bx = sx + u * w * 0.8, bh = 9 + hsh(i * 3.1 + q) * 13 + (q === (i % n) ? 7 : 0), bw = 10 + hsh(i * 4.7 + q) * 12;
+        ctx.fillStyle = jpC(rd, L); ctx.beginPath(); ctx.moveTo(bx - bw * 0.6, y + 3); ctx.lineTo(bx - bw * 0.42, y - bh * 0.55); ctx.lineTo(bx - bw * 0.1, y - bh); ctx.lineTo(bx + bw * 0.25, y - bh * 0.78); ctx.lineTo(bx + bw * 0.55, y - bh * 0.3); ctx.lineTo(bx + bw * 0.62, y + 3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = jpC(rc, L); ctx.beginPath(); ctx.moveTo(bx - bw * 0.6, y + 3); ctx.lineTo(bx - bw * 0.42, y - bh * 0.55); ctx.lineTo(bx - bw * 0.1, y - bh); ctx.lineTo(bx + bw * 0.04, y - bh * 0.6); ctx.lineTo(bx - bw * 0.14, y + 3); ctx.closePath(); ctx.fill();
+        if (t === 2) { ctx.fillStyle = jpC('#f2f6f8', L); ctx.beginPath(); ctx.moveTo(bx - bw * 0.3, y - bh * 0.72); ctx.lineTo(bx - bw * 0.1, y - bh); ctx.lineTo(bx + bw * 0.25, y - bh * 0.78); ctx.lineTo(bx + bw * 0.05, y - bh * 0.66); ctx.closePath(); ctx.fill(); }
+        if (q === (i % n) && t !== 2 && t !== 3) jpPine(bx - bw * 0.05, y - bh + 1, 0.7, jpC('#2c3a2a', L));
+        ctx.fillStyle = `rgba(235,244,248,${0.35 + 0.2 * Math.sin(time * 2 + q + i)})`; ctx.beginPath(); ctx.ellipse(bx, y + 2.4, bw * 0.7, 1.5, 0, 0, 7); ctx.fill(); }
+    }
+    for (const [pi, px] of [sx + w * 0.6, sx + w * 0.6 + 34, sx - w * 0.62].entries()) { // channel markers: a bamboo pole with a small nobori banner (red for one side of the channel, white with a red band for the other)
+      ctx.strokeStyle = jpC('#a8b060', L); ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(px, y + 2); ctx.lineTo(px, y - 22); ctx.stroke(); ctx.fillStyle = jpC('#5a6a30', L); for (const ny of [-5, -11, -17]) ctx.fillRect(px - 1.2, y + ny, 2.4, 0.8);
+      const fl = Math.sin(time * 3 + i + pi) * 1.2, red = pi !== 1;
+      ctx.fillStyle = jpC(red ? '#c8321e' : '#ece6d4', L); ctx.fillRect(px + 0.8, y - 22, 5.2 + fl * 0.4, 12); ctx.fillRect(px + 0.8, y - 22, 5.2 + fl * 0.4, 1.4);
+      if (!red) { ctx.fillStyle = jpC('#c8321e', L); ctx.fillRect(px + 0.8, y - 17, 5.2 + fl * 0.4, 2.6); }
     }
   }
 }
@@ -7005,6 +7028,7 @@ function jpDeck(s, L) { // the boardwalk round a building
   jpR(x - hw, top, hw * 2, th, jpC('#6a5238', L)); jpR(x - hw, top, hw * 2, 1.1, jpC('#8a6c48', L)); jpR(x - hw, top + th - 0.8, hw * 2, 0.8, 'rgba(0,0,0,0.35)');
   ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let px = x - hw + 5; px < x + hw; px += 6) { ctx.moveTo(px, top + 1); ctx.lineTo(px, top + th); } ctx.stroke();
   if (lv >= 2) { ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.fillStyle = jpC('#2a2622', L); for (const e of [-1, 1]) { ctx.fillRect(x + e * (hw - 2) - 0.8, top - 7, 1.6, 7); } ctx.beginPath(); ctx.moveTo(x - hw + 2, top - 6); ctx.lineTo(x - wb / 2, top - 6); ctx.moveTo(x + wb / 2, top - 6); ctx.lineTo(x + hw - 2, top - 6); ctx.stroke(); } // a rope rail
+  if (lv >= 3 && hsh(x * 0.021 + 5) > 0.45) jpSakura(x + (hsh(x * 0.013) > 0.5 ? 1 : -1) * (hw - 10), top, 0.62, L);   // a cherry tree in a tub at the end of the boardwalk
   const v1 = Math.floor(hsh(x * 0.017 + 1) * 4), v2 = (v1 + 1 + Math.floor(hsh(x * 0.029 + 2) * 3)) % 4, ext = hw - wb / 2;
   jpProp(v1, x - wb / 2 - ext * 0.5, top, -1, L, ext - 2); if (lv >= 2) jpProp(v2, x + wb / 2 + ext * 0.5, top, 1, L, ext - 2);
   jpLink(s, L);
@@ -7509,11 +7533,12 @@ jpWrap2('drawIcebreaker', jpShip); jpWrap2('drawExplorer', jpShip); jpWrap2('dra
 jpWrap2('drawSmall', jpSmall); jpWrap2('drawPlayer', jpPlayer); jpWrap2('drawFlagship', jpFlagship);
 
 /* ---------- the lantern quest (a fisherman's hut on piles; a stranded botter on a mudflat), reed stands, the Wadden sandbank at the Admiral's wreck ---------- */
-function jpReeds(x, wy, n, L) { // a stand of riet with plumes, swaying
-  for (let i = 0; i < 3 + n; i++) { const bx = x + (i - (2 + n) / 2) * 4.2, hh = 18 + n * 2.5 + (i % 3) * 6, sw = Math.sin(time * 1.2 + i * 1.3) * 2.6;
-    ctx.strokeStyle = jpC('#9a8a4a', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(bx, wy + 8); ctx.quadraticCurveTo(bx + sw * 0.4, wy - hh * 0.4, bx + sw, wy - hh); ctx.stroke();
-    ctx.fillStyle = jpC('#6a4a30', L); ctx.beginPath(); ctx.ellipse(bx + sw, wy - hh - 2.4, 1.3, 3, 0, 0, 7); ctx.fill(); }
+function jpGrass(x, y, n, k, seed) { // a clump of tall grass (susuki): long arching blades and soft plumes, swaying
+  for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 22 + (j % 3) * 8 + (seed || 0) % 5, sw = Math.sin(time * 1.1 + (seed || 0) + j * 1.3) * 2.4, lean = (j - (n + 1) / 2) * 1.6;
+    ctx.strokeStyle = jpC(j % 2 ? '#7a9a4a' : '#9aa85a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y); ctx.quadraticCurveTo(bx + lean + sw * 0.4, y - hh * 0.6, bx + lean * 2.4 + sw, y - hh); ctx.stroke();
+    if (j % 2 === 0) { const px = bx + lean * 2.4 + sw, py = y - hh; ctx.strokeStyle = jpC('#d8cfa8', k); ctx.lineWidth = 0.7; ctx.beginPath(); for (let q = -1; q <= 1; q++) { ctx.moveTo(px, py + 1); ctx.quadraticCurveTo(px + q * 2 + sw * 0.3, py - 4, px + q * 3.2 + sw * 0.6, py - 7.5); } ctx.stroke(); } }
 }
+function jpReeds(x, wy, n, L) { jpGrass(x, wy + 8, n + 1, L, Math.floor(Math.abs(x) % 7)); }
 function jpShelter(q, wy, L) {
   const x = q.x, avail = !P.light && !P.ship2, g = wy;
   for (const px of [-18, -6, 8, 20]) jpPile(x + px, g);
@@ -7666,6 +7691,166 @@ jpWrap2('ntDrawWrap', jpWrap); jpWrap2('drawSites', jpSites); jpWrap2('drawReef'
   w.append(ja, uk); enc.appendChild(w); paint();
   window.jpFlags = () => { w.style.display = JP ? 'flex' : 'none'; const d = document.getElementById('duLang'); if (d) d.style.display = JP ? 'none' : ''; };   // the Dutch flags are hidden while this pack runs, and come back after
 })();
+/* =====================================================================
+   THE HARBOUR OF LIGHTHOUSES: the start screen.
+   A black sea, a faint waterline and your Dutch sailor. Level-1 lighthouses stand side by side: [your save], Zuiderzee, Feudal Japan, The Last Signal and the developer lighthouse (the original skin).
+   Sail to one and tap it: Begin / Begin without tutorial for a pack, Continue for the save, the developer menu for the last one.
+   Only the start screen lives here. The packs themselves are untouched: each lighthouse is drawn with exactly one skin flag set, and the chosen pack is applied once when a game starts.
+   ===================================================================== */
+const HUB = { on: !/nohub/.test(location.hash), age: 0, last: null, items: [], menu: null, pack: 'du', lastPack: 'du', dir: 0, auto: null, tap: null, near: null };
+const hubOn = () => HUB.on && !G.started;
+const HUB_NAME = { du: 'Zuiderzee', jp: 'Feudal Japan', sk: 'The Last Signal', orig: 'Developer', dev: 'Developer' };
+const HUB_SP = 360;
+function hubPack() { return JP ? 'jp' : SK ? 'sk' : DU ? 'du' : 'orig'; }   // the pack a game is running in: saved with the game, loaded again by Continue
+function hubApply(p) {   // switch exactly one pack on (or none): the packs' own switches switch each other off
+  if (p === 'jp') jpOn();
+  else if (p === 'sk') { jpOff(); skOn(); }
+  else if (p === 'du') { jpOff(); skOff(); duOn(); }
+  else { jpOff(); skOff(); duOff(); }
+}
+function hubSkin(pack, fn) {   // run fn with exactly one skin flag set, then put the flags back
+  const d = DU, j = JP, s = SK; DU = JP = SK = null;
+  if (pack === 'du') DU = { t0: 0 }; else if (pack === 'jp') JP = { t0: 0 }; else if (pack === 'sk') SK = { t0: 0 };
+  try { fn(); } finally { DU = d; JP = j; SK = s; }
+}
+function hubBuild() {
+  const sv = readSave(), arr = [];
+  if (sv) arr.push({ id: 'save', pack: sv.pack || 'du', name: HUB_NAME[sv.pack || 'du'], sub: 'Day ' + (sv.day + ((sv.g && sv.g.preTot) || 0) - ((sv.g && sv.g.pre) || 0)), lv: (sv.sl && sv.sl[0] && sv.sl[0].lvl) || 1, tier: (sv.g && sv.g.tier) || 1 });
+  for (const p of ['du', 'jp', 'sk']) arr.push({ id: p, pack: p, name: HUB_NAME[p], lv: 1, tier: 1, locked: p === 'sk', sub: p === 'sk' ? 'Coming soon!' : undefined });   // the Last Signal waits for later: darker and not clickable
+  arr.push({ id: 'dev', pack: 'orig', name: 'Developer', lv: 1, tier: 1 });
+  const di = arr.findIndex(a => a.id === 'du');
+  arr.forEach((a, i) => { a.x = CX + (i - di) * HUB_SP; });
+  HUB.items = arr; P.x = arr[di].x - 150; P.face = 1; P.vx = 0;
+}
+function hubFlag(x, y, pack) {   // a pole and a waving flag above the lighthouse
+  const W = 36, H = 22, f = i => Math.sin(time * 4 + i * 0.7) * (1 + i * 0.35);
+  ctx.strokeStyle = '#8a8478'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.lineTo(x, y - H - 10); ctx.stroke();
+  const fx = x + 1, fy = y - H - 8; ctx.save(); ctx.beginPath(); ctx.moveTo(fx, fy);
+  for (let i = 1; i <= 6; i++) ctx.lineTo(fx + W * i / 6, fy + f(i));
+  if (pack === 'sk') { for (let i = 6; i >= 0; i--) ctx.lineTo(fx + W * i / 6 - (i === 6 ? (i % 2 ? 0 : 3) : (i % 2 ? 3 : 0)), fy + H + f(i)); } else for (let i = 6; i >= 0; i--) ctx.lineTo(fx + W * i / 6, fy + H + f(i));
+  ctx.closePath(); ctx.clip();
+  if (pack === 'du') { ctx.fillStyle = '#ae1c28'; ctx.fillRect(fx, fy - 4, W, H / 3 + 4); ctx.fillStyle = '#f2eee0'; ctx.fillRect(fx, fy + H / 3, W, H / 3 + 0.5); ctx.fillStyle = '#21468b'; ctx.fillRect(fx, fy + 2 * H / 3, W, H / 3 + 4); }
+  else if (pack === 'jp') { ctx.fillStyle = '#f2eee0'; ctx.fillRect(fx, fy - 4, W, H + 8); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(fx + W / 2, fy + H / 2, H * 0.3, 0, 7); ctx.fill(); }
+  else if (pack === 'sk') { ctx.fillStyle = '#18130f'; ctx.fillRect(fx, fy - 4, W, H + 8); ctx.fillStyle = '#8a3a1c'; ctx.beginPath(); ctx.moveTo(fx, fy + H); ctx.lineTo(fx + W * 0.55, fy); ctx.lineTo(fx + W * 0.8, fy); ctx.lineTo(fx + W * 0.25, fy + H); ctx.fill();   // a rust slash on black
+    ctx.strokeStyle = '#d8d2c0'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(fx + W * 0.5, fy + H / 2, 5.4, 0.5, 5.8); ctx.stroke(); ctx.fillStyle = '#e8b84a'; ctx.beginPath(); ctx.arc(fx + W * 0.5, fy + H / 2, 1.8, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(fx + W * 0.5 + 5.4, fy + H / 2 - 1); ctx.lineTo(fx + W * 0.5 + 9, fy + H / 2 - 4); ctx.strokeStyle = '#e8b84a'; ctx.stroke(); }   // a broken signal ring: the last light
+  else { ctx.fillStyle = '#26384a'; ctx.fillRect(fx, fy - 4, W, H + 8); ctx.fillStyle = 'rgba(255,230,150,0.9)'; ctx.beginPath(); ctx.moveTo(fx + W * 0.3, fy + H / 2); ctx.lineTo(fx + W * 0.95, fy + H * 0.15); ctx.lineTo(fx + W * 0.95, fy + H * 0.85); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#f2eee0'; ctx.beginPath(); ctx.arc(fx + W * 0.3, fy + H / 2, 3.2, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function hubLH(it) {
+  const lh = slots[0], lv0 = lh.lvl, t0 = G.tier;
+  ctx.save();
+  try { lh.lvl = it.lv; G.tier = it.tier; ctx.translate(it.x - CX, 0); hubSkin(it.pack, () => drawLighthouse(1)); }
+  finally { lh.lvl = lv0; G.tier = t0; ctx.restore(); }
+  hubFlag(it.x, waterY - 122 - (Math.min(3, it.lv) - 1) * 10, it.pack === 'orig' ? 'dev' : it.pack);
+}
+function hubOpen(it) {
+  const veil = document.getElementById('veil'); if (!it || it.locked) return;
+  HUB.openT = performance.now(); veil.style.pointerEvents = 'none'; setTimeout(() => { veil.style.pointerEvents = ''; }, 600);   // the tap that opened this must not fall through onto a button
+  HUB.menu = it; HUB.pack = it.id === 'dev' ? 'du' : it.pack; HUB.dir = 0; HUB.auto = null;
+  const show = (id, on) => { const b = document.getElementById(id); if (b) b.hidden = !on; };
+  const dev = it.id === 'dev', sv = it.id === 'save';
+  if (sv) { HUB.choose = true; HUB.stage = 'out'; HUB.pickBtn = 'vCont'; HUB.cont = true; HUB.ct = 0; HUB.et = 0; return; }   // the saved game just continues: everything fades and it loads, with its own skin pack
+  if (!dev && !sv) { HUB.choose = true; HUB.stage = 'choose'; HUB.ct = 0; HUB.et = 0; show('vTut', true); show('vBtn', true); show('vCont', false); show('vDevOpen', false); return; }   // a pack lighthouse: the others fade away and the two ways to begin float beside it
+  show('vTut', !dev && !sv); show('vBtn', !dev && !sv); show('vCont', sv); show('vDevOpen', false);
+  veil.classList.toggle('devOn', dev); veil.classList.add('menu');
+  document.getElementById('hubName').textContent = dev ? 'Developer' : it.name + (sv ? ' · ' + it.sub : '');
+  document.getElementById('vList').hidden = true;
+  const first = dev ? document.getElementById('vCheat') : sv ? document.getElementById('vCont') : document.getElementById('vTut'); try { first.focus({ preventScroll: true }); } catch (e) {}
+}
+function hubClose() {
+  const veil = document.getElementById('veil'); HUB.menu = null; HUB.choose = false; HUB.stage = null; veil.classList.remove('menu', 'devOn');
+  for (const id of ['vTut', 'vBtn', 'vDevOpen']) document.getElementById(id).hidden = false; refreshCont();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+function hubOpts() { const x = HUB.menu.x; return [{ t: 'Begin', x: x - 150, y: waterY - 62, id: 'vBtn' }, { t: 'Begin without tutorial', x: x + 150, y: waterY - 62, id: 'vTut' }]; }
+function hubPick(b) { if (performance.now() - HUB.openT < 600) return; HUB.pickBtn = b.id; HUB.stage = 'diff'; HUB.auto = null; HUB.openT = performance.now(); }   // the lighthouse and the options fade away, three enemies come to choose the difficulty from
+function hubDiffs() { const x = HUB.menu.x; return [{ t: 'Beginner', d: 'easy', nt: 'musket', skin: 'dark', tier: 1, t3: false, x: x - 200 }, { t: 'Normal', d: 'normal', nt: 'longboat', skin: 'frozen', tier: 2, t3: false, x }, { t: 'Expert', d: 'hard', nt: 'brigC', skin: 'burning', tier: 2, t3: true, x: x + 220 }]; }
+function hubPickD(b) { if (HUB.stage !== 'diff' || performance.now() - HUB.openT < 600) return; HUB.autoD = b.d; HUB.stage = 'out'; HUB.auto = null; }
+function hubDrawFoes(a) {
+  const t0 = G.tier, t30 = G.t3; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  try { for (const b of hubDiffs()) { const on = HUB.nearD === b; G.tier = b.tier; G.t3 = b.t3; ctx.globalAlpha = a;
+      const e = { x: b.x, nt: b.nt, skin: b.skin, d: P.x > b.x ? 1 : -1, face: P.x > b.x ? 1 : -1, anim: time, flash: 0, lunge: 0, sink: 0, hp: 1, max: 1, fireT: 0, shot: 0, under: 0, nobar: true, big: !!NT[b.nt].big, cd: 1 };
+      hubSkin(HUB.menu.pack, () => ntDraw(e)); G.tier = t0; G.t3 = t30; ctx.globalAlpha = a;
+      ctx.font = `700 17px ${FD}`; outlined(b.t, b.x, waterY - 96, on ? K.gold : K.bone);
+      if (on) { ctx.font = `600 11px ${FD}`; ctx.globalAlpha = a * (0.6 + 0.4 * Math.sin(time * 4)); outlined(TOUCH ? 'tap to choose' : 'press Space', b.x, waterY + 28, K.gold); } } }
+  finally { G.tier = t0; G.t3 = t30; ctx.restore(); }
+}
+function hubStep(dt) {
+  const sp = document.getElementById('splash'); if (!sp || sp.style.opacity === '0') HUB.age += dt;
+  const xs = HUB.items.map(a => a.x), lo = Math.min(...xs) - 260, hi = Math.max(...xs) + 260;
+  const lock = HUB.menu && !HUB.choose;
+  let d = lock ? 0 : (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+  if (d === 0 && !lock) d = HUB.dir;
+  if (d !== 0) HUB.auto = null;
+  if (HUB.auto && !lock) { const dx = HUB.auto.x - P.x; if (Math.abs(dx) < 14) { const it = HUB.auto; HUB.auto = null; if (it.d) hubPickD(it); else if (it.id && HUB.choose) hubPick(it); else hubOpen(it); } else d = dx > 0 ? 1 : -1; }
+  const v = d * SPEED * 0.9; P.vx += (v - P.vx) * Math.min(1, dt * 6); if (d) P.face = d;
+  P.x = Math.max(lo, Math.min(hi, P.x + P.vx * dt)); if (HUB.menu && (HUB.stage === 'diff' || HUB.stage === 'out')) P.x = Math.max(HUB.menu.x - 300, Math.min(HUB.menu.x + 320, P.x)); P.bob += dt * (Math.abs(P.vx) > 10 ? 1.6 : 0.2); P.inv = 0;
+  for (const it of HUB.items) it.fo = (it.fo || 0) + ((HUB.choose && (it !== HUB.menu || HUB.stage !== 'choose') ? 1 : 0) - (it.fo || 0)) * Math.min(1, dt * 9);
+  if (HUB.choose) { const st = HUB.stage; HUB.ct = Math.max(0, Math.min(1, (HUB.ct || 0) + (st === 'choose' ? 1 : -1) * dt * 4)); HUB.et = Math.max(0, Math.min(1, (HUB.et || 0) + (st === 'diff' && HUB.ct < 0.1 ? 1 : -1) * dt * 4));
+    if (st === 'out' && HUB.et <= 0 && (HUB.autoD || (HUB.cont && HUB.items.every(a => (a.fo || 0) > 0.9)))) { HUB.cont = false; HUB.stage = 'go'; document.getElementById(HUB.pickBtn).click(); } }
+  HUB.near = null; HUB.nearOpt = null; HUB.nearD = null; if (HUB.choose && HUB.menu) { if (HUB.stage === 'diff') { for (const o of hubDiffs()) if (Math.abs(P.x - o.x) < 45) HUB.nearD = o; } else if (HUB.stage === 'choose') for (const o of hubOpts()) if (Math.abs(P.x - o.x) < 40) HUB.nearOpt = o; } else for (const it of HUB.items) if (!it.locked && Math.abs(P.x - it.x) < 80) HUB.near = it;
+}
+function hubRender() {
+  const dt = Math.min(0.05, time - (HUB.last == null ? time : HUB.last)); HUB.last = time; hubStep(dt);
+  const fade = Math.max(0, Math.min(1, (HUB.age - 0.15) / 0.8));
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
+  ctx.save(); ctx.translate(-camX, 0); ctx.globalAlpha = fade;
+  for (const it of HUB.items) { if (it.x < camX - 200 || it.x > camX + VW + 200 || (it.fo || 0) > 0.98) continue; ctx.globalAlpha = fade * (1 - (it.fo || 0)) * (it.locked ? 0.42 : 1); hubLH(it); ctx.globalAlpha = fade * (1 - (it.fo || 0));
+    const mg = ctx.createLinearGradient(0, waterY + 6, 0, waterY + 78); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(1, 'rgba(0,0,0,1)'); ctx.fillStyle = mg; ctx.fillRect(it.x - 130, waterY + 6, 260, 400); }   // the rock fades into the black sea high up
+  { const x0 = camX - 10, x1 = camX + VW + 10, gr = ctx.createLinearGradient(0, waterY, 0, waterY + 90); gr.addColorStop(0, 'rgba(90,130,160,0.10)'); gr.addColorStop(1, 'rgba(90,130,160,0)'); ctx.fillStyle = gr; ctx.fillRect(x0, waterY, x1 - x0, 90);
+    ctx.strokeStyle = 'rgba(130,170,200,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = x0; x <= x1; x += 8) { const y = waterY + wave(x); if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
+  for (const it of HUB.items) { if (it.x < camX - 160 || it.x > camX + VW + 160 || (it.fo || 0) > 0.98) continue; ctx.globalAlpha = fade * (1 - (it.fo || 0));
+    ctx.font = `700 15px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined(it.name, it.x, waterY + 44, K.bone);
+    if (it.sub) { ctx.font = `600 12px ${FD}`; outlined(it.sub, it.x, waterY + 63, it.locked ? K.muted : K.gold); }
+    if (HUB.near === it && !HUB.menu) { ctx.font = `600 11px ${FD}`; ctx.globalAlpha = fade * (0.6 + 0.4 * Math.sin(time * 4)); outlined(TOUCH ? 'tap the lighthouse' : 'press Space', it.x, waterY + (it.sub ? 82 : 64), K.gold); ctx.globalAlpha = fade; } }
+  ctx.globalAlpha = fade; if (HUB.choose && HUB.menu && HUB.et > 0.01) hubDrawFoes(fade * HUB.et);
+  ctx.globalAlpha = fade; hubSkin(HUB.choose && HUB.menu ? HUB.menu.pack : 'du', drawPlayer);
+  if (HUB.choose && HUB.menu && HUB.ct > 0.01) { const o = hubOpts(); ctx.globalAlpha = fade * HUB.ct; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const b of o) { const pu = 1 + 0.06 * Math.sin(time * 4), on = HUB.nearOpt === b; ctx.font = `700 17px ${FD}`; outlined(b.t, b.x, b.y, on ? K.gold : K.bone);
+      const wy = waterY + wave(b.x) - 8, s = 1.9 * pu; ctx.strokeStyle = on ? K.gold : K.muted; ctx.globalAlpha = fade * HUB.ct * (on ? 1 : 0.75); ctx.lineWidth = 2;   // the same grey outline diamond that marks an empty building spot, on the water: sail onto it
+      ctx.beginPath(); ctx.moveTo(b.x, wy - 14 * s); ctx.lineTo(b.x + 7 * s, wy - 7 * s); ctx.lineTo(b.x, wy); ctx.lineTo(b.x - 7 * s, wy - 7 * s); ctx.closePath(); ctx.stroke(); ctx.globalAlpha = fade * HUB.ct;
+      if (on) { ctx.font = `600 11px ${FD}`; ctx.globalAlpha = fade * HUB.ct * (0.6 + 0.4 * Math.sin(time * 4)); outlined(TOUCH ? 'tap to begin' : 'press Space', b.x, waterY + 28, K.gold); ctx.globalAlpha = fade * HUB.ct; } }
+    ctx.font = `600 11px ${FD}`; ctx.fillStyle = 'rgba(230,236,228,0.45)'; ctx.fillText(TOUCH ? 'sail to a diamond, tap the lighthouse to go back' : 'sail to a diamond, Esc to go back', HUB.menu.x, waterY + 70); }
+  ctx.restore(); ctx.globalAlpha = 1;
+  if (!HUB.menu && fade > 0.9) { ctx.font = `600 11px ${FD}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,236,228,0.38)'; ctx.fillText(TOUCH ? 'drag to sail, tap a lighthouse' : 'A / D to sail, Space at a lighthouse', VW / 2, VH - 14); }
+}
+(() => {   // the menu card, the pointer and key handling, and the switch that starts the right pack
+  const veil = document.getElementById('veil'), card = veil.querySelector('.card'); if (!card) return;
+  if (HUB.on) for (const id of ['vLast', 'vDutch', 'vGenkai']) { const b = document.getElementById(id); if (b) b.remove(); }   // the pack starts now live on the lighthouses
+  const css = document.createElement('style');
+  css.textContent = '.veil.hub:not(.menu){background:transparent;pointer-events:none}.veil.hub:not(.menu) .card{display:none}.veil.hub.menu{background:rgba(0,0,0,0.74)}.veil.hub.menu .card{opacity:1;visibility:visible}#hubName{margin:0 0 10px;font:700 20px/1.2 var(--font-display, system-ui);color:var(--bone, #e6ece4);text-align:center;letter-spacing:0.04em}#vBack{margin-top:6px;opacity:0.75}';
+  document.head.appendChild(css);
+  const h = document.createElement('div'); h.id = 'hubName'; card.insertBefore(h, card.firstChild);
+  const back = document.createElement('button'); back.className = 'btn'; back.id = 'vBack'; back.type = 'button'; back.textContent = 'Back'; card.appendChild(back);
+  const sh = () => { back.hidden = !HUB.menu; }; new MutationObserver(sh).observe(veil, { attributes: true, attributeFilter: ['class'] });
+  if (HUB.on) { veil.classList.add('hub'); hubBuild(); } back.hidden = true;
+  const DEVS2 = ['vCheat', 'vRes', 'vEnd', 'vEnd2', 'vEnd3', 'vTest', 'vTestMax', 'vTestLv2', 'vDev', 'vAr1', 'vAr2', 'vAr3'];
+  veil.addEventListener('click', e => {   // capture, registered after every pack's own handler: it has the last word on which pack runs
+    const b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (!HUB.on) return;
+    if (b.id === 'vBack') { e.stopPropagation(); hubClose(); return; }
+    if (!['vTut', 'vBtn', 'vCont'].includes(b.id) && !DEVS2.includes(b.id)) return;
+    if (HUB.menu) { HUB.lastPack = b.id === 'vCont' ? (readSave() || {}).pack || 'du' : HUB.pack; }   // from the harbour; "Play again" after a game keeps the pack it ran in
+    hubApply(HUB.lastPack);
+  }, true);
+  new MutationObserver(() => { if (veil.hidden) { veil.classList.remove('hub', 'menu', 'devOn'); HUB.menu = null; HUB.choose = false; HUB.on = false; for (const id of ['vTut', 'vBtn', 'vDevOpen']) document.getElementById(id).hidden = false; refreshCont(); } }).observe(veil, { attributes: true, attributeFilter: ['hidden'] });
+  const wx = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * VW / r.width + camX, y: (e.clientY - r.top) * VH / r.height }; };
+  const hit = p => HUB.items.find(it => !it.locked && Math.abs(p.x - it.x) < 70 && p.y < waterY + 70);
+  let down = null;
+  cv.addEventListener('pointerdown', e => { if (!hubOn() || (HUB.menu && !HUB.choose)) return; down = { id: e.pointerId, sx: e.clientX, t: performance.now(), touch: e.pointerType !== 'mouse', moved: false }; if (down.touch) { TOUCH = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} } });
+  cv.addEventListener('pointermove', e => { if (!down || down.id !== e.pointerId || !down.touch) return; const dx = e.clientX - down.sx; if (Math.abs(dx) > 12) { down.moved = true; HUB.dir = dx > 0 ? 1 : -1; } else if (down.moved) HUB.dir = 0; });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => {
+    if (!down || down.id !== e.pointerId) return; const d = down; down = null; HUB.dir = 0;
+    if (ev === 'pointerup' && hubOn() && HUB.choose && HUB.menu && HUB.stage === 'diff' && !d.moved && performance.now() - d.t < 600) { const p = wx(e), o = hubDiffs().find(q => Math.abs(p.x - q.x) < 100 && p.y > waterY - 120 && p.y < waterY + 30); if (o) { if (Math.abs(P.x - o.x) < 45) hubPickD(o); else HUB.auto = o; } }
+    else if (ev === 'pointerup' && hubOn() && HUB.choose && HUB.menu && HUB.stage === 'choose' && !d.moved && performance.now() - d.t < 600 && performance.now() - HUB.openT > 600) { const p = wx(e), o = hubOpts().find(q => Math.abs(p.x - q.x) < 90 && p.y > waterY - 100 && p.y < waterY + 30); if (o) { if (Math.abs(P.x - o.x) < 40) hubPick(o); else HUB.auto = o; } else if (Math.abs(p.x - HUB.menu.x) < 70) hubClose(); }
+    else if (ev === 'pointerup' && hubOn() && !HUB.menu && !d.moved && performance.now() - d.t < 600) { const it = hit(wx(e)); if (it) { if (Math.abs(P.x - it.x) < 110) hubOpen(it); else HUB.auto = it; } }
+  });
+  addEventListener('keydown', e => {
+    if (!hubOn()) return;
+    if (HUB.menu) { if (e.key === 'Escape') { if (HUB.stage === 'diff') HUB.stage = 'choose'; else if (HUB.stage !== 'out' && HUB.stage !== 'go') hubClose(); } else if (HUB.choose && HUB.stage === 'diff' && HUB.nearD && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) { e.preventDefault(); hubPickD(HUB.nearD); } else if (HUB.choose && HUB.nearOpt && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) { e.preventDefault(); hubPick(HUB.nearOpt); } return; }
+    if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && HUB.near && !e.repeat) { e.preventDefault(); hubOpen(HUB.near); }
+  });
+})();
 const dk = { c: null, x: null };
 /* ---------- night lighting: lights near the player (lantern, fence lanterns) make things brighten slowly; everything else is darker at night ---------- */
 let LT_DT = 0, LT_SRC = [], DIM_CV = null, DIM_ST = null, DIM_SX = null, DIM_SD = null;
@@ -7711,6 +7896,7 @@ function dimUnits(fn) {   // draw crew, boats, monsters, wrecks and sea life on 
   main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.drawImage(DIM_CV, 0, 0); main.restore();
 }
 function render() {
+  if (hubOn()) { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); hubRender(); return; }
   ntSync(); lightUpdate();
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   const L = G.started ? light() : 1;
@@ -7943,7 +8129,7 @@ const svb = document.getElementById('bSv');
 svb.addEventListener('click', () => { saveGame(true); svb.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(false); });
 document.getElementById('vTut').addEventListener('click', () => pickD(d => { tutStart(); G.diff = d; }));
-let pickD = fn => { const m = document.getElementById('diffMenu'); m.hidden = false; m.style.pointerEvents = 'none'; setTimeout(() => { m.style.pointerEvents = ''; }, 450); document.getElementById('vList').hidden = true; for (const b of m.querySelectorAll('button')) b.onclick = () => { m.hidden = true; fn(b.dataset.d); }; };
+let pickD = fn => { if (HUB.autoD) { const d = HUB.autoD; HUB.autoD = null; fn(d); return; } const m = document.getElementById('diffMenu'); m.hidden = false; m.style.pointerEvents = 'none'; setTimeout(() => { m.style.pointerEvents = ''; }, 450); document.getElementById('vList').hidden = true; for (const b of m.querySelectorAll('button')) b.onclick = () => { m.hidden = true; fn(b.dataset.d); }; };
 function beginPlain(d) {
   newGame(); G.diff = d; G.started = true; paused = false; G.pre = G.preTot = 4; G.fade = { T: 0 };
   document.getElementById('veil').hidden = true;
@@ -7953,7 +8139,9 @@ function beginPlain(d) {
   cv.focus();
 }
 document.getElementById('vBtn').addEventListener('click', () => pickD(beginPlain));
-function devSpeedBtn(on, hide) { // hide: normal starts (Begin, tutorial) have no speed buttons at all
+let DEVHUT = false; try { DEVHUT = localStorage.getItem('locke-devhut') === '1'; } catch (e) {}
+function devSpeedBtn(on, hide) { // hide: normal starts (Begin, tutorial) have no speed buttons at all, unless the Developers hut in the encyclopedia was opened
+  if (DEVHUT) hide = false;
   DEVSPD = on ? 2.5 : 0; if (G) G.spdUi = !hide; const db = document.getElementById('devSpd'); db.hidden = !!hide;   // G.spdUi is saved with the game: a save made where the speed buttons existed brings them back
   let d5 = document.getElementById('devSpd5'); if (!d5) { d5 = document.createElement('button'); d5.id = 'devSpd5'; d5.type = 'button'; db.parentNode.appendChild(d5); }
   const sync = () => { db.classList.toggle('on', DEVSPD === 2.5); d5.classList.toggle('on', DEVSPD === 3.5); db.textContent = 'Speed x2.5: ' + (DEVSPD === 2.5 ? 'on' : 'off'); d5.textContent = 'Speed x3.5: ' + (DEVSPD === 3.5 ? 'on' : 'off'); };
@@ -8096,6 +8284,7 @@ document.getElementById('vEnd3').addEventListener('click', () => startEnd(true))
   dv.addEventListener('click', () => { vl.classList.add('devOn'); dv.hidden = true; });
   vl.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b !== dv) vl.classList.remove('intro'); }); }
 document.getElementById('vTut').focus();
+document.getElementById('vBtn').addEventListener('click', e => { if (!(G.started && G.over)) return; e.stopImmediatePropagation(); e.preventDefault(); G.noSave = true; clearSave(); try { sessionStorage.setItem('lolRestart', '1'); } catch (er) {} location.reload(); }, true);   // after death or victory the button leads back to the harbour
 const rs = document.getElementById('bRs'); let rsT = 0;
 rs.addEventListener('click', () => {
   if (!rs.classList.contains('sure')) { rs.classList.add('sure'); if (G.started) addText(P.x, 66, 'Tap again to restart', K.foe); clearTimeout(rsT); rsT = setTimeout(() => rs.classList.remove('sure'), 3000); return; }
@@ -8122,7 +8311,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
   try {
     if (G.started && !G.over && !paused) { const n = DEVSPD ? DEVSPD * 2 : 1; for (let i = 0; i < n; i++) update(DEVSPD ? dt * 0.5 : dt); }
-    const target = Math.max(0, Math.min(WORLD - VW, (G.started ? (G.cut && G.camOv != null ? G.camOv : P.x) : CX) - VW / 2));
+    const target = Math.max(0, Math.min(WORLD - VW, (G.started ? (G.cut && G.camOv != null ? G.camOv : P.x) : hubOn() ? (HUB.choose && HUB.menu ? (HUB.stage === 'diff' || HUB.stage === 'out' ? HUB.menu.x : (HUB.menu.x + P.x) / 2) : P.x) : CX) - VW / 2));
     camX += (target - camX) * Math.min(1, dt * 6);
     if (pauseShown !== paused) pauseSync();
     render();
@@ -8175,7 +8364,8 @@ const ENC = [
   { n: 'Relics, Frozen Sea', b: 'Three relics are won from the ghosts of the frozen sea. Each one heals the lighthouse a little and helps you, but the sea notices.', lv: ["Dutchman's Hourglass: every day lasts 12 seconds longer.\n\nGhost Anchor: nets and glacier walls have 50% more health.\n\nPhantom Chart: each item a boat brings back has a 30% chance to be 1 more."], note: 'Every relic you hold makes each night a little harder: +6.7% health, +4% more monsters and +2% speed per relic, guardians included.' },
   { n: 'Resources', b: 'What you gather and what it is for.', lv: [Object.keys(RN).map(k => `${RN[k]}`).join(', ') + '.'], note: 'Salvage builds. Fish feeds. Seaweed becomes rope and sails. Pearls, iron and brass are for the finer buildings and for the Great Light. In the cold, fur, whale fat and smoked fish take their place.' },
   { n: 'Crew and castaways', b: 'Your crew is your economy. Idle crew haul goods and build.', lv: ['Castaways on rafts wait to be rescued. Row to them and the crew grows. A hungry crew leaves at dawn.'] },
-  { n: 'Nights', b: 'At night monsters swim in from the dark. Big ones appear only from night 11 and then a few per side, and the sea only grows truly fierce around night 14.', lv: ['Hold the line with nets and musket boats, and keep the lighthouse burning.'] }
+  { n: 'Nights', b: 'At night monsters swim in from the dark. Big ones appear only from night 11 and then a few per side, and the sea only grows truly fierce around night 14.', lv: ['Hold the line with nets and musket boats, and keep the lighthouse burning.'] },
+  { n: 'Developers hut', dev: 1, b: 'A small hut for the people who build the light. Open it and the developer tools unlock.', lv: ['Speed x2.5 and x3.5 buttons, and the resource and crew cheat that floats above your lighthouse. It stays unlocked on this device.'] }
 ];
 (function () {
   const enc = document.getElementById('enc'); if (!enc) return;
@@ -8185,7 +8375,7 @@ const ENC = [
     list.innerHTML = '';
     const open = e => !e.k || slots.some(s => s.kind === e.k && visible(s) && (e.t2 ? G.tier === 2 : G.tier === 1 || s.t1)); // only what you have been able to build
     if (!ENC[cur] || ENC[cur].g || !open(ENC[cur])) cur = Math.max(0, ENC.findIndex(x => !x.g && open(x)));
-    ENC.forEach((e, i) => { if (e.g) { let j = i + 1, any = false; while (j < ENC.length && !ENC[j].g) { if (open(ENC[j])) any = true; j++; } if (!any) return; } else if (!open(e)) return; const d = document.createElement('div'); if (e.g) { d.className = 'eg'; d.textContent = e.g; } else { d.className = 'ei' + (i === cur ? ' on' : ''); d.textContent = e.n; d.onclick = () => sel(i); } list.appendChild(d); });
+    ENC.forEach((e, i) => { if (e.g) { let j = i + 1, any = false; while (j < ENC.length && !ENC[j].g) { if (open(ENC[j])) any = true; j++; } if (!any) return; } else if (!open(e)) return; const d = document.createElement('div'); if (e.g) { d.className = 'eg'; d.textContent = e.g; } else { d.className = 'ei' + (i === cur ? ' on' : ''); d.textContent = e.n; d.onclick = () => { if (e.dev && !DEVHUT) { DEVHUT = true; try { localStorage.setItem('locke-devhut', '1'); } catch (er) {} devSpeedBtn(DEVSPD > 0, false); addText(P.x, 66, 'Developers hut: tools unlocked', K.gold); } sel(i); }; } list.appendChild(d); });
     const e = ENC[cur]; page.innerHTML = '';
     const h = document.createElement('h2'); h.textContent = e.n; page.appendChild(h);
     const p = document.createElement('p'); p.className = 'eb'; p.textContent = e.b; page.appendChild(p);
