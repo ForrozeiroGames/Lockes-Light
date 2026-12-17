@@ -214,7 +214,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v350</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v354</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -4737,8 +4737,8 @@ function ntAI(e, dt) {
   switch (t.ai) {
     case 'melee': adv(t.dmg); break;
     case 'galleon': {   // the wreck is no sitting duck: it sends swimmers out behind it every few seconds and hits hard
-      e.sw = (e.sw == null ? 2.5 : e.sw) - dt;
-      if (e.sw <= 0) { e.sw = 3 + Math.random() * 2; const o = { skin: e.skin, child: true }; ntSpawn('swimmer', e.x - d * 80, o); ntSpawn('swimmer', e.x - d * 60, o); e.lunge = 0.25; }
+      e.sw = (e.sw == null ? 3.1 : e.sw) - dt;
+      if (e.sw <= 0) { e.sw = 3.5 + Math.random() * 3; const o = { skin: e.skin, child: true }; ntSpawn('swimmer', e.x - d * 80, o); ntSpawn('swimmer', e.x - d * 60, o); e.lunge = 0.25; }
       adv(t.dmg); break;
     }
     case 'cabin':
@@ -5129,7 +5129,7 @@ function skWalk(n) {
   for (const c of n.childNodes) skWalk(c);
 }
 function skOn() {
-  if (SK) return; SK = { t0: 0 };
+  if (SK) return; if (typeof jpOff === 'function') jpOff(); SK = { t0: 0 };
   SKO.RN = Object.assign({}, RN); for (const k in RN) RN[k] = skT(RN[k]);
   SKO.nt = {}; for (const k in NT) { SKO.nt[k] = NT[k].n; if (SK_NAMES[k]) NT[k].n = SK_NAMES[k]; }
   SKO.ntk = {}; for (const k in NTK) SKO.ntk[k] = NTK[k].name; NTK.dark.name = 'Dust Flats'; NTK.frozen.name = 'Nuclear Winter'; NTK.burning.name = 'Burning World';
@@ -5647,11 +5647,11 @@ function duTextOff() {
   duCache.clear(); duUnwalk(document.body);
 }
 function duSyncText() { // Dutch wherever the flag says so (never under The Last Signal); otherwise English, with the Zuiderzee renames while its sprites are on
-  const want = typeof SK !== 'undefined' && SK ? null : duLang === 'nl' ? 'nl' : DU ? 'en' : null;
+  const want = (typeof SK !== 'undefined' && SK) || (typeof JP !== 'undefined' && JP) ? null : duLang === 'nl' ? 'nl' : DU ? 'en' : null;
   if (duTx !== want) { duTextOff(); if (want) duTextOn(want); }
 }
 function duOn() {
-  if (DU) return; if (typeof skOff === 'function') skOff(); DU = { t0: 0 };
+  if (DU) return; if (typeof skOff === 'function') skOff(); if (typeof jpOff === 'function') jpOff(); DU = { t0: 0 };
   DUO.spr = Object.assign({}, NT_SPR); Object.assign(NT_SPR, DUS);   // the Zuiderzee sprites
   duSyncText();
 }
@@ -6096,7 +6096,12 @@ function duHut(s) {
 function duNet(s) {
   const x = s.x, g = waterY, lv = s.lvl, h = SH.wall[lv], w = [0, 26, 34, 44][lv], L = duL(), snow = G.tier === 2;
   ctx.fillStyle = duC('#3a2c20', L); duPile(x - w / 2 + 1, g); duPile(x + w / 2 - 4, g);
-  if (lv === 3 && duStone(s)) { duR(x - w / 2, g - h, w, h - 2, duC(snow ? '#bfe0ec' : '#8a8e92', L)); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); for (let r = 1; r < 4; r++) { ctx.moveTo(x - w / 2, g - h + r * h / 4); ctx.lineTo(x + w / 2, g - h + r * h / 4); for (let xx = x - w / 2 + (r % 2) * 5; xx < x + w / 2; xx += 10) { ctx.moveTo(xx, g - h + (r - 1) * h / 4); ctx.lineTo(xx, g - h + r * h / 4); } } ctx.stroke(); for (let i = 0; i < 5; i++) duR(x - w / 2 + 1 + i * (w - 6) / 4, g - h - 4, 4.4, 4.4, duC(snow ? '#bfe0ec' : '#8a8e92', L)); if (duMax(s)) duMaxFlag(x, g - h - 4, 14); return; }
+  if (s.spec2 === 'chain') {   // deep chains: three heavy iron chains hang from the fence down towards the seabed, fading into the dark water
+    const nl = Math.min(11, Math.floor((duBedY(x) - g - 6) / 7)), cc = duC('#59616b', L); ctx.strokeStyle = cc; ctx.lineWidth = 1.5;
+    for (let j = 0; j < nl; j++) { ctx.globalAlpha = Math.max(0, 0.95 - j * 0.085); ctx.beginPath(); for (const cx2 of [x - w / 2 + 9, x, x + w / 2 - 9]) ctx.ellipse(cx2 + Math.sin(time * 0.9 + j * 0.6 + cx2) * 1.3, g + 6 + j * 7, j % 2 ? 0.9 : 1.7, 3.4, 0, 0, 7); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  if (lv === 3 && duStone(s)) { duR(x - w / 2, g - h, w, h - 2, duC(snow ? '#bfe0ec' : '#8a8e92', L)); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); for (let r = 1; r < 4; r++) { ctx.moveTo(x - w / 2, g - h + r * h / 4); ctx.lineTo(x + w / 2, g - h + r * h / 4); for (let xx = x - w / 2 + (r % 2) * 5; xx < x + w / 2; xx += 10) { ctx.moveTo(xx, g - h + (r - 1) * h / 4); ctx.lineTo(xx, g - h + r * h / 4); } } ctx.stroke(); for (let i = 0; i < 5; i++) duR(x - w / 2 + 1 + i * (w - 6) / 4, g - h - 4, 4.4, 4.4, duC(snow ? '#bfe0ec' : '#8a8e92', L)); if (duMax(s)) duMaxFlag(x, g - h - 4 - (s.spec3 === 'bunker' ? 18 : 0), 14); duNetExtras(s, x, g, h, w, lv, L); return; }
   duR(x - w / 2 - 2, g - 8, w + 4, 3, duC('#4a3a28', L)); // planked base
   if (lv === 3) duStoneCourse(x - w / 2, x + w / 2, g - 2, h * 0.42, L, 1);   // level 3: the oak fence gets a stone footing
   for (let i = 0; i < 3 + lv; i++) { const px = x - w / 2 + 2 + i * (w - 4) / (2 + lv); ctx.fillStyle = duC(i % 2 ? '#4a3a2a' : '#5a4630', L); ctx.fillRect(px - 1.7, g - h, 3.4, h - 6); duP(duC('#5a4630', L), [px - 1.7, g - h, px, g - h - 4 - lv, px + 1.7, g - h]); } // sharpened oak piles
@@ -6104,6 +6109,19 @@ function duNet(s) {
   if (lv >= 2) { ctx.fillStyle = duC(snow ? '#b4dbe8' : '#5a5f66', L); for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x - w / 2 - 2 + i * (w + 4) / 5, g - 5); ctx.lineTo(x - w / 2 + 1 + i * (w + 4) / 5, g - 11); ctx.lineTo(x - w / 2 + 6 + i * (w + 4) / 5, g - 5); ctx.fill(); } } // basalt blocks along the foot
   if (snow) duR(x - w / 2, g - h - 5, w, 2, 'rgba(244,250,252,0.85)');
   if (lv === 3 && duMax(s)) duMaxFlag(x, g - h - 4, 14);
+  duNetExtras(s, x, g, h, w, lv, L);
+}
+function duNetExtras(s, x, g, h, w, lv, L) {   // what the fence carries: lanterns, the bunker, the side platforms and the net harpooners
+  if (s.lamp) {   // a lantern on two of the fence piles (it lights the water in front of the fence)
+    const st = lv === 3 && duStone(s), n = 3 + lv, tp = st ? g - h - 4 : g - h - 4 - lv, dk = 1 - L; ctx.fillStyle = K.lamp;
+    for (const idx of s.spec3 === 'bunker' ? [-1, 1] : st ? [1, 3] : [1, n - 2]) { const px = s.spec3 === 'bunker' ? x + idx * 14.5 : st ? x - w / 2 + 1 + idx * (w - 6) / 4 + 2.2 : x - w / 2 + 2 + idx * (w - 4) / (2 + lv); duR(px - 2.8, tp - 7.5, 5.6, 7.5, duC('#2a2622', L)); duR(px - 1.6, tp - 6.2, 3.2, 5, K.lamp); duR(px - 3.2, tp - 8.6, 6.4, 1.4, duC('#2a2622', L)); if (dk > 0.05) { ctx.globalAlpha = 0.3 * dk; ctx.beginPath(); ctx.arc(px, tp - 3.7, 8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
+  }
+  const bunk = s.spec3 === 'bunker', top = g - h - 1;
+  if (bunk) {   // the bunker: a squat brick blockhouse with a stone roof and a firing slit on the fence; the man inside looks out through the slit
+    duR(x - 10, top - 14, 20, 14, duC('#7a3a2a', L)); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let r = 1; r < 4; r++) { ctx.moveTo(x - 10, top - 14 + r * 3.5); ctx.lineTo(x + 10, top - 14 + r * 3.5); } ctx.stroke();
+    duR(x - 12, top - 17.5, 24, 3.5, duC('#5a5f66', L)); duR(x - 7, top - 10, 14, 3.4, '#12161a');
+    if (s.bm) { ctx.fillStyle = duC('#d2a98a', L); ctx.beginPath(); ctx.arc(x, top - 8.2, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = duC('#6a7078', L); ctx.beginPath(); ctx.arc(x, top - 8.9, 2.4, Math.PI, 0); ctx.fill(); }
+  }
   const out = s.side || 1, xs = x - w / 2;
   if (s.spec === 'plat') for (const sd of [-1, 1]) {   // a platform on piles at each side of the fence, for the third and fourth harpooner
     const bx = x + sd * (w / 2 + 22), by = g - h + 4;
@@ -6569,12 +6587,1091 @@ duWrap2('ntDrawWrap', duWrap); duWrap2('drawSites', duSites); duWrap2('drawReef'
   nl.addEventListener('click', () => set('nl')); uk.addEventListener('click', () => set('en'));
   w.append(nl, uk); enc.appendChild(w); paint();
 })();
+/* =====================================================================
+   SKIN PACK: GENKAI  (Feudal Japan: a tōdai on the shore of the Genkai Sea, the drowned armada of the Mongol invasions,
+   Korean turtle ships, pirates and the ghosts of the Southern Seas)
+   Fully separate from the lighthouse game, from The Zuiderzee AND from The Last Signal. Everything below runs ONLY while JP is set.
+   When JP is null every wrapper calls whatever was installed before (another pack's own guard, or the lighthouse game).
+   Mechanics are shared; only art, names, resources and enemies change. Nothing in here touches the other packs' state.
+   ===================================================================== */
+let JP = null, jpPick = false;
+const JPO = {};
+const JP_NAMES = {   // Japanese names (mode 'ja')
+  swimmer: '溺れた兵', rowboat: '高麗の漕ぎ手', cabin: '若き斥候', cutlass: '蒙古の剣士', musket: '蒙古の弓船', surgeon: '巫師',
+  longboat: '上陸船', sloop: '幽霊ジャンク', brigC: '震天雷船', brigR: '亀甲船', fire: '火船',
+  galleon: '元軍の難破船 (守護者)', mother: '大汗の御座船 (守護者)', frigate: '女真の氷船 (守護者)', barque: '巫師の艀 (守護者)', flag: '板屋船の旗艦 (守護者)'
+};
+const JP_RN_EN = { c: 'mon', s: 'driftwood', f: 'sardines', w: 'nori', r: 'hemp', l: 'cotton', p: 'pearls', i: 'iron', b: 'bronze', h: 'harpoons', d: 'bamboo', v: 'sealskin', t: 'whale oil', m: 'katsuo' };
+const JP_RN = { c: '文', s: '流木', f: '鰯', w: '海苔', r: '麻', l: '木綿', p: '真珠', i: '鉄', b: '青銅', h: '銛', d: '竹', v: '海豹皮', t: '鯨油', m: '鰹節' };
+const JP_DICT = [ // longest phrases first: English text -> Japanese
+  ["Admiral's Flagship", '板屋船の旗艦'], ['Drowned Swimmer', '溺れた兵'], ['Rowboat Sailor', '高麗の漕ぎ手'], ['Cabin Boy', '若き斥候'], ['Cutlass Sailor', '蒙古の剣士'],
+  ['Boarding Longboat', '上陸船'], ['Ghost Sloop', '幽霊ジャンク'], ['Cannon Brig', '震天雷船'], ['Ram Brig', '亀甲船'], ['Fire Ship', '火船'], ['Musket Boat', '蒙古の弓船'],
+  ['Rotting Galleon', '元軍の難破船'], ['Mothership', '大汗の御座船'], ['Frozen Frigate', '女真の氷船'], ["Chaplain's Barque", '巫師の艀'],
+  ['Light of Locke', '玄界の灯台'], ['Drowned Fleet', '沈んだ艦隊'], ['Frozen Sea', '蝦夷の氷海'], ['Burning Sea', '不知火の海'], ['Dark Sea', '玄界灘'],
+  ['Musket boat', '鉄砲船'], ['Diver hut', '海女小屋'], ['Harpooner hut', '銛師の家'], ['Fishing hut', '漁師の家'], ['Salvage hut', '拾い小屋'], ['Seaweed farm', '海苔畑'], ['Woodcutter', '木こり'], ['Smokehouse', '燻製小屋'], ['Longhouse', '兵舎'],
+  ['Musketeers', '鉄砲足軽'], ['Musketeer', '鉄砲足軽'], ['Cannoneers', '大筒衆'], ['Cannoneer', '大筒衆'], ['Swordsmen', '侍'], ['Swordsman', '侍'],
+  ['Seal hunter', '海豹猟師'], ['Polar diver', '氷海の海女'], ['Harpoon boat', '捕鯨船'], ['Glacier wall', '氷の柵'], ['Flying Dutchman', '幽霊船'],
+  ['Wintering ship', '越冬船'], ['Sleeping ship', '宿船'], ['Ruin raider', '難破船荒らし'], ['Explorer ship', '探検船'], ['Whale-oil forge', '鯨油工房'],
+  ['Winter academy', '冬の学問所'], ['Whale oil', '鯨油'], ['whale fat', '鯨油'], ['Whale fat', '鯨油'], ['smoked fish', '鰹節'], ['Smoked fish', '鰹節'],
+  ['Lighthouse', '灯台'], ['Whaler', '捕鯨師'], ['Harpooner', '銛師'], ['Shipwright', '船大工'], ['Shipyard', '造船所'], ['Warehouse', '蔵'], ['Admiralty', '水軍の砦'],
+  ['Gunnery', '砲台'], ['Academy', '学問所'], ['Workshop', '工房'], ['Spinner', '紡ぎ屋'], ['Tanner', '皮なめし'], ['Nets', '竹垣'], ['Net', '竹垣'],
+  ['Seaweed', '海苔'], ['Salvage', '流木'], ['Coins', '文'], ['Coin', '文'], ['Fish', '鰯'], ['Sails', '帆布'], ['Pearls', '真珠'], ['Pearl', '真珠'],
+  ['Brass', '青銅'], ['Fur', '海豹皮'], ['Sailors', '船乗り'], ['Sailor', '船乗り'], ['Boats', '舟'], ['Boat', '舟'], ['Ships', '船'], ['Ship', '船']
+];
+// English names of the pack (what the game shows in English while the Genkai sprites are on)
+const JP_DICT_EN = [
+  ["Admiral's Flagship", 'Itaya Flagship'], ['Drowned Swimmer', 'Drowned Soldier'], ['Rowboat Sailor', 'Goryeo Rower'], ['Cabin Boy', 'Young Scout'], ['Cutlass Sailor', 'Mongol Swordsman'],
+  ['Boarding Longboat', 'Landing Barge'], ['Ghost Sloop', 'Ghost Junk'], ['Cannon Brig', 'Thunder-bomb Junk'], ['Ram Brig', 'Turtle Ship'], ['Fire Ship', 'Fire Raft'], ['Musket Boat', 'Mongol Archer Boat'],
+  ['Rotting Galleon', 'Wrecked Yuan Junk'], ['Mothership', 'Khan\u2019s Barge'], ['Frozen Frigate', 'Jurchen Ice Junk'], ["Chaplain's Barque", "Shaman's Barge"],
+  ['Light of Locke', 'Light of Genkai'], ['Drowned Fleet', 'Drowned Armada'], ['Frozen Sea', 'Ezo Ice Sea'], ['Burning Sea', 'Shiranui Sea'], ['Dark Sea', 'Genkai Sea'],
+  ['Musket boat', 'Sekibune'], ['Diver hut', "Ama Divers' Hut"], ['Harpooner hut', "Harpooner's House"], ['Fishing hut', "Fisher's House"], ['Salvage hut', "Beachcomber's Hut"], ['Seaweed farm', 'Nori Farm'], ['Smokehouse', 'Katsuo Smokehouse'], ['Longhouse', 'Barracks'],
+  ['Musketeers', 'Ashigaru Gunners'], ['Musketeer', 'Ashigaru Gunner'], ['Cannoneers', 'Ōzutsu Crew'], ['Cannoneer', 'Ōzutsu Gunner'], ['Swordsmen', 'Samurai'], ['Swordsman', 'Samurai'],
+  ['Seal hunter', 'Seal Hunter'], ['Polar diver', 'Ice Ama'], ['Harpoon boat', 'Whaling Boat'], ['Glacier wall', 'Ice Palisade'], ['Flying Dutchman', 'Funayūrei'],
+  ['Wintering ship', 'Winter Ship'], ['Sleeping ship', 'Lodging Ship'], ['Ruin raider', 'Wreck Raider'], ['Explorer ship', 'Explorer'], ['Whale-oil forge', 'Oil Works'], ['Winter academy', 'Winter Dojo'],
+  ['Lighthouse', 'Tōdai'], ['Warehouse', 'Kura'], ['Admiralty', 'Suigun Fort'], ['Gunnery', 'Battery'], ['Academy', 'Dojo'], ['Spinner', 'Hemp Spinner'], ['Tanner', 'Tannery'],
+  ['Nets', 'Bamboo Fences'], ['Net', 'Bamboo Fence'], ['Seaweed', 'Nori'], ['Salvage', 'Driftwood'], ['Coins', 'Mon'], ['Coin', 'Mon'], ['Sails', 'Cotton'], ['Sail', 'Cotton'], ['Rods', 'Bamboo']];
+function jpBuildRx(d, full) { const rx = [], low = s => s.charAt(0).toLowerCase() + s.slice(1), lw = b => full ? b.toLowerCase() : low(b);
+  for (const [a, b] of d) { rx.push([new RegExp('\\b' + a.replace(/[-]/g, '\\-') + '\\b', 'g'), b]); if (a.charAt(0) !== low(a).charAt(0)) rx.push([new RegExp('\\b' + low(a).replace(/[-]/g, '\\-') + '\\b', 'g'), lw(b)]); }
+  if (full) { const pl = []; for (const [a, b] of d) { if (/s$/.test(a)) continue; pl.push([new RegExp('\\b' + a.replace(/[-]/g, '\\-') + 's\\b', 'g'), b + 's'], [new RegExp('\\b' + low(a).replace(/[-]/g, '\\-') + 's\\b', 'g'), lw(b) + 's']); } return rx.concat(pl); }
+  return rx; }
+const JP_RX = jpBuildRx(JP_DICT), JP_RX_EN = jpBuildRx(JP_DICT_EN, true);
+const jpCache = new Map();
+function jpT(s) {
+  if (typeof s !== 'string' || !s) return s;
+  let r = jpCache.get(s); if (r !== undefined) return r;
+  r = s; for (const [rx, b] of (jpTx === 'en' ? JP_RX_EN : JP_RX)) r = r.replace(rx, b);
+  if (jpCache.size > 4000) jpCache.clear(); jpCache.set(s, r); return r;
+}
+let jpObs = null;
+const jpTxt = new WeakMap();   // text nodes that were translated: the original and its translation, so they can be put back
+function jpUnwalk(n) {
+  if (n.nodeType === 3) { const r = jpTxt.get(n); if (r && n.nodeValue === r.t) n.nodeValue = r.o; jpTxt.delete(n); return; }
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  for (const c of n.childNodes) jpUnwalk(c);
+}
+function jpWalk(n) {
+  if (n.nodeType === 3) { const o = n.nodeValue, r0 = jpTxt.get(n); if (r0 && o === r0.t) return; const v = jpT(o); if (v !== o) { jpTxt.set(n, { o, t: v }); n.nodeValue = v; } return; }
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  for (const c of n.childNodes) jpWalk(c);
+}
+let jpLang = 'en', jpTx = false;
+try { if (localStorage.getItem('locke-lang-jp') === 'ja') jpLang = 'ja'; } catch (e) {}
+function jpTextOn(mode) { // mode 'ja': names and texts in Japanese; mode 'en': English with the Genkai renames. Canvas and pages alike.
+  if (jpTx) return; jpTx = mode;
+  JPO.RN = Object.assign({}, RN); const rn = mode === 'ja' ? JP_RN : JP_RN_EN; for (const k in rn) RN[k] = rn[k];
+  JPO.nt = {}; JPO.ntk = {};
+  if (mode === 'ja') {
+    for (const k in NT) { JPO.nt[k] = NT[k].n; if (JP_NAMES[k]) NT[k].n = JP_NAMES[k]; }
+    for (const k in NTK) JPO.ntk[k] = NTK[k].name; NTK.dark.name = '玄界灘'; NTK.frozen.name = '蝦夷の氷海'; NTK.burning.name = '不知火の海';
+  } else {
+    for (const k in NTK) JPO.ntk[k] = NTK[k].name; NTK.dark.name = 'Genkai Sea'; NTK.frozen.name = 'Ezo Ice Sea'; NTK.burning.name = 'Shiranui Sea';
+  }
+  jpCache.clear();
+  const ft = ctx.fillText, st = ctx.strokeText, mt = ctx.measureText;
+  ctx.fillText = function (t, ...a) { return ft.call(this, jpT(t), ...a); };
+  ctx.strokeText = function (t, ...a) { return st.call(this, jpT(t), ...a); };
+  ctx.measureText = function (t) { return mt.call(this, jpT(t)); };
+  jpWalk(document.body);
+  jpObs = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') jpWalk(m.target); else for (const n of m.addedNodes) jpWalk(n); } });
+  jpObs.observe(document.body, { subtree: true, childList: true, characterData: true });
+}
+function jpTextOff() {
+  if (!jpTx) return; jpTx = false;
+  if (jpObs) { jpObs.disconnect(); jpObs = null; }
+  delete ctx.fillText; delete ctx.strokeText; delete ctx.measureText;
+  for (const k in JPO.RN) RN[k] = JPO.RN[k];
+  for (const k in JPO.nt) NT[k].n = JPO.nt[k];
+  for (const k in JPO.ntk) NTK[k].name = JPO.ntk[k];
+  jpCache.clear(); jpUnwalk(document.body);
+}
+function jpSyncText() { // only while the Genkai flag is set: Japanese if chosen, else English with the Genkai names
+  const want = !JP ? null : jpLang === 'ja' ? 'ja' : 'en';
+  if (jpTx !== want) { jpTextOff(); if (want) jpTextOn(want); }
+}
+function jpOn() {
+  if (JP) return; JP = { t0: 0 };   // set first: the other packs' text systems see it and stand down
+  if (typeof duOff === 'function') duOff(); if (typeof skOff === 'function') skOff();
+  JPO.spr = Object.assign({}, NT_SPR); Object.assign(NT_SPR, JPS);   // the Genkai sprites
+  jpSyncText(); if (window.jpFlags) jpFlags();
+}
+function jpOff() {
+  if (!JP) { jpSyncText(); return; } JP = null;
+  Object.assign(NT_SPR, JPO.spr);
+  jpSyncText(); if (window.jpFlags) jpFlags();
+}
+
+/* ---------- little drawing helpers ---------- */
+let jpObjL = null, jpDk = 0;   // per-object lighting: a building near a light uses a brighter L, an unlit one at night is a little darker still
+const jpL = () => (jpObjL != null ? jpObjL : G.started ? light() : 1);
+const jpC = (c, L) => mix(mix(c, '#0a0c18', 0.62 + jpDk), c, L);        // a day colour, dimmed at night
+const jpR = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+function jpP(c, pts) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
+const jpTier = () => G.t3 ? 3 : G.tier === 2 ? 2 : 1;
+const jpLit = () => mix('#6a6a60', '#ffc860', 0.2 + (G.phase === 'night' ? 0.75 : 0));
+const JPC = { brick: '#a8794a', brickD: '#7e5733', tile: '#3d4247', slate: '#2c3036', white: '#ece6d4', green: '#3f6a4a', tar: '#2b2420', plank: '#b08652', sail: '#d8c9a0', red: '#c8321e', blue: '#26406e', orange: '#d98a1c', thatch: '#b89c5c', lacquer: '#b02a1a', gold: '#d8b248' };
+function jpFlag(x, y, w, h, ph) { jpWind(x, () => jpFlag0(x, y, w, h, ph)); }
+function jpWind(x, f) { const m = ctx.getTransform(); ctx.save(); if (m.a < 0) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); } f(); ctx.restore(); }   // every flag streams the way the clouds drift (to the right), whatever way its ship or man is facing
+function jpFlag0(x, y, w, h, ph) { // a small nobori-style banner: white cloth with a red sun disc (hinomaru); a pole-side rope loop
+  const f = i => Math.sin(time * 4 + i * 0.8 + (ph || 0)) * 0.9;
+  ctx.fillStyle = '#f2eee0'; ctx.beginPath(); ctx.moveTo(x, y); for (let i = 1; i <= 4; i++) ctx.lineTo(x + w * i / 4, y + f(i)); for (let i = 4; i >= 0; i--) ctx.lineTo(x + w * i / 4, y + h + f(i)); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = JPC.red; ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.5 + f(2) * 0.8, Math.min(w, h * 1.8) * 0.26, 0, 7); ctx.fill();
+}
+function jpMan(x, y, o, d, flash) { // a little Japanese figure: o.hat 'hoed' (conical straw kasa) | 'pet' (eboshi cap) | 'muts' (hachimaki headband + topknot) | 'helm' (kabuto helmet) | 'bare'; d = facing; flash = muzzle flash
+  const coat = o.coat || '#2e4a7a', skin = o.skin || '#d2a98a';
+  ctx.fillStyle = coat; ctx.fillRect(x - 2.6, y - 9, 5.2, 9);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x - 2.6, y - 9, 1.2, 9); ctx.fillStyle = coat; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.lineTo(x, y - 6.2); ctx.lineTo(x + 2.6, y - 9); ctx.lineTo(x + 0.7, y - 9); ctx.lineTo(x, y - 7.6); ctx.lineTo(x - 0.7, y - 9); ctx.closePath(); ctx.fill();   // the crossed collar of a kimono
+  ctx.fillStyle = o.obi || '#e6dcc2'; ctx.fillRect(x - 2.7, y - 4.6, 5.4, 1.5);   // the obi
+  if (o.sash) { ctx.strokeStyle = JPC.red; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 3); ctx.stroke(); }
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
+  const h = o.hat || 'pet', hc = o.hc || '#1a1a20';
+  if (h === 'hoed') { ctx.fillStyle = '#c9ae6a'; ctx.beginPath(); ctx.moveTo(x - 6.4, y - 13.2); ctx.lineTo(x, y - 19.6); ctx.lineTo(x + 6.4, y - 13.2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#8a7240'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x - 3.2, y - 16.4); ctx.lineTo(x + 3.2, y - 16.4); ctx.moveTo(x - 4.8, y - 14.8); ctx.lineTo(x + 4.8, y - 14.8); ctx.stroke(); }
+  else if (h === 'pet') { ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.2, y - 13.4, 6.4, 1); ctx.fillRect(x - 1.2, y - 18.6, 2.4, 3); ctx.fillRect(x - d * 3.6 - 0.5, y - 13.2, 1, 3.4); }   // an eboshi: a tall soft cap with a tail
+  else if (h === 'muts') { ctx.fillStyle = '#1c1a1c'; ctx.beginPath(); ctx.arc(x, y - 13.4, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 0.9, y - 18.2, 1.8, 2.6); ctx.fillStyle = '#efe9da'; ctx.fillRect(x - 3.2, y - 13.8, 6.4, 1.5); ctx.fillRect(x - d * 3.4 - 0.6, y - 13.4, 1.2, 3); }   // a topknot and a white hachimaki
+  else if (h === 'mong') { ctx.fillStyle = '#5a5e66'; ctx.beginPath(); ctx.moveTo(x - 3.6, y - 13.2); ctx.lineTo(x - 0.6, y - 18.8); ctx.lineTo(x + 0.6, y - 18.8); ctx.lineTo(x + 3.6, y - 13.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#4a3a2c'; ctx.fillRect(x - 4.2, y - 13.8, 8.4, 2); ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3.8, y - 12); ctx.lineTo(x - 4.4, y - 7.6); ctx.moveTo(x + 3.8, y - 12); ctx.lineTo(x + 4.4, y - 7.6); ctx.stroke(); }   // a Yuan iron cap with a fur rim and braids
+  else if (h === 'shaman') { ctx.fillStyle = '#18141c'; ctx.beginPath(); ctx.moveTo(x - 3.2, y - 13.4); ctx.lineTo(x - 2.4, y - 20.4); ctx.lineTo(x + 2.4, y - 20.4); ctx.lineTo(x + 3.2, y - 13.4); ctx.closePath(); ctx.fill(); ctx.fillStyle = JPC.red; ctx.fillRect(x - 3, y - 16.2, 6, 1.2); }   // a tall dark cap with a red band
+  else if (h === 'helm') { ctx.fillStyle = '#4a4e56'; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.5, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#2c2e34'; ctx.beginPath(); ctx.moveTo(x - 6, y - 10.8); ctx.lineTo(x - 3.4, y - 13.4); ctx.lineTo(x + 3.4, y - 13.4); ctx.lineTo(x + 6, y - 10.8); ctx.lineTo(x + 4.2, y - 10.4); ctx.lineTo(x - 4.2, y - 10.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = JPC.gold; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 16.2); ctx.lineTo(x - 5.4, y - 20.6); ctx.moveTo(x + 2.6, y - 16.2); ctx.lineTo(x + 5.4, y - 20.6); ctx.stroke(); }   // a kabuto with its shikoro neck-guard and crescent horns
+  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); jpFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
+  if (o.musket) { // a proper musket: wooden stock, lock with hammer, plain steel barrel and a front sight, a hand on the fore-end
+    const L = o.len || 13, bx = x - d * 4.6, by = y - 3.8, mx = x + d * 3.2, my = y - 6.4, tx = x + d * L, ty = y - 6.4 - (L - 3.2) * 0.2;
+    ctx.lineCap = 'butt'; ctx.strokeStyle = '#7a4e2a'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.stroke(); ctx.strokeStyle = '#4a2c16'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(bx, by + 1.2); ctx.lineTo(mx, my + 1.1); ctx.stroke();
+    ctx.strokeStyle = '#6a7076'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke(); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(mx, my + 0.9); ctx.lineTo(tx, ty + 0.9); ctx.stroke();
+    ctx.fillStyle = '#2a2e34'; for (const u of [0.5]) ctx.fillRect(mx + (tx - mx) * u - 0.6, my + (ty - my) * u - 1.1, 1.2, 2.2);
+    ctx.fillStyle = '#2a2e34'; ctx.fillRect(mx - d * 3.2 - 0.6, my - 2.6, 1.2, 2.2);
+    ctx.fillStyle = '#2a2e34'; ctx.fillRect(tx - 0.4, ty - 2.4, 0.9, 1.4);
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x + d * 5.2, y - 6.5 - 0.5, 1.5, 0, 7); ctx.fill(); ctx.lineCap = 'round';
+    if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8); ctx.beginPath(); ctx.arc(tx + d * 3, ty, 3.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  if (o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8; ctx.strokeStyle = '#3a2418'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - 7); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + 7); ctx.stroke(); ctx.strokeStyle = '#d8d0b8'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - 7); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + 7); ctx.stroke();
+    ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt'; }   // a recurved composite bow
+  if (o.pipe) { ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x + d * 2.6, y - 11.4, d * 3, 1); ctx.fillRect(x + d * 5.4, y - 12.6, 1.6, 2.2); }
+  if (o.gun) { ctx.strokeStyle = '#1d1a18'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - d * 3, y - 5); ctx.lineTo(x + d * (o.len || 13), y - 7.2); ctx.stroke(); ctx.strokeStyle = '#7a5a38'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - d * 3.6, y - 4.8); ctx.lineTo(x + d * 2, y - 5.8); ctx.stroke();
+    if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8); ctx.beginPath(); ctx.arc(x + d * ((o.len || 13) + 3), y - 7.2, 3.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
+}
+function jpHull(c, hw, h, o) { // a Japanese wooden hull (wasen / sekibune): sheer lifting to a long upswept stem, a flat transom stern, bare cypress planking and a painted vermilion band. o.col / o.colD tint the wood, o.stripe the band
+  o = o || {}; const bow = o.bow == null ? 1.18 : o.bow, st = o.stern == null ? 1.04 : o.stern, wood = k => o.raw ? k : mix(k, '#9a6a3a', 0.5);
+  const col = wood(o.col || JPC.tar), colD = wood(o.colD || '#14100c');
+  c.fillStyle = col; c.beginPath(); c.moveTo(-hw, -h * st); c.lineTo(-hw * 0.96, -h * 0.82); c.quadraticCurveTo(-hw * 0.2, -h * 0.72, hw * 0.52, -h * 0.84); c.quadraticCurveTo(hw * 0.92, -h * 0.98, hw * 1.04, -h * (bow + 0.1));
+  c.lineTo(hw * 0.98, -h * (bow + 0.1)); c.quadraticCurveTo(hw * 0.9, -h * 0.3, hw * 0.34, 3); c.lineTo(-hw * 0.56, 3); c.quadraticCurveTo(-hw * 0.9, 1, -hw, -h * 0.1); c.closePath(); c.fill();
+  c.fillStyle = colD; c.beginPath(); c.moveTo(-hw * 0.94, -h * 0.26); c.quadraticCurveTo(0, -h * 0.1, hw * 0.78, -h * 0.34); c.lineTo(hw * 0.34, 3); c.lineTo(-hw * 0.56, 3); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = 0.6; c.beginPath(); for (let k = 1; k < 3; k++) { const f = k / 3; c.moveTo(-hw * 0.94, -h * (0.82 - f * 0.5)); c.quadraticCurveTo(0, -h * (0.7 - f * 0.55), hw * (0.9 - f * 0.2), -h * (0.9 - f * 0.55)); } c.stroke();   // plank seams
+  const sc = o.stripe || JPC.red; c.strokeStyle = o.stripe && o.stripe !== '#e9e4d4' ? sc : JPC.red; c.lineWidth = Math.max(1, h * 0.1); c.beginPath(); c.moveTo(-hw * 0.96, -h * st + h * 0.16); c.quadraticCurveTo(-hw * 0.2, -h * 0.6, hw * 0.55, -h * 0.74); c.quadraticCurveTo(hw * 0.92, -h * 0.88, hw * 1.0, -h * bow + h * 0.04); c.stroke();
+  c.fillStyle = col; c.fillRect(-hw * 1.03, -h * st - 1.6, 2.2, 2.6);   // the high transom post
+}
+function jpLee(c, x, y, len, ang, col) { c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = col; c.beginPath(); c.ellipse(0, len * 0.5, len * 0.2, len * 0.5, 0, 0, 7); c.fill(); c.restore(); } // a leeboard, the fish-shaped board hung over the side
+function jpSailP(c, pts, col, alpha, torn) { c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.fillStyle = col; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); c.restore(); }
+
+/* ---------- the sky: the real sky stays (stars, sun, weather); big Dutch clouds and gulls are painted over it ---------- */
+function jpSky(L) {
+  JPO.drawSky(L);
+  const t = jpTier(), n = 5;
+  for (let i = 0; i < n; i++) {
+    const sp = 7 + hsh(i * 2.1) * 8, cx = (((hsh(i * 9.7) * (VW + 500) + time * sp - camX * 0.04) % (VW + 500)) + (VW + 500)) % (VW + 500) - 250, cy = 26 + hsh(i * 4.3) * waterY * 0.42, sc = 0.8 + hsh(i * 6.1) * 0.9;
+    const top = t === 3 ? mix('#3a1c18', '#a85a3c', L) : mix('#1a2236', t === 2 ? '#f1f6f8' : '#f3eee2', L), base = t === 3 ? mix('#1c0a08', '#5a2a20', L) : mix('#10162a', t === 2 ? '#a9bcc8' : '#aeb3b8', L);
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.globalAlpha = t === 3 ? 0.7 : 0.82;
+    ctx.fillStyle = base; ctx.beginPath(); ctx.moveTo(-96, 3); ctx.quadraticCurveTo(-60, -5, -20, -3); ctx.quadraticCurveTo(30, -8, 70, -2); ctx.quadraticCurveTo(90, 0, 98, 4); ctx.lineTo(-96, 6); ctx.closePath(); ctx.fill();   // a long flat band of mist, as in an ukiyo-e print
+    ctx.fillStyle = top; ctx.beginPath(); ctx.moveTo(-70, -4); ctx.quadraticCurveTo(-30, -14, 10, -9); ctx.quadraticCurveTo(46, -12, 72, -5); ctx.lineTo(60, -1); ctx.quadraticCurveTo(20, -5, -20, -2); ctx.quadraticCurveTo(-48, -3, -70, -4); ctx.fill();
+    if (t !== 3) { ctx.globalAlpha = 0.5; ctx.fillStyle = mix('#1a2236', '#e8c878', L); ctx.fillRect(-60, 5, 120, 1.2); }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  if (L > 0.45 && t !== 3) { ctx.fillStyle = '#f5f2ea'; ctx.strokeStyle = '#f5f2ea'; ctx.lineWidth = 1.3; // sea birds
+    for (let i = 0; i < 5; i++) { const gx = ((time * (14 + i * 3) + i * 230 - camX * 0.1) % (VW + 100) + VW + 100) % (VW + 100) - 50, gy = 40 + hsh(i * 3.3) * waterY * 0.35 + Math.sin(time * 0.7 + i) * 6, fl = Math.sin(time * 6 + i * 2) * 3; ctx.beginPath(); ctx.moveTo(gx - 6, gy - fl); ctx.quadraticCurveTo(gx - 2, gy - 3, gx, gy); ctx.quadraticCurveTo(gx + 2, gy - 3, gx + 6, gy - fl); ctx.stroke(); } }
+}
+
+/* ---------- the far shore: dikes, windmills, church spires, gabled villages and brown sails ---------- */
+function jpMill(x, y, s, L, body, rot) { // a five-storey pagoda (gojū-no-tō): stacked tiers of swept eaves narrowing to a spire (rot unused)
+  const n = 5, th = 6.4 * s; ctx.fillStyle = jpC(body, L);
+  for (let k = 0; k < n; k++) { const yy = y - k * th, w = (11 - k * 1.5) * s;
+    ctx.fillRect(x - w * 0.62, yy - th, w * 1.24, th);
+    jpP(jpC(mix(body, '#000', 0.2), L), [x - w - 2.4 * s, yy - th + 1.4 * s, x - w + 1.2 * s, yy - th - 0.2 * s, x + w - 1.2 * s, yy - th - 0.2 * s, x + w + 2.4 * s, yy - th + 1.4 * s, x + w - 1, yy - th + 0.4, x - w + 1, yy - th + 0.4]); }
+  ctx.strokeStyle = jpC(body, L); ctx.lineWidth = Math.max(0.8, 1 * s); ctx.beginPath(); ctx.moveTo(x, y - n * th); ctx.lineTo(x, y - n * th - 11 * s); ctx.stroke();
+  for (let k = 0; k < 4; k++) ctx.fillRect(x - 2 * s + k * 0.2, y - n * th - (3 + k * 2) * s, 4 * s - k * 0.4, 0.9 * s);
+}
+function jpFuji(x, y, sc, L, col, snow) { // Mount Fuji: a long, quiet cone with a snow cap, mid-distance haze
+  const w = 150 * sc, h = 78 * sc; jpP(jpC(col, L), [x - w, y, x - w * 0.42, y - h * 0.5, x - w * 0.1, y - h * 0.92, x - w * 0.045, y - h, x + w * 0.045, y - h, x + w * 0.1, y - h * 0.92, x + w * 0.44, y - h * 0.5, x + w, y]);
+  if (snow) { ctx.fillStyle = jpC('#f2f0ea', L); ctx.beginPath(); ctx.moveTo(x - w * 0.1, y - h * 0.92); ctx.lineTo(x - w * 0.045, y - h); ctx.lineTo(x + w * 0.045, y - h); ctx.lineTo(x + w * 0.1, y - h * 0.92); ctx.lineTo(x + w * 0.2, y - h * 0.72); ctx.lineTo(x + w * 0.1, y - h * 0.76); ctx.lineTo(x + w * 0.04, y - h * 0.66); ctx.lineTo(x - w * 0.04, y - h * 0.78); ctx.lineTo(x - w * 0.12, y - h * 0.68); ctx.lineTo(x - w * 0.2, y - h * 0.74); ctx.closePath(); ctx.fill(); }
+}
+function jpPine(x, y, s, col) { // a windswept coastal pine: bent trunk and flat cloud-like needle pads
+  ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 3 * s, y - 9 * s, x + 2 * s, y - 16 * s); ctx.stroke();
+  ctx.fillStyle = col; for (const [dx, dy, w] of [[-6, -11, 6], [4, -15, 7], [-1, -19, 6]]) { ctx.beginPath(); ctx.ellipse(x + dx * s, y + dy * s, w * s, 2.1 * s, 0, 0, 7); ctx.fill(); }
+}
+function jpIsles(f, base, amp, color) {
+  const far = f < 0.35, L = jpL(), off = camX * f, t = jpTier();
+  const dY = sx => base - amp * 0.16 * (1 + Math.sin((sx + off) * 0.011 + f * 7) * 0.5) - (far ? 2 : 4);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, base + 30);
+  for (let x = 0; x <= VW + 8; x += 8) ctx.lineTo(x, dY(x));
+  ctx.lineTo(VW + 8, base + 30); ctx.closePath(); ctx.fill();
+  const dk = mix(color, '#05070d', far ? 0.2 : 0.34), sc = far ? 0.62 : 1.0, step = far ? 190 : 140, i0 = Math.floor(off / step) - 1, win = L < 0.65, nt = G.day || 0;
+  for (let i = i0; i < i0 + VW / step + 3; i++) {
+    const r = hsh(i * 3.7 + f * 11), x = i * step + r * step * 0.5 - off, y = dY(x) + 2;
+    if (x < -150 || x > VW + 150) continue;
+    ctx.fillStyle = dk;
+    if (r < 0.16) jpMill(x, y, sc * (0.9 + hsh(i) * 0.3), 1, mix(dk, '#6a3a30', far ? 0.1 : 0.2), 0);   // a pagoda
+    else if (r < 0.3 && far) jpFuji(x, y + 3, 0.5 + hsh(i * 2.2) * 0.3, 1, mix(dk, '#4a5a78', 0.35), t !== 3);   // Fuji-like cones, only in the far layer
+    else if (r < 0.42) { // a torii at the water's edge, with a small shrine roof behind it
+      const w = 9 * sc, hh = 20 * sc; jpR(x - w, y - hh, 2.6 * sc, hh, mix(dk, '#9a2a1a', 0.4)); jpR(x + w - 2.6 * sc, y - hh, 2.6 * sc, hh, mix(dk, '#9a2a1a', 0.4)); ctx.fillStyle = mix(dk, '#9a2a1a', 0.5); ctx.beginPath(); ctx.moveTo(x - w - 4 * sc, y - hh - 1 * sc); ctx.quadraticCurveTo(x, y - hh + 2 * sc, x + w + 4 * sc, y - hh - 1 * sc); ctx.lineTo(x + w + 3 * sc, y - hh + 2 * sc); ctx.lineTo(x - w - 3 * sc, y - hh + 2 * sc); ctx.closePath(); ctx.fill(); jpR(x - w - 1, y - hh + 5 * sc, 2 * w + 2, 1.8 * sc, mix(dk, '#9a2a1a', 0.45));
+      jpP(dk, [x - 10 * sc, y - 8 * sc, x, y - 15 * sc, x + 10 * sc, y - 8 * sc]); ctx.fillRect(x - 7 * sc, y - 8 * sc, 14 * sc, 8 * sc);
+    } else if (r < 0.52) { for (let k = 0; k < 3; k++) jpPine(x + k * 14 * sc, y + 2, sc * (0.9 + hsh(i + k) * 0.5), dk); }   // pines
+    else if (r < 0.82) { // a fishing hamlet of thatched minka with steep hipped roofs
+      for (let k = 0; k < 3; k++) { const hx = x + k * 14 * sc, w = 12 * sc, hh = (6 + hsh(i * 5 + k) * 4) * sc; ctx.fillStyle = dk; ctx.fillRect(hx, y - hh, w, hh); jpP(mix(dk, '#7a6a40', 0.18), [hx - 2.4 * sc, y - hh + 0.6, hx + w * 0.28, y - hh - 8 * sc, hx + w * 0.72, y - hh - 8 * sc, hx + w + 2.4 * sc, y - hh + 0.6]); if (win && hsh(i * 7.3 + k * 2.9 + f * 5 + nt * 13.7) < 0.22) { ctx.fillStyle = '#ffd070'; ctx.globalAlpha = 0.85; ctx.fillRect(hx + w * 0.34, y - hh * 0.7, 2.4, 2.6); ctx.globalAlpha = 1; } }
+    } else { // sailing junks beyond the headland: a tall rectangular battened sail
+      for (let k = 0; k < 2; k++) { const sx = x + k * 26 * sc, sh = (15 + k * 5) * sc, sw = 9 * sc; ctx.fillStyle = mix(color, '#cdb98a', 0.4); ctx.fillRect(sx, y + 3 - sh, sw, sh * 0.9); ctx.fillStyle = dk; for (let q = 1; q < 5; q++) ctx.fillRect(sx, y + 3 - sh + q * sh * 0.18, sw, 0.6); ctx.fillRect(sx + sw / 2 - 0.4, y + 3 - sh - 2, 0.8, sh + 3); ctx.beginPath(); ctx.moveTo(sx - 5 * sc, y + 3); ctx.lineTo(sx + sw + 6 * sc, y + 3); ctx.lineTo(sx + sw + 3 * sc, y + 5.4); ctx.lineTo(sx - 3 * sc, y + 5.4); ctx.closePath(); ctx.fill(); }
+    }
+  }
+  if (t === 2) { ctx.strokeStyle = 'rgba(244,250,252,0.75)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= VW + 8; x += 8) { const y = dY(x); if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
+  if (t === 3) { const lg = ctx.createLinearGradient(0, base - 22, 0, base + 4); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,0.3)'); ctx.fillStyle = lg; ctx.fillRect(0, base - 22, VW, 26); }
+}
+/* ---------- the sea: silt-green Zuiderzee water, with sandbanks (platen) and channel stakes (prikken) of the Wadden ---------- */
+const jpBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+function jpPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
+  const by = jpBedY(px), L = jpL(), c = jpC('#2e2318', 0.5 + 0.5 * L);
+  ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
+  ctx.fillStyle = 'rgba(14,12,9,0.55)'; ctx.beginPath(); ctx.ellipse(px + 1.5, by + 3, 6, 2.2, 0, 0, 7); ctx.fill();   // churned-up mud around the foot
+}
+function jpSeabed(L, t) {
+  const m0 = t === 2 ? '#34383a' : t === 3 ? '#31241d' : '#2a261e', k = 0.32 + 0.68 * L;
+  const haze = ctx.createLinearGradient(0, VH - 120, 0, VH - 30); haze.addColorStop(0, 'rgba(20,18,14,0)'); haze.addColorStop(1, `rgba(16,14,10,${0.6})`); ctx.fillStyle = haze; ctx.fillRect(0, VH - 120, VW, 90);
+  const gr = ctx.createLinearGradient(0, VH - 42, 0, VH); gr.addColorStop(0, jpC(m0, k)); gr.addColorStop(1, jpC('#14110d', k));
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, VH + 2); for (let x = 0; x <= VW + 8; x += 8) ctx.lineTo(x, jpBedY(x + camX)); ctx.lineTo(VW + 8, VH + 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = -((camX) % 26); x < VW; x += 26) { const y = jpBedY(x + camX) + 7 + (Math.floor((x + camX) / 26) % 3) * 4; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6, y - 1.6, x + 13, y); } ctx.stroke(); // tidal ripples in the mud
+  const step = 64, i0 = Math.floor(camX / step) - 1;
+  for (let i = i0; i < i0 + VW / step + 3; i++) {
+    const r = hsh(i * 1.7 + 3), wx = i * step + hsh(i * 2.3) * step, sx = wx - camX, y = jpBedY(wx);
+    if (r < 0.3) { for (let j = 0; j < 4; j++) { const bx = sx + j * 2.6 - 4, hh = 20 + (j % 3) * 7, sw = Math.sin(time * 1.1 + i + j) * 2.2; ctx.strokeStyle = jpC('#8a8a4a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y + 2); ctx.quadraticCurveTo(bx + sw * 0.4, y - hh * 0.5, bx + sw, y - hh); ctx.stroke(); ctx.fillStyle = jpC('#6a4a30', k); ctx.beginPath(); ctx.ellipse(bx + sw, y - hh - 2, 1.1, 2.6, 0, 0, 7); ctx.fill(); } } // riet: reed stands on the mud flats
+    else if (r < 0.45) { ctx.fillStyle = jpC('#cdbf9c', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 3, 1.8, 0.2, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(sx - 2, y + 2); ctx.lineTo(sx + 2, y + 1.6); ctx.stroke(); } // a cockle shell
+    else if (r < 0.56) { ctx.fillStyle = jpC('#4a4a48', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 5 + hsh(i) * 4, 3, 0, Math.PI, 0); ctx.fill(); }
+    else if (r < 0.64) { ctx.fillStyle = jpC('#1e2a3a', k); for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(sx + j * 3 - 5, y + 2 - (j % 2), 2.6, 3.8, 0.3 * (j - 1.5), 0, 7); ctx.fill(); } } // a mussel bed
+    else if (r < 0.69) { ctx.fillStyle = jpC('#b8683a', k); ctx.beginPath(); for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 - Math.PI / 2, rr = j % 2 ? 2 : 5.4; ctx.lineTo(sx + Math.cos(a) * rr, y + 1 + Math.sin(a) * rr * 0.6); } ctx.closePath(); ctx.fill(); } // a starfish
+    else if (r < 0.75) { const cx = sx + Math.sin(time * 0.25 + i * 3) * 22, d = Math.cos(time * 0.25 + i * 3) >= 0 ? 1 : -1; ctx.fillStyle = jpC('#6a4a34', k); ctx.beginPath(); ctx.ellipse(cx, y - 1, 6, 3.6, 0, Math.PI, 0); ctx.fill(); ctx.strokeStyle = jpC('#6a4a34', k); ctx.lineWidth = 1; ctx.beginPath(); for (let j = 0; j < 3; j++) { const lg = Math.sin(time * 5 + j) * 1.2; ctx.moveTo(cx - 4 + j * 3, y - 1); ctx.lineTo(cx - 6 + j * 4, y + 3 + lg); } ctx.moveTo(cx + d * 5, y - 2); ctx.lineTo(cx + d * 9, y - 6); ctx.moveTo(cx + d * 5.6, y - 1); ctx.lineTo(cx + d * 10, y - 2); ctx.stroke(); } // a strandkrab walking
+    else if (r < 0.8) { ctx.fillStyle = jpC('#7a7058', k); ctx.beginPath(); ctx.ellipse(sx, y + 1, 11, 2.8, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#14110d'; ctx.beginPath(); ctx.arc(sx + 7, y, 0.8, 0, 7); ctx.fill(); ctx.fillStyle = jpC('#5a5240', k); ctx.beginPath(); ctx.moveTo(sx - 9, y + 1); ctx.lineTo(sx - 15, y - 1); ctx.lineTo(sx - 15, y + 3); ctx.fill(); } // a schol (plaice) lying on the bottom
+  }
+}
+function jpSea(L) {
+  JPO.drawSea(L);
+  const t = jpTier(), a = t === 2 ? 0.2 : t === 3 ? 0.3 : 0.4, g = ctx.createLinearGradient(0, waterY, 0, VH);
+  const c = t === 3 ? '116,86,76' : t === 2 ? '150,164,168' : '56,104,122';   // deep indigo-teal Genkai water
+  g.addColorStop(0, `rgba(${c},${a * (0.45 + 0.55 * L)})`); g.addColorStop(1, `rgba(${c},${a * 1.5 * (0.45 + 0.55 * L)})`); ctx.fillStyle = g; ctx.fillRect(0, waterY, VW, VH - waterY);
+  jpSeabed(L, t);
+  { const nt = Math.min(1, (1 - L) * 1.15); if (nt > 0.02) { const dg = ctx.createLinearGradient(0, waterY, 0, VH); dg.addColorStop(0, `rgba(3,6,9,${0.8 * nt})`); dg.addColorStop(1, `rgba(2,4,6,${0.94 * nt})`); ctx.fillStyle = dg; ctx.fillRect(0, waterY, VW, VH - waterY); } }   // at night the water goes almost black
+  const step = 760, i0 = Math.floor(camX / step) - 1;
+  for (let i = i0; i < i0 + VW / step + 3; i++) {
+    const r = hsh(i * 5.3 + 1), wx = i * step + r * step * 0.7, sx = wx - camX; if (sx < -260 || sx > VW + 260) continue;
+    const w = 90 + hsh(i * 2.9) * 150, y = waterY + wave(wx) * 0.5 + 2;
+    ctx.fillStyle = jpC(t === 2 ? '#dfe6e8' : t === 3 ? '#6a4a34' : '#cdb98e', L); ctx.beginPath(); ctx.ellipse(sx, y + 1, w / 2, 3.2, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = jpC('#2a2622', L); for (let k = 0; k < 4; k++) { const bx = sx - w * 0.3 + k * w * 0.2 + hsh(i * 7 + k) * 10; ctx.fillRect(bx, y - 3.4, 1.2, 1.8); ctx.fillRect(bx + 1.4, y - 2.6, 1.6, 1); } // oystercatchers and waders
+    for (const [pi, px] of [sx + w * 0.6, sx + w * 0.6 + 34, sx - w * 0.62].entries()) { // prikken: a bare birch stake; a tight bundle of twigs (the besem) says which side of the channel it marks
+      ctx.strokeStyle = jpC('#7a6a50', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px, y + 2); ctx.lineTo(px, y - 15); ctx.stroke();
+      const up = pi !== 1, by0 = y - 15; ctx.fillStyle = jpC('#4a3a28', L); ctx.beginPath();
+      if (up) { ctx.moveTo(px - 0.6, by0); ctx.lineTo(px + 0.6, by0); ctx.lineTo(px + 1.8, by0 - 6); ctx.lineTo(px - 1.8, by0 - 6); } else { ctx.moveTo(px - 0.6, by0 + 1); ctx.lineTo(px + 0.6, by0 + 1); ctx.lineTo(px + 1.8, by0 + 7); ctx.lineTo(px - 1.8, by0 + 7); }
+      ctx.closePath(); ctx.fill();
+    }
+  }
+}
+/* ---------- life in the sea: haring, makreel, paling, bot (shoals) and, passing through, kwal, zeehond and bruinvis ---------- */
+function jpFish(L) {
+  const t = jpTier(); ctx.lineCap = 'round';
+  for (let i = 0; i < FISH.length; i++) {
+    if (i % 5 === 0 || i % 5 === 3) continue;   // 40% fewer fish in the water
+    const f = FISH[i], big = f.hi - f.lo >= 100; if (t === 2 && !big) continue;
+    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1, sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
+    const y = waterY + 8 + (f.dy - 14) / 62 * (jpBedY(x) - waterY - 22) + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
+    ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.globalAlpha = al;
+    if (sp === 0) { for (let k = 0; k < 4; k++) { const ox = -k * 7 * s, oy = (k % 2 ? 3 : -2) * s + Math.sin(time * 3 + k) * 0.8; ctx.fillStyle = '#3e5460'; ctx.beginPath(); ctx.ellipse(ox, oy, 4.6 * s, 1.7 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ox - 4 * s, oy); ctx.lineTo(ox - 7.4 * s, oy - 2 * s); ctx.lineTo(ox - 7.4 * s, oy + 2 * s); ctx.fill(); ctx.fillStyle = 'rgba(214,230,236,0.6)'; ctx.fillRect(ox - 3 * s, oy + 0.3 * s, 6 * s, 0.9 * s); } } // haring: a little shoal, silver bellies
+    else if (sp === 1) { ctx.fillStyle = '#2e4c50'; ctx.beginPath(); ctx.ellipse(0, 0, 7.6 * s, 2.3 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-6.6 * s, 0); ctx.lineTo(-11 * s, -3 * s); ctx.lineTo(-11 * s, 3 * s); ctx.fill(); ctx.strokeStyle = 'rgba(10,20,24,0.8)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let k = 0; k < 5; k++) { ctx.moveTo(-4 * s + k * 2.2 * s, -2 * s); ctx.lineTo(-3 * s + k * 2.2 * s, 0.2 * s); } ctx.stroke(); ctx.fillStyle = 'rgba(200,220,220,0.5)'; ctx.fillRect(-5 * s, 1 * s, 10 * s, 0.8 * s); } // makreel: striped back
+    else if (sp === 2) { ctx.strokeStyle = '#3a3a28'; ctx.lineWidth = 2.4 * s; ctx.beginPath(); for (let k = 0; k <= 14; k++) { const u = k / 14, px = 8 * s - u * 30 * s, py = Math.sin(time * 4 + u * 7 + i) * 2.4 * s * (0.3 + u); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); ctx.fillStyle = '#4a4a34'; ctx.beginPath(); ctx.arc(8.4 * s, 0, 1.8 * s, 0, 7); ctx.fill(); } // paling: an eel, swimming in an S
+    else { ctx.fillStyle = '#4a4636'; ctx.beginPath(); ctx.ellipse(0, 0, 8.6 * s, 3.6 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-7.4 * s, 0); ctx.lineTo(-12 * s, -3.4 * s); ctx.lineTo(-12 * s, 3.4 * s); ctx.fill(); ctx.fillStyle = '#5a5642'; ctx.beginPath(); ctx.moveTo(-4 * s, -3.2 * s); ctx.lineTo(0, -5.4 * s); ctx.lineTo(4 * s, -3.2 * s); ctx.fill(); ctx.strokeStyle = '#3a3626'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(7 * s, 1.6 * s); ctx.lineTo(8 * s, 4 * s); ctx.stroke(); } // kabeljauw with its chin barbel
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  if (L > 0.3) { ctx.strokeStyle = K.bone; ctx.lineWidth = 1; for (const cx0 of (t === 2 ? [] : FGROUND)) for (let i = 0; i < 3; i++) { const ph = (time * 0.5 + i / 3) % 1; ctx.globalAlpha = (1 - ph) * 0.3 * L; ctx.beginPath(); ctx.ellipse(cx0 + (i - 1) * 36, waterY + 3, 4 + ph * 18, 1.5 + ph * 3, 0, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1; }
+}
+function jpLife(L) {
+  if (!G.life.length) return; const night = 1 - L;
+  for (const l of G.life) {
+    const t = l.age, d = l.dir, fade = Math.min(1, t / 3) * 0.9;
+    ctx.save();
+    if (l.k === 'jelly') { // kwal: a small, grey moon jellyfish; only every other one is drawn
+      if (Math.floor(l.ph * 10) % 2) { ctx.restore(); continue; }
+      const p = Math.sin(t * 2.2 + l.ph), s = l.sz * 0.55, w = (10 + p * 2) * s, h = (7 - p * 1.8) * s, y = waterY + 8 + Math.max(0, Math.min(1, (l.y - 40) / 100)) * (jpBedY(l.x) - waterY - 38); ctx.translate(l.x, y);
+      if (night > 0.2) { const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 30 * s); g.addColorStop(0, `rgba(150,165,172,${0.1 * night})`); g.addColorStop(1, 'rgba(150,165,172,0)'); ctx.fillStyle = g; ctx.fillRect(-30 * s, -30 * s, 60 * s, 60 * s); }
+      ctx.globalAlpha = fade * (0.28 + 0.12 * night); ctx.fillStyle = '#8f9ca2'; ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, Math.PI, 0); ctx.quadraticCurveTo(w * 0.5, 3, 0, 1.6); ctx.quadraticCurveTo(-w * 0.5, 3, -w, 0); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,130,136,0.7)'; ctx.lineWidth = 0.9; for (let i = -1; i <= 1; i += 2) for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(i * w * 0.3, -h * 0.35 - k * h * 0.12, w * 0.22, 0, 7); ctx.stroke(); }
+      ctx.strokeStyle = '#9aa6ac'; ctx.lineWidth = 0.6; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * w * 0.38, 1); for (let j = 1; j <= 4; j++) ctx.lineTo(i * w * 0.38 + Math.sin(t * 2 + j * 0.9 + i) * 1.8, 1 + j * 3.6 * s); ctx.stroke(); }
+    } else if (l.k === 'octo') { // umigame: a loggerhead sea turtle that paddles slowly and lifts its head to look around
+      const u = t * 0.4 + l.ph, dep = 44 + Math.sin(u) * 8, y = Math.min(waterY + dep, jpBedY(l.x) - 10); ctx.translate(l.x, y); ctx.scale(d, 1);
+      const sh = mix('#8a6a3a', '#2a2a28', night * 0.5 + Math.min(1, dep / 70)), sw = Math.sin(t * 2.2 + l.ph); ctx.globalAlpha = fade; ctx.rotate(Math.cos(u) * 0.06);
+      ctx.fillStyle = mix(sh, '#6a7a52', 0.5); ctx.beginPath(); ctx.moveTo(-3, 3); ctx.lineTo(-15 - sw * 2, 9 + sw * 3); ctx.lineTo(-8, 4); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(6, 3); ctx.lineTo(18 + sw * 2, 10 - sw * 3); ctx.lineTo(10, 3); ctx.closePath(); ctx.fill();   // flippers
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, -1, 12, 7, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-8, -1); ctx.lineTo(8, -1); ctx.moveTo(0, -7); ctx.lineTo(0, 5); ctx.moveTo(-4, -6); ctx.lineTo(-5, 4); ctx.moveTo(4, -6); ctx.lineTo(5, 4); ctx.stroke();
+      ctx.fillStyle = mix(sh, '#8a8a52', 0.45); ctx.beginPath(); ctx.ellipse(13 + Math.sin(u * 1.5) * 1.5, -2.5, 4.6, 3.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0c0c0c'; ctx.beginPath(); ctx.arc(15, -3.4, 0.8, 0, 7); ctx.fill(); ctx.fillStyle = mix(sh, '#6a7a52', 0.5); ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(-16, 3); ctx.lineTo(-11, 2); ctx.fill();
+    } else { // bruinvis: a harbour porpoise arching through the surface
+      const u = t * 0.6 + l.ph, y = Math.min(waterY + 62 + Math.sin(u) * 9, jpBedY(l.x) - 16), ang = Math.cos(u) * 0.1;
+      ctx.translate(l.x, y); ctx.scale(d, 1); ctx.rotate(ang * 0.9); ctx.globalAlpha = Math.min(1, t / 3) * 0.95;
+      const back = mix('#4a5058', '#1c2228', night * 0.5);
+      ctx.fillStyle = back; ctx.beginPath(); ctx.moveTo(22, 0); ctx.bezierCurveTo(18, -9, 4, -10, -10, -5); ctx.bezierCurveTo(-18, -2, -24, 0, -30, -4); ctx.lineTo(-30, 5); ctx.bezierCurveTo(-24, 2, -18, 4, -8, 6); ctx.bezierCurveTo(6, 9, 20, 6, 22, 0); ctx.fill();
+      ctx.fillStyle = '#c8ccd0'; ctx.beginPath(); ctx.moveTo(20, 2); ctx.bezierCurveTo(8, 8, -6, 7, -14, 4); ctx.bezierCurveTo(-4, 4, 10, 3, 20, 2); ctx.fill();
+      ctx.fillStyle = back; ctx.beginPath(); ctx.moveTo(2, -9); ctx.lineTo(-3, -16); ctx.lineTo(-8, -6); ctx.fill(); ctx.beginPath(); ctx.moveTo(6, 4); ctx.lineTo(-2, 11); ctx.lineTo(-6, 5); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.arc(16, -2, 0.9, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+/* ---------- the tōdai: a stone-footed wooden lantern tower with shoji panels, a swept tile roof, red lacquer railings; a banner pole at level 3 ---------- */
+function jpTower(L, X, LV) {
+  const x = X == null ? CX : X, g = waterY, lv = LV == null ? slotOf('lh').lvl : LV, main = X == null, snowy = G.tier === 2;
+  L = jpL(); const T = (Math.min(lv, 3) - 1) * 10 + (lv >= 4 ? 8 : 0), old = !main;   // the old lighthouse on the far side is the red cast-iron one
+  { const bot = g + 230, gr = ctx.createLinearGradient(0, g + 10, 0, bot); gr.addColorStop(0, snowy ? '#22313f' : '#2b3036'); gr.addColorStop(0.55, snowy ? 'rgba(18,34,50,0.7)' : 'rgba(24,32,40,0.7)'); gr.addColorStop(1, 'rgba(10,18,26,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x - 50, g + 10);
+    for (const [dx, dy] of [[-62, 30], [-50, 62], [-72, 100], [-58, 140], [-84, 190], [-70, 230]]) ctx.lineTo(x + dx, g + dy);
+    ctx.lineTo(x + 70, bot); for (const [dx, dy] of [[72, 230], [88, 200], [60, 150], [78, 110], [54, 70], [66, 34]]) ctx.lineTo(x + dx, g + dy);
+    ctx.lineTo(x + 52, g + 10); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.4; ctx.fillStyle = '#4a525a'; for (const [dx, dy, w, h] of [[-30, 50, 26, 5], [14, 84, 34, 5], [-40, 128, 30, 5], [18, 168, 38, 5]]) ctx.fillRect(x + dx, g + dy, w, h); ctx.globalAlpha = 1; }
+  // the pier: stone blocks of a Japanese harbour jetty
+  jpP(jpC('#3a3e44', L), [x - 50, g + 12, x - 38, g - 6, x - 24, g - 12, x + 24, g - 12, x + 40, g - 4, x + 52, g + 12]);
+  ctx.strokeStyle = jpC('#1e2126', L); ctx.lineWidth = 1; ctx.beginPath(); for (let r = 0; r < 3; r++) { const yy = g - 10 + r * 7; ctx.moveTo(x - 44 + r * 3, yy); ctx.lineTo(x + 46 - r * 3, yy); for (let k = 0; k < 7; k++) { const bx = x - 40 + k * 12 + (r % 2) * 6; ctx.moveTo(bx, yy); ctx.lineTo(bx, yy + 7); } } ctx.stroke();
+  if (lv >= 2) { jpR(x - 58, g - 3, 116, 6, jpC('#4a4e54', L)); jpR(x - 58, g - 3, 116, 1.5, jpC('#6a6e74', L)); ctx.fillStyle = jpC('#2a2622', L); for (const px of [-52, -26, 26, 52]) ctx.fillRect(x + px - 1.6, g - 11, 3.2, 9); ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 52, g - 9); ctx.lineTo(x + 52, g - 9); ctx.stroke(); }
+  if (lv >= 3) { jpR(x - 70, g - 1, 140, 5, jpC('#4a4e54', L)); for (const px of [-66, 66]) { jpR(x + px - 1.6, g - 20, 3.2, 20, jpC('#2a2622', L)); ctx.fillStyle = mix('#8a8a70', '#ffd890', 1 - L * 0.5); ctx.fillRect(x + px - 3, g - 25, 6, 6); } }
+  const y0 = g - 12, y1 = g - 88 - T, hw = y => (lv === 0 ? 0.78 : 1) * (14 + (lv - 1) * 2 - 4 * (y0 - y) / (y0 - y1));
+  const lac = jpC(JPC.lacquer, L), wood = jpC('#6a4a2e', L), dwood = jpC('#3a281a', L), plaster = jpC(old ? '#d9c9a0' : '#ebe5d2', L), plasterD = jpC(old ? '#b8a578' : '#c9c1aa', L), roofC = jpC('#30353b', L), roofH = jpC('#4c535a', L);
+  // the ishigaki: a battered wall of fitted stone, the stone foot of a Japanese castle tower
+  const ys = y0 - (y0 - y1) * 0.3, bw0 = hw(y0) + 4, bw1 = hw(ys) + 1.6;
+  jpP(jpC('#6c6a62', L), [x - bw0, y0, x - bw1, ys, x + bw1, ys, x + bw0, y0]);
+  jpP(jpC('#53514b', L), [x + bw0 * 0.3, y0, x + bw1 * 0.3, ys, x + bw1, ys, x + bw0, y0]);
+  ctx.strokeStyle = jpC('#3c3b37', L); ctx.lineWidth = 0.8; ctx.beginPath(); for (let yy = y0 - 5, r = 0; yy > ys; yy -= 5, r++) { const w = bw0 + (bw1 - bw0) * (y0 - yy) / (y0 - ys); ctx.moveTo(x - w, yy); ctx.lineTo(x + w, yy); for (let k = -3; k <= 3; k++) { const bx = x + k * (w / 3.2) + (r % 2) * 4; if (Math.abs(bx - x) < w) { ctx.moveTo(bx, yy); ctx.lineTo(bx, yy - 5); } } } ctx.stroke();
+  // the plastered tower with dark timber posts; old = the far-side one is red lacquer
+  const wA = old ? lac : plaster, wB = old ? jpC('#7e1d12', L) : plasterD;
+  jpP(wA, [x - hw(ys), ys, x - hw(y1), y1, x + hw(y1), y1, x + hw(ys), ys]);
+  jpP(wB, [x + hw(ys) * 0.35, ys, x + hw(y1) * 0.35, y1, x + hw(y1), y1, x + hw(ys), ys]);
+  ctx.fillStyle = dwood; for (const k of [-1, 0, 1]) { const f = k * 0.62; ctx.beginPath(); ctx.moveTo(x + hw(ys) * f - 0.9, ys); ctx.lineTo(x + hw(y1) * f - 0.8, y1); ctx.lineTo(x + hw(y1) * f + 0.8, y1); ctx.lineTo(x + hw(ys) * f + 0.9, ys); ctx.closePath(); ctx.fill(); }
+  const ym = (ys + y1) / 2 + 3; jpR(x - hw(ym), ym - 0.7, hw(ym) * 2, 1.4, dwood);   // a tie-beam
+  ctx.fillStyle = jpC('#1c130c', L); ctx.fillRect(x - 3.2, g - 26, 6.4, 14); ctx.fillStyle = jpC('#4a3220', L); ctx.fillRect(x - 3.2, g - 26, 6.4, 1.4);   // a plank door in the stone foot
+  { const wy2 = (ys + y1) / 2 - 3; ctx.fillStyle = jpC('#2a1c12', L); ctx.fillRect(x - 3, wy2 - 4, 6, 8); ctx.fillStyle = mix('#3a3228', '#ffd890', G.phase === 'night' ? 0.8 : 0.12); ctx.fillRect(x - 2.2, wy2 - 3.2, 4.4, 6.4); ctx.fillStyle = jpC('#2a1c12', L); ctx.fillRect(x - 0.4, wy2 - 3.2, 0.8, 6.4); ctx.fillRect(x - 2.2, wy2 - 0.4, 4.4, 0.8); }   // a shoji window
+  if (lv >= 2) { // a small mokoshi roof half-way up, in the manner of a castle keep
+    const yr = y1 + (ys - y1) * 0.55, w = hw(yr) + 6; jpP(roofC, [x - w - 3, yr + 5, x - w + 1, yr, x + w - 1, yr, x + w + 3, yr + 5, x + w - 2, yr + 3.4, x - w + 2, yr + 3.4]); ctx.fillStyle = roofH; ctx.fillRect(x - w + 1, yr, w * 2 - 2, 1);
+  }
+  const gw = 14 + (lv - 1) * 3;
+  if (G.final && main) { const ty = g - 92 - T, pu = 0.7 + 0.3 * Math.sin(time * 2.2), gg = ctx.createRadialGradient(x, ty - 6, 4, x, ty - 6, 70); gg.addColorStop(0, rgba(K.gold, 0.45 * pu)); gg.addColorStop(1, rgba(K.gold, 0)); ctx.fillStyle = gg; ctx.fillRect(x - 70, ty - 76, 140, 140);
+    ctx.fillStyle = K.gold; ctx.fillRect(x - gw - 3, ty - 2, gw * 2 + 6, 2.5); ctx.fillRect(x - hw(y0) - 2, y0 - 6, hw(y0) * 2 + 4, 2);
+    for (const px of [-1, 1]) { ctx.fillRect(x + px * (gw + 2) - 1.5, ty - 14, 3, 12); ctx.beginPath(); ctx.moveTo(x + px * (gw + 2) - 3, ty - 14); ctx.lineTo(x + px * (gw + 2), ty - 21); ctx.lineTo(x + px * (gw + 2) + 3, ty - 14); ctx.fill(); } }
+  // the gallery (engawa) with a red lacquered railing and bracketed eaves
+  jpR(x - gw, g - 92 - T, gw * 2, 4, wood); for (let i = -gw + 2; i < gw; i += 5) jpP(wood, [x + i - 1.5, g - 88 - T, x + i + 1.5, g - 88 - T, x + i, g - 85 - T]);
+  ctx.strokeStyle = lac; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - gw, g - 98 - T); ctx.lineTo(x + gw, g - 98 - T); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); for (let i = -gw; i <= gw; i += 4.6) { ctx.moveTo(x + i, g - 98 - T); ctx.lineTo(x + i, g - 92 - T); } ctx.stroke();
+  const lw = 8 + (lv - 1) * 2, lamp = mix('#6a6048', '#ffe49a', 0.3 + (1 - L) * 0.7);   // the lantern room: paper (shoji) panels in a timber lattice, lit from within
+  jpR(x - lw, g - 106 - T, lw * 2, 14, lamp); ctx.fillStyle = dwood; ctx.fillRect(x - 0.7, g - 106 - T, 1.4, 14); ctx.fillRect(x - lw, g - 100 - T, lw * 2, 1.2); ctx.fillRect(x - lw, g - 106 - T, 1.4, 14); ctx.fillRect(x + lw - 1.4, g - 106 - T, 1.4, 14); ctx.fillRect(x - lw / 2 - 0.5, g - 106 - T, 1, 14); ctx.fillRect(x + lw / 2 - 0.5, g - 106 - T, 1, 14);
+  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, g - 99 - T, 2, x, g - 99 - T, 38); gl.addColorStop(0, 'rgba(255,210,120,' + (0.55 * (1 - L)) + ')'); gl.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 40, g - 140 - T, 80, 80); ctx.restore(); }
+  if (lv >= 3) { ctx.fillStyle = '#fff6d0'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, g - 99 - T, 4.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  // the irimoya roof: wide eaves swept up at the corners, dark kawara tiles, a ridge with golden ornaments
+  { const yt = g - 106 - T, w = lw + 9, pk = g - 119 - T;
+    ctx.fillStyle = roofC; ctx.beginPath(); ctx.moveTo(x - w - 4, yt - 4); ctx.quadraticCurveTo(x - w + 2, yt + 1.4, x - w + 6, yt + 1.4); ctx.lineTo(x + w - 6, yt + 1.4); ctx.quadraticCurveTo(x + w - 2, yt + 1.4, x + w + 4, yt - 4); ctx.quadraticCurveTo(x + lw * 0.6, yt - 5, x + lw * 0.34, pk); ctx.lineTo(x - lw * 0.34, pk); ctx.quadraticCurveTo(x - lw * 0.6, yt - 5, x - w - 4, yt - 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = roofH; ctx.lineWidth = 0.7; ctx.beginPath(); for (let k = 1; k < 4; k++) { const f = k / 4, yy = yt + 1 - f * (yt + 1 - pk), ww = w - 2 - f * (w - lw * 0.4); ctx.moveTo(x - ww, yy); ctx.lineTo(x + ww, yy); } ctx.stroke();
+    ctx.fillStyle = jpC(JPC.gold, L); ctx.beginPath(); ctx.moveTo(x - lw * 0.34 - 2, pk + 1); ctx.quadraticCurveTo(x - lw * 0.34 - 4, pk - 5, x - lw * 0.34 - 1, pk - 6); ctx.lineTo(x - lw * 0.34 + 1, pk - 1); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + lw * 0.34 + 2, pk + 1); ctx.quadraticCurveTo(x + lw * 0.34 + 4, pk - 5, x + lw * 0.34 + 1, pk - 6); ctx.lineTo(x + lw * 0.34 - 1, pk - 1); ctx.fill();   // the shachi-like ends of the ridge
+    ctx.fillStyle = jpC(JPC.gold, L); ctx.fillRect(x - 0.7, pk - 8, 1.4, 8); ctx.beginPath(); ctx.arc(x, pk - 9, 1.8, 0, 7); ctx.fill();   // a houju finial
+  }
+  if (lv >= 3) { ctx.strokeStyle = jpC('#3a281a', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + lw + 11, g - 106 - T); ctx.lineTo(x + lw + 11, g - 141 - T); ctx.stroke(); jpFlag(x + lw + 11, g - 141 - T, 15, 8, 0); }   // a banner pole by the roof
+  if (lv >= 2 && main) { // a stone lantern (tōrō) and a small torii on the pier
+    const cx = x + 40, cb = g - 12; jpR(cx - 5, cb - 4, 10, 4, jpC('#7a7870', L)); jpR(cx - 1.4, cb - 13, 2.8, 9, jpC('#8a887e', L)); jpR(cx - 4, cb - 19, 8, 6, jpC('#6c6a62', L)); jpR(cx - 2, cb - 18, 4, 4, mix('#5a5240', '#ffd070', G.phase === 'night' ? 0.9 : 0.15)); jpP(jpC('#5c5a52', L), [cx - 6.4, cb - 19, cx, cb - 24, cx + 6.4, cb - 19]);
+    const tx = x - 44; jpR(tx - 7, cb - 17, 2.6, 17, lac); jpR(tx + 4.4, cb - 17, 2.6, 17, lac); jpR(tx - 10, cb - 20, 20, 3, jpC('#201814', L)); jpR(tx - 8, cb - 14.4, 16, 2, lac); jpR(tx - 1.2, cb - 17, 2.4, 3.2, jpC('#201814', L));
+  }
+  if (G.tier === 2 && G.final && main) drawAurora(x, g - 130 - T);
+  if (main) lhSnow(x, g - 106 - T, g - 118 - T, lw + 3, g - 92 - T, gw, g - 11);
+  if (main && G.hp < G.maxHp) bar(x, g - 132 - T, 48, G.hp / G.maxHp, K.good);
+}
+
+const jpMax = s => { try { return s.lvl > 0 && s.lvl >= maxLvl(s); } catch (e) { return false; } };
+function jpMaxFlag(bx, by, hgt) { ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - hgt); ctx.stroke(); jpFlag(bx, by - hgt, 13, 7.8, bx * 0.01); }   // the tricolour on a fully built structure
+/* ---------- buildings: white kura storehouses, thatched minka, a castle-style keep, a palisade fort, a pagoda-roofed dojo ---------- */
+const JB = { wh: [46, 12, JPC.white, JPC.tile, 'step'], sal: [20, 16, '#6a4a2e', JPC.tile, 'pitch'], dive: [18, 18, '#7a5a3a', JPC.thatch, 'pitch'], harp: [15, 30, '#7a5636', JPC.thatch, 'neck'], yard: [42, 10, '#8a6a42', JPC.tile, 'pitch'],
+  barr: [34, 14, '#8a6a42', JPC.tile, 'stolp'], adm: [38, 20, JPC.white, JPC.tile, 'bell'], gun: [26, 16, '#5a5f66', JPC.slate, 'fort'], shop: [24, 16, '#7a5a3a', JPC.tile, 'pitch'], spin: [22, 14, '#8a6a46', JPC.thatch, 'pitch'],
+  tan: [26, 12, '#6a4a2e', JPC.thatch, 'pitch'], acad: [28, 28, '#8a5a3a', JPC.tile, 'dome'], smoke: [22, 16, '#6a4a32', JPC.thatch, 'pitch'], forge: [26, 18, '#4a3028', JPC.tile, 'pitch'], vet: [20, 14, '#6a6a48', JPC.thatch, 'pitch'] };
+/* ---------- boardwalks: wider with every level, joined between neighbouring maxed buildings, each with its own props ---------- */
+const JP_SX = { wh: 1.12, adm: 1.12, yard: 1.1, barr: 1.1 }, JPX = ['lh', 'tower', 'ship', 'expl', 'wall'];
+const jpScale = s => JP_SX[s.kind] || 1.2;
+const jpBw = s => (s.kind === 'wood' ? (11 + s.lvl * 2) * 2 : ((JB[s.kind] || [22])[0] + s.lvl * 3)) * jpScale(s);
+const jpHalf = s => jpBw(s) / 2 + 5 + Math.max(1, s.lvl) * 6;
+function jpProp(v, px, y, dir, L, sz) { // one prop standing on the boardwalk: 0 lantern post, 1 drying net, 2 crates, 3 barrel + bollard
+  const wood = jpC('#4a3a28', L);
+  if (v === 0) { ctx.fillStyle = jpC('#2a2622', L); ctx.fillRect(px - 0.8, y - 15, 1.6, 15); ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, y - 15); ctx.lineTo(px + dir * 4, y - 15); ctx.stroke(); jpR(px + dir * 4 - 2.4, y - 14, 4.8, 6, jpLit()); jpR(px + dir * 4 - 3, y - 14.8, 6, 1.2, jpC('#2a2622', L));
+    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(px + dir * 4, y - 11, 1, px + dir * 4, y - 11, 22); gl.addColorStop(0, `rgba(255,200,110,${0.08 * (1 - L)})`); gl.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = gl; ctx.fillRect(px + dir * 4 - 22, y - 33, 44, 44); ctx.restore(); } }
+  else if (v === 1) { const w = Math.min(12, sz); ctx.strokeStyle = wood; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px - w / 2, y); ctx.lineTo(px - w / 2, y - 17); ctx.moveTo(px + w / 2, y); ctx.lineTo(px + w / 2, y - 17); ctx.moveTo(px - w / 2 - 1, y - 16); ctx.lineTo(px + w / 2 + 1, y - 16); ctx.stroke();
+    ctx.strokeStyle = jpC('#8a9a8a', L); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - w / 2, y - 16); ctx.quadraticCurveTo(px, y - 5, px + w / 2, y - 16); for (let i = 1; i < 4; i++) { ctx.moveTo(px - w / 2 + i * w / 4, y - 16); ctx.lineTo(px - w / 2 + i * w / 4 + 0.6, y - 9 - Math.sin(i * 2) * 1.5); } ctx.stroke();
+    ctx.fillStyle = jpC('#cfd6d8', L); for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(px - 2 + i * 4, y - 13 + Math.sin(time * 1.5 + i) * 0.4, 0.9, 2.6, 0, 0, 7); ctx.fill(); } }
+  else if (v === 2) { const c1 = jpC('#8a6a3a', L), c2 = jpC('#6a4e2c', L); jpR(px - 6, y - 6, 6, 6, c1); jpR(px + 0.6, y - 6, 6, 6, c2); jpR(px - 3, y - 11.4, 6, 5.4, c2); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.7; ctx.strokeRect(px - 5.6, y - 5.6, 5.2, 5.2); ctx.strokeRect(px + 1, y - 5.6, 5.2, 5.2); ctx.strokeRect(px - 2.6, y - 11, 5.2, 4.6); }
+  else { ctx.fillStyle = jpC('#6a4a2a', L); ctx.beginPath(); ctx.ellipse(px - dir * 2, y - 4.4, 3.6, 4.6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(px - dir * 2 - 3.5, y - 6); ctx.lineTo(px - dir * 2 + 3.5, y - 6); ctx.moveTo(px - dir * 2 - 3.5, y - 2.8); ctx.lineTo(px - dir * 2 + 3.5, y - 2.8); ctx.stroke();
+    jpR(px + dir * 4 - 1.6, y - 6, 3.2, 6, jpC('#1e1c1a', L)); ctx.fillStyle = jpC('#1e1c1a', L); ctx.beginPath(); ctx.arc(px + dir * 4, y - 6, 2.2, Math.PI, 0); ctx.fill(); ctx.strokeStyle = jpC('#b89a62', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(px + dir * 4, y - 2.4, 3.4, 0, 3); ctx.stroke(); }
+}
+function jpDeck(s, L) { // the boardwalk round a building
+  const x = s.x, g = waterY, lv = Math.max(1, s.lvl), wb = jpBw(s), hw = jpHalf(s), th = 3 + (lv >= 3 ? 1 : 0), top = g - 8;
+  ctx.fillStyle = jpC('#3a2c20', L); for (let px = x - hw + 3; px <= x + hw - 5; px += 24) jpPile(px, g);
+  jpR(x - hw, top, hw * 2, th, jpC('#6a5238', L)); jpR(x - hw, top, hw * 2, 1.1, jpC('#8a6c48', L)); jpR(x - hw, top + th - 0.8, hw * 2, 0.8, 'rgba(0,0,0,0.35)');
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let px = x - hw + 5; px < x + hw; px += 6) { ctx.moveTo(px, top + 1); ctx.lineTo(px, top + th); } ctx.stroke();
+  if (lv >= 2) { ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.fillStyle = jpC('#2a2622', L); for (const e of [-1, 1]) { ctx.fillRect(x + e * (hw - 2) - 0.8, top - 7, 1.6, 7); } ctx.beginPath(); ctx.moveTo(x - hw + 2, top - 6); ctx.lineTo(x - wb / 2, top - 6); ctx.moveTo(x + wb / 2, top - 6); ctx.lineTo(x + hw - 2, top - 6); ctx.stroke(); } // a rope rail
+  const v1 = Math.floor(hsh(x * 0.017 + 1) * 4), v2 = (v1 + 1 + Math.floor(hsh(x * 0.029 + 2) * 3)) % 4, ext = hw - wb / 2;
+  jpProp(v1, x - wb / 2 - ext * 0.5, top, -1, L, ext - 2); if (lv >= 2) jpProp(v2, x + wb / 2 + ext * 0.5, top, 1, L, ext - 2);
+  jpLink(s, L);
+}
+function jpLink(s, L) { // joins the boardwalk to the next building when both are fully built
+  if (!jpMax(s)) return; let nb = null;
+  for (const o of slots) if (o !== s && o.x > s.x && o.lvl > 0 && !JPX.includes(o.kind) && (!nb || o.x < nb.x)) nb = o;
+  if (!nb || !jpMax(nb)) return;
+  const g = waterY, top = g - 8, a = s.x + jpHalf(s) - 2, b = nb.x - jpHalf(nb) + 2, gap = b - a; if (gap < 3 || gap > 200) return;
+  ctx.fillStyle = jpC('#3a2c20', L); for (let px = a + 4; px < b - 3; px += 26) jpPile(px, g);
+  jpR(a, top, gap, 3.6, jpC('#6a5238', L)); jpR(a, top, gap, 1.1, jpC('#8a6c48', L)); jpR(a, top + 2.8, gap, 0.8, 'rgba(0,0,0,0.35)');
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let px = a + 3; px < b; px += 6) { ctx.moveTo(px, top + 1); ctx.lineTo(px, top + 3.6); } ctx.stroke();
+  ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.fillStyle = jpC('#2a2622', L); for (const px of [a + 3, b - 3, (a + b) / 2]) ctx.fillRect(px - 0.8, top - 7, 1.6, 7); ctx.beginPath(); ctx.moveTo(a + 3, top - 6); ctx.lineTo(b - 3, top - 6); ctx.stroke();
+  if (gap > 26) { const v = Math.floor(hsh(s.x * 0.021 + nb.x * 0.013) * 4), mid = (a + b) / 2; jpProp(v, v === 0 ? mid - 5 : mid, top, 1, L, Math.min(14, gap - 12)); if (gap > 70) jpProp((v + 2) % 4, a + gap * 0.25, top, -1, L, 12), jpProp((v + 3) % 4, a + gap * 0.78, top, 1, L, 12); }
+}
+function jpSlotLit(s) {   // every building, fence and boat-slot: darker at night, slowly brighter towards the day look while a light is near
+  const L0 = G.started ? light() : 1;
+  if (!G.started || 1 - L0 < 0.03 || !(s.lvl > 0)) return JPO.drawSlot(s);
+  const hw = s.kind === 'lh' ? 14 : 14 + s.lvl * 3, t = lightBox(s.x - hw, s.x + hw);
+  s._lit = t;   // lit by how close the light is, right now
+  jpObjL = L0 + (1 - L0) * s._lit; jpDk = 0.34 * (1 - L0) * (1 - s._lit);   // fully lit = the day sprite; unlit = darker than the plain night sprite
+  try { JPO.drawSlot(s); } finally { jpObjL = null; jpDk = 0; }
+}
+/* ---------- the second tōdai of the first sea, restored piece by piece into a red-lacquered tower with a plastered top and a tiled roof ---------- */
+function jpDark(q, wy, force) {
+  if (force || q.kind !== 'dark') return JPO.drawDark(q, wy, force);
+  const L = jpL(), p = G.dk.pieces, won = G.won, x = q.x, fight = G.enemies.some(e => e.guard === 'dk' && e.hp > 0), amt = won ? 1 : (p > 0 ? 0.3 + 0.2 * p : 0.08);
+  const iron = mix('#3a3532', '#b8362a', amt), ironD = mix('#26221f', '#8e2a20', amt), whiteC = mix('#3e3c3a', '#f1eee4', amt), whiteD = mix('#2a2826', '#cfcabb', amt);   // vermilion tower, plastered top, grey tile roof
+  if (!won) { const g = ctx.createRadialGradient(x, wy - 20, 4, x, wy - 20, 90); g.addColorStop(0, `rgba(110,255,160,${fight ? 0.22 : 0.1})`); g.addColorStop(1, 'rgba(110,255,160,0)'); ctx.fillStyle = g; ctx.fillRect(x - 90, wy - 110, 180, 180); }
+  jpP(jpC('#2a2d33', L), [x - 34, wy + 8, x - 28, wy - 2, x + 30, wy - 2, x + 36, wy + 8]);                       // the pier
+  const seg = (y0, h, w0, w1, c1, c2) => {   // one tower section, shaded on its right side
+    jpP(jpC(c1 || iron, L), [x - w0, y0, x - w1, y0 - h, x + w1, y0 - h, x + w0, y0]); jpP(jpC(c2 || ironD, L), [x + w0 * 0.3, y0, x + w1 * 0.3, y0 - h, x + w1, y0 - h, x + w0, y0]);
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let i = 1; i < 4; i++) { const yy = y0 - h * i / 4, ww = w0 + (w1 - w0) * i / 4; ctx.moveTo(x - ww, yy); ctx.lineTo(x + ww, yy); } ctx.stroke();
+    ctx.fillStyle = 'rgba(255,230,200,0.22)'; for (let i = 1; i < 4; i++) { const yy = y0 - h * i / 4, ww = w0 + (w1 - w0) * i / 4; for (let k = -2; k <= 2; k++) ctx.fillRect(x + k * ww * 0.36 - 0.5, yy + 1, 1, 1); }
+  };
+  jpP(jpC(mix('#3a3532', '#8e2a20', amt), L), [x - 22, wy, x - 17, wy - 14, x + 17, wy - 14, x + 22, wy]);        // the cast-iron foot
+  jpR(x - 3.4, wy - 12, 6.8, 12, jpC('#14100c', L));
+  if (p >= 1) seg(wy - 14, 30, 17, 13.5); else { jpP(jpC(iron, L), [x - 17, wy - 14, x - 12, wy - 24, x - 6, wy - 17, x + 2, wy - 29, x + 9, wy - 18, x + 17, wy - 14]); }
+  if (p >= 2) seg(wy - 44, 30, 13.5, 10.5); else if (p >= 1) jpP(jpC(iron, L), [x - 13.5, wy - 44, x - 7, wy - 52, x + 1, wy - 45, x + 8, wy - 54, x + 13.5, wy - 44]);
+  if (p >= 3) {
+    seg(wy - 74, 18, 10.5, 9, whiteC, whiteD);
+    jpR(x - 13, wy - 94, 26, 2.6, jpC('#1c1a18', L)); ctx.strokeStyle = jpC('#1c1a18', L); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(x - 13, wy - 99); ctx.lineTo(x + 13, wy - 99); for (let i = -13; i <= 13; i += 4.3) { ctx.moveTo(x + i, wy - 99); ctx.lineTo(x + i, wy - 94); } ctx.stroke();   // gallery and rail
+    jpR(x - 8, wy - 107, 16, 8, won ? K.lamp : jpC('#4a4a46', L)); ctx.fillStyle = jpC('#e9e4d4', L); ctx.fillRect(x - 8, wy - 107, 1.6, 8); ctx.fillRect(x + 6.4, wy - 107, 1.6, 8); ctx.fillRect(x - 8, wy - 104, 16, 1.2);   // a white lantern room
+    jpP(jpC(mix('#3a3836', '#30353b', amt), L), [x - 16, wy - 104, x - 11, wy - 107.6, x - 4, wy - 116, x + 4, wy - 116, x + 11, wy - 107.6, x + 16, wy - 104, x + 10, wy - 106, x - 10, wy - 106]); jpR(x - 0.8, wy - 123, 1.6, 7, jpC(JPC.gold, L));   // a swept tile roof
+    if (won && !STX) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, wy - 103, 3, x, wy - 103, 120); g.addColorStop(0, rgba(K.lamp, 0.7)); g.addColorStop(1, rgba(K.lamp, 0)); ctx.fillStyle = g; ctx.fillRect(x - 120, wy - 223, 240, 240); ctx.globalCompositeOperation = 'source-over'; }
+  }
+  if (!won) { // scaffolding of poles and planks round the unfinished tower, with a hoist
+    const top = p >= 3 ? 112 : p >= 2 ? 82 : p >= 1 ? 54 : 32; ctx.strokeStyle = jpC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const sx of [-24, 24]) { ctx.moveTo(x + sx, wy); ctx.lineTo(x + sx, wy - top); }
+    for (let yy = 14; yy < top; yy += 18) { ctx.moveTo(x - 24, wy - yy); ctx.lineTo(x + 24, wy - yy); ctx.moveTo(x - 24, wy - yy); ctx.lineTo(x - 17, wy - yy + 18); }
+    ctx.stroke(); ctx.fillStyle = jpC('#8a6a44', L); for (let yy = 14; yy < top; yy += 18) ctx.fillRect(x - 26, wy - yy, 52, 1.8);
+    ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 24, wy - top); ctx.lineTo(x + 34, wy - top - 4); ctx.lineTo(x + 34, wy - top + 10); ctx.stroke();
+  }
+  for (let i = p; i < 3; i++) { ctx.save(); ctx.translate(x + 38 + (i - p) * 26, wy + 5); ctx.rotate(-0.5 + i * 0.4); ctx.fillStyle = jpC(mix('#3a3532', '#b8362a', 0.5), L); ctx.fillRect(-9, -7, 18, 12); ctx.fillStyle = jpC('#1b1e22', L); ctx.fillRect(-9, -2, 18, 3); ctx.restore(); }   // the plates still to be fitted
+}
+
+/* ---------- frozen sea: snow that really lies on the roofs, and the odd icicle ---------- */
+function jpSnow(lx, ly, ax, ay, bx, by, rx, ry, f) {   // snow over the upper part of a roof: (l = left eave, a/b = ridge ends, r = right eave), f = how far down the slopes it lies
+  const pl = [ax + (lx - ax) * f, ay + (ly - ay) * f], pr = [bx + (rx - bx) * f, by + (ry - by) * f], n = 5;
+  ctx.fillStyle = 'rgba(246,251,253,0.97)'; ctx.beginPath(); ctx.moveTo(ax - 1.1, ay + 0.3); ctx.quadraticCurveTo((ax + bx) / 2, Math.min(ay, by) - 2.2, bx + 1.1, by + 0.3);
+  ctx.lineTo(pr[0] + 1.3, pr[1] + 0.2);
+  for (let i = 1; i <= n; i++) { const u0 = (i - 1) / n, u1 = i / n; ctx.quadraticCurveTo(pr[0] + (pl[0] - pr[0]) * (u0 + u1) / 2, pr[1] + (pl[1] - pr[1]) * (u0 + u1) / 2 + 1.7, pr[0] + (pl[0] - pr[0]) * u1, pr[1] + (pl[1] - pr[1]) * u1); }
+  ctx.lineTo(pl[0] - 1.3, pl[1] + 0.2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,185,205,0.55)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(pl[0], pl[1] + 1.4); ctx.lineTo(pr[0], pr[1] + 1.4); ctx.stroke();
+}
+function jpIcicle(x, y, len) { ctx.fillStyle = 'rgba(205,234,244,0.92)'; ctx.beginPath(); ctx.moveTo(x - 0.9, y); ctx.lineTo(x + 0.9, y); ctx.lineTo(x + 0.1, y + len); ctx.closePath(); ctx.fill(); }
+function jpIcicles(x0, x1, y, seed) { for (let i = 0; i < 2; i++) { const u = 0.15 + 0.7 * hsh(seed * 1.7 + i * 3.3); if (hsh(seed * 2.9 + i) < 0.75) jpIcicle(x0 + (x1 - x0) * u, y, 3 + hsh(seed + i * 5) * 3); } }
+function jpMillBld(s, L) { // the Zaanse sawmill: a tarred wooden mill with turning sails
+  const x = s.x, g = waterY, lv = s.lvl, bw = 11 + lv * 2, tw = 7 + lv, H = 30 + lv * 7, top = g - 8 - H, S = jpScale(s);
+  jpDeck(s, L); ctx.save(); ctx.translate(x, g - 8); ctx.scale(S, S); ctx.translate(-x, -(g - 8));
+  jpP(jpC('#3b3128', L), [x - bw, g - 8, x - tw, top, x + tw, top, x + bw, g - 8]);
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(x + i * 3.2, g - 8); ctx.lineTo(x + i * 2.2, top); } ctx.stroke();
+  jpR(x - bw - 2, g - 8 - H * 0.36, bw * 2 + 4, 2.4, jpC('#6a5238', L)); // the gallery
+  jpR(x - 3, g - 8 - 10, 6, 10, jpC('#14100c', L)); ctx.fillStyle = jpLit(); ctx.fillRect(x - 1.6, g - 8 - H * 0.62, 3.2, 4);
+  jpP(jpC('#2a2622', L), [x - tw - 1.5, top, x, top - 8, x + tw + 1.5, top]);
+  const cy = top - 1, rot = time * 0.5 + s.x * 0.01; ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1.4;
+  for (let k = 0; k < 4; k++) { const a = rot + k * Math.PI / 2, R = 20 + lv * 3, ex = x + Math.cos(a) * R, ey = cy + Math.sin(a) * R, nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5; ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = jpC('#d8d2c0', L); ctx.globalAlpha = 0.88; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 7, cy + Math.sin(a) * 7); ctx.lineTo(ex, ey); ctx.lineTo(ex + nx, ey + ny); ctx.lineTo(x + Math.cos(a) * 7 + nx, cy + Math.sin(a) * 7 + ny); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+  if (lv >= 2) { ctx.fillStyle = jpC('#8a6a44', L); for (let i = 0; i < 3; i++) ctx.fillRect(x + bw + 4 + i * 2, g - 8 - 3 - i * 3, 9 - i * 2, 3); } // stacked planks
+  if (G.tier === 2) { jpSnow(x - tw - 1.5, top, x, top - 8, x, top - 8, x + tw + 1.5, top, 0.7); jpR(x - bw - 2, g - 8 - H * 0.36 - 1.4, bw * 2 + 4, 1.6, 'rgba(246,251,253,0.95)'); jpIcicles(x - bw - 2, x + bw + 2, g - 8 - H * 0.36 + 2.4, s.x * 0.01); }
+  ctx.restore();
+}
+function jpBld(s) {
+  const k = s.kind, L = jpL(); if (k === 'wood') return jpMillBld(s, L);
+  const x = s.x, g = waterY, lv = s.lvl, st = JB[k] || [22, 14, '#6a5a48', JPC.slate, 'pitch'], w = st[0] + lv * 3, h = st[1] + lv * 4, top = g - 8 - h, snow = G.tier === 2;
+  const bs = k !== 'farm', S = jpScale(s); if (bs) { jpDeck(s, L); ctx.save(); ctx.translate(x, g - 8); ctx.scale(S, S); ctx.translate(-x, -(g - 8)); }
+  if (k === 'farm') { // rietboer: plots of reed on oak piles, bundled reed (schoven) drying, and a little shed with a thatched roof
+    for (let i = 0; i < 4 + lv; i++) { const px = x - w / 2 + 3 + i * (w - 6) / (3 + lv), hh = 12 + (i % 3) * 3; ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(px, g + 5); ctx.lineTo(px, g - 5); ctx.stroke();
+      ctx.strokeStyle = jpC('#9a8a4a', L); ctx.lineWidth = 1; for (let j = -2; j <= 2; j++) { const sw = Math.sin(time * 1.3 + i + j) * 1.4; ctx.beginPath(); ctx.moveTo(px + j * 0.8, g - 2); ctx.quadraticCurveTo(px + j * 1.6 + sw * 0.5, g - hh * 0.6, px + j * 2.2 + sw, g - hh - (j === 0 ? 3 : 0)); ctx.stroke(); }
+      ctx.fillStyle = jpC('#6a4a30', L); ctx.beginPath(); ctx.ellipse(px + Math.sin(time * 1.3 + i) * 1.4, g - hh - 3.6, 1.1, 2.6, 0, 0, 7); ctx.fill(); }   // plumes
+    jpR(x - w / 2 - 2, g - 3, w + 4, 2, jpC('#4a3a2c', L));
+    ctx.fillStyle = jpC('#c8aa5a', L); for (let j = 0; j < 2 + (lv > 1 ? 1 : 0); j++) { const bx = x - w / 2 + 4 + j * 6; ctx.fillRect(bx, g - 11, 4.4, 8); ctx.fillStyle = jpC('#7a6030', L); ctx.fillRect(bx, g - 8, 4.4, 1); ctx.fillStyle = jpC('#c8aa5a', L); }   // a stack of schoven
+    jpR(x + w / 2 - 12, g - 20, 12, 12, jpC('#4a3a2c', L)); jpP(jpC('#c2a458', L), [x + w / 2 - 15, g - 19, x + w / 2 - 6, g - 29, x + w / 2 + 3, g - 19]); ctx.strokeStyle = 'rgba(70,50,20,0.4)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let j = 0; j < 3; j++) { ctx.moveTo(x + w / 2 - 13 + j * 2, g - 19 - j * 2.2); ctx.lineTo(x + w / 2 - 1 - j * 2, g - 19 - j * 2.2); } ctx.stroke();
+    jpR(x + w / 2 - 8, g - 16, 4, 8, jpC('#1c1610', L)); if (snow) { jpSnow(x + w / 2 - 15, g - 19, x + w / 2 - 6, g - 29, x + w / 2 - 6, g - 29, x + w / 2 + 3, g - 19, 0.62); jpIcicles(x + w / 2 - 13, x + w / 2 + 1, g - 19, s.x * 0.01); jpR(x - w / 2 - 2, g - 4.2, w + 4, 1.4, 'rgba(246,251,253,0.9)'); } return;
+  }
+  const brick = k === 'wh' || k === 'adm';   // plastered walls (shikkui)
+  jpR(x - w / 2, top, w, h, jpC(st[2], L));
+  if (brick) { ctx.fillStyle = jpC('#2a2622', L); ctx.fillRect(x - w / 2, top, 1.8, h); ctx.fillRect(x + w / 2 - 1.8, top, 1.8, h); ctx.fillRect(x - w / 2, top + h * 0.45, w, 1.4); const lo = top + h * 0.55; ctx.strokeStyle = jpC('#26231f', L); ctx.lineWidth = 1; ctx.beginPath(); for (let xx = x - w / 2 + 2; xx < x + w / 2 - 2; xx += 4) { ctx.moveTo(xx, lo); ctx.lineTo(xx + 4, lo + 4); ctx.moveTo(xx + 4, lo); ctx.lineTo(xx, lo + 4); } ctx.stroke(); jpR(x - w / 2, lo - 1, w, 1.2, jpC('#26231f', L)); jpR(x - w / 2, top + h - 5, w, 5, jpC('#26231f', L)); }   // namako-kabe: the black-and-white lattice of a storehouse
+  else { ctx.strokeStyle = 'rgba(0,0,0,0.26)'; ctx.lineWidth = 1; ctx.beginPath(); for (let xx = x - w / 2 + 3; xx < x + w / 2; xx += 3) { ctx.moveTo(xx, top); ctx.lineTo(xx, top + h); } ctx.stroke(); jpR(x - w / 2, top + h * 0.5, w, 1.2, jpC('#2a1c12', L)); }   // timber walls with a tie-beam
+  ctx.stroke();
+  if (st[4] !== 'neck' && st[4] !== 'fort') jpR(x - w / 2, top + h - 3, w, 3, 'rgba(0,0,0,0.25)');
+  // door and a window with white frame and green shutters
+  jpR(x - w / 2 + 3, g - 18, 6.4, 10, jpC('#2a1c12', L)); jpR(x - w / 2 + 3.6, g - 17.4, 2.4, 9.2, jpC('#d8cba8', L)); jpR(x - w / 2 + 6.4, g - 17.4, 2.4, 9.2, jpC('#d8cba8', L));   // sliding doors
+  jpR(x + w / 2 - 11, top + 3, 7, 6.4, jpC('#3a281a', L)); jpR(x + w / 2 - 10.2, top + 3.8, 5.4, 4.8, jpLit()); ctx.fillStyle = jpC('#3a281a', L); ctx.fillRect(x + w / 2 - 7.7, top + 3.8, 0.6, 4.8); ctx.fillRect(x + w / 2 - 10.2, top + 6, 5.4, 0.6);   // a shoji window
+  const roofC = jpC(st[3], L), n = 4;
+  const sw = (x0, y0, x1, y1, x2, y2, x3, y3, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2 + (x1 < x0 ? 0 : 0), (y0 + y1) / 2 + 1.6, x1, y1); ctx.lineTo(x2, y2); ctx.quadraticCurveTo((x2 + x3) / 2, (y2 + y3) / 2 + 1.6, x3, y3); ctx.closePath(); ctx.fill(); };
+  const tilesL = (xa, xb, yb, ya, rows) => { ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 0.6; ctx.beginPath(); for (let q = 1; q <= rows; q++) { const f = q / (rows + 1), yy = yb + (ya - yb) * f, ww = (xb - xa) / 2 * (1 - f * 0.6); ctx.moveTo(x - ww, yy); ctx.lineTo(x + ww, yy); } ctx.stroke(); };
+  const eave = (yb, hw2, ht, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - hw2 - 5, yb - 2.2); ctx.quadraticCurveTo(x - hw2 - 1, yb + 1.2, x - hw2 + 3, yb + 1.2); ctx.lineTo(x + hw2 - 3, yb + 1.2); ctx.quadraticCurveTo(x + hw2 + 1, yb + 1.2, x + hw2 + 5, yb - 2.2); ctx.quadraticCurveTo(x + hw2 * 0.5, yb - 1.4 - ht * 0.2, x + hw2 * 0.28, yb - ht); ctx.lineTo(x - hw2 * 0.28, yb - ht); ctx.quadraticCurveTo(x - hw2 * 0.5, yb - 1.4 - ht * 0.2, x - hw2 - 5, yb - 2.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x - hw2 + 2, yb + 0.4, hw2 * 2 - 4, 1.2); };
+  if (st[4] === 'step') { // a kura storehouse: a two-stage tiled roof with swept eaves and a gable ornament
+    eave(top, w / 2 + 2, 7, roofC); eave(top - 8, w / 2 * 0.62 + 2, 8, roofC); tilesL(0, w, top, top - 7, 2);
+    jpR(x - w * 0.16, top - 8, w * 0.32, 8.2, jpC(st[2], L)); jpR(x - 1.2, top - 6, 2.4, 3, jpC('#26231f', L));   // a plastered gable
+    ctx.fillStyle = jpC(JPC.gold, L); ctx.fillRect(x - 0.6, top - 19, 1.2, 4); ctx.beginPath(); ctx.arc(x, top - 19.6, 1.4, 0, 7); ctx.fill();
+    ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + w / 2 - 5, top - 2); ctx.lineTo(x + w / 2 - 5, top - 9); ctx.lineTo(x + w / 2 + 5, top - 9); ctx.moveTo(x + w / 2 + 3, top - 9); ctx.lineTo(x + w / 2 + 3, top - 2); ctx.stroke();   // a hoist beam
+  } else if (st[4] === 'bell') { // the suigun fort: a small castle keep, two tiers of white wall and swept tile roofs, a banner on the ridge
+    jpR(x - w * 0.3, top - 10, w * 0.6, 10.2, jpC(st[2], L)); ctx.fillStyle = jpC('#26231f', L); ctx.fillRect(x - w * 0.3, top - 10, w * 0.6, 1.2); ctx.fillRect(x - w * 0.3, top - 1.4, w * 0.6, 1.4);
+    eave(top, w / 2 + 2, 6, roofC); eave(top - 10, w * 0.3 + 3, 8, roofC); jpR(x - 2, top - 8, 4, 4, jpLit());
+    ctx.fillStyle = jpC(JPC.gold, L); for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sg * (w * 0.3 * 0.28 + 3), top - 17); ctx.quadraticCurveTo(x + sg * (w * 0.3 * 0.28 + 5.4), top - 22, x + sg * (w * 0.3 * 0.28 + 2.4), top - 23); ctx.lineTo(x + sg * (w * 0.3 * 0.28 + 1), top - 18); ctx.fill(); }
+    ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, top - 18); ctx.lineTo(x, top - 30); ctx.stroke(); jpFlag(x, top - 30, 11, 6.6, 1);
+  } else if (st[4] === 'neck') { // the harpooner's house: a steep thatched gable, a harpoon over the door
+    jpR(x - w * 0.3, top - 7, w * 0.6, 7.4, jpC(st[2], L)); jpP(jpC(JPC.thatch, L), [x - w * 0.38, top - 6, x - w * 0.08, top - 17, x + w * 0.08, top - 17, x + w * 0.38, top - 6]); ctx.strokeStyle = 'rgba(60,44,20,0.45)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let q = 0; q < 4; q++) { ctx.moveTo(x - w * 0.34 + q * 1.4, top - 6 - q * 2.6); ctx.lineTo(x + w * 0.34 - q * 1.4, top - 6 - q * 2.6); } ctx.stroke();
+    ctx.strokeStyle = jpC('#cfcfc8', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 6, top - 19); ctx.lineTo(x + 7, top - 13); ctx.stroke(); jpP(jpC('#cfcfc8', L), [x + 9, top - 12, x + 4.6, top - 12.4, x + 6.4, top - 15]);
+  } else if (st[4] === 'stolp') { // the barracks: a long hipped tile roof and a nobori banner
+    eave(top, w / 2 + 3, 12, roofC); tilesL(0, w, top, top - 12, 3); jpR(x - 4, top - 13, 8, 4, jpC('#26231f', L)); jpR(x - 3, top - 12.4, 6, 2.6, jpLit());
+    ctx.fillStyle = jpC(JPC.gold, L); ctx.fillRect(x - 0.6, top - 17, 1.2, 4);
+  } else if (st[4] === 'dome') { // the dojo: a temple hall with a double hipped roof and a small pagoda-like finial
+    jpR(x - w * 0.34, top - 8, w * 0.68, 8.4, jpC(st[2], L)); ctx.fillStyle = jpC('#2a1c12', L); ctx.fillRect(x - w * 0.34, top - 8, w * 0.68, 1.2);
+    eave(top, w / 2 + 3, 6, roofC); eave(top - 8, w * 0.34 + 3, 9, roofC);
+    ctx.fillStyle = jpC(JPC.gold, L); ctx.fillRect(x - 0.7, top - 25, 1.4, 8); for (let q = 0; q < 3; q++) ctx.fillRect(x - 2.2 + q * 0.5, top - 24 + q * 2, 4.4 - q, 0.8);
+  } else if (st[4] === 'fort') { // a palisade battery: pointed logs, a gun port, a banner
+    ctx.fillStyle = jpC('#6a4a2e', L); for (let i = 0; i < 7; i++) { const px = x - w / 2 + i * (w - 3) / 6; ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px + 1.5, top - 7); ctx.lineTo(px + 3, top); ctx.fill(); }
+    ctx.fillStyle = '#1b1e23'; ctx.fillRect(x + w / 2 - 2, top - 3.4, 11, 3.4); jpR(x + w / 2 - 6, top - 6, 7, 4, jpC('#3a2c20', L));
+    ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - w / 2 + 3, top - 7); ctx.lineTo(x - w / 2 + 3, top - 22); ctx.stroke(); jpFlag(x - w / 2 + 3, top - 22, 10, 6, 2);
+  } else { // a hipped roof: thatch for the small houses, tile for the larger buildings, with upswept corners
+    if (roofC === jpC(JPC.thatch, L)) { jpP(roofC, [x - w / 2 - 4, top + 0.5, x - w * 0.18, top - 10, x + w * 0.18, top - 10, x + w / 2 + 4, top + 0.5]); ctx.strokeStyle = 'rgba(60,44,20,0.4)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let q = 1; q < 4; q++) { const f = q / 4; ctx.moveTo(x - (w / 2 + 3) * (1 - f * 0.7), top - f * 10); ctx.lineTo(x + (w / 2 + 3) * (1 - f * 0.7), top - f * 10); } ctx.stroke(); }
+    else eave(top, w / 2 + 1, 10, roofC);
+    if (snow) { jpSnow(x - w / 2 - 4, top, x, top - 10, x, top - 10, x + w / 2 + 4, top, 0.66); jpIcicles(x - w / 2 - 3, x + w / 2 + 3, top + 0.4, s.x * 0.01); }
+  }
+  if (snow) {   // every roof form gets its own snow
+    const SW = 'rgba(246,251,253,0.96)';
+    if (st[4] === 'step') { for (let i = 0; i < n; i++) { const ww = w * (1 - i * 0.24); jpR(x - ww / 2 - 0.6, top - 4 * (i + 1) - 1.6, ww + 1.2, 2, SW); } jpIcicles(x - w / 2, x + w / 2, top + 0.2, s.x * 0.01); }
+    else if (st[4] === 'stolp') { jpSnow(x - w / 2 - 4, top, x - 2, top - 20, x + 2, top - 20, x + w / 2 + 4, top, 0.6); jpIcicles(x - w / 2 - 2, x + w / 2 + 2, top + 1.4, s.x * 0.01); }
+    else if (st[4] === 'neck') { jpSnow(x - w * 0.36, top - 7, x, top - 17, x, top - 17, x + w * 0.36, top - 7, 0.62); jpIcicles(x - w * 0.3, x + w * 0.3, top - 6.6, s.x * 0.01); }
+    else if (st[4] === 'dome') { ctx.fillStyle = SW; ctx.beginPath(); ctx.arc(x, top - 8, w * 0.34 + 0.8, Math.PI * 1.1, Math.PI * 1.9); ctx.closePath(); ctx.fill(); jpSnow(x - w / 2 - 3, top, x - w / 2 + 6, top - 6, x + w / 2 - 6, top - 6, x + w / 2 + 3, top, 0.55); }
+    else if (st[4] === 'bell') { ctx.strokeStyle = SW; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - w / 2 + 1, top - 1.4); ctx.quadraticCurveTo(x - w / 2 + 3, top - 9.6, x - w * 0.2, top - 11.4); ctx.quadraticCurveTo(x - w * 0.16, top - 18.6, x, top - 19.6); ctx.quadraticCurveTo(x + w * 0.16, top - 18.6, x + w * 0.2, top - 11.4); ctx.quadraticCurveTo(x + w / 2 - 3, top - 9.6, x + w / 2 - 1, top - 1.4); ctx.stroke(); jpSnow(x - 4.4, top - 22, x, top - 29, x, top - 29, x + 4.4, top - 22, 0.7); }
+    else if (st[4] === 'fort') { for (let i = 0; i < 5; i++) jpR(x - w / 2 + i * (w - 4) / 4 - 0.4, top - 6.6, 4.8, 1.8, SW); }
+    if (k === 'smoke' || k === 'forge' || lv >= 3) jpR(x + w / 2 - 8.4, top - 21.4, 5.2, 1.8, SW);   // snow on the chimney too
+  }
+  if (k === 'smoke' || k === 'forge' || lv >= 3) { jpR(x + w / 2 - 8, top - 20, 4.4, 14, jpC('#7a3524', L)); ctx.fillStyle = k === 'forge' ? '#3a3836' : '#bdbab2'; for (let i = 0; i < 3; i++) { const u = (time * 0.4 + i / 3) % 1; ctx.globalAlpha = 0.4 * (1 - u); ctx.beginPath(); ctx.arc(x + w / 2 - 5.8 + Math.sin(u * 6) * 3, top - 22 - u * 26, 3 + u * 5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  if (k === 'smoke') { ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - w / 2 - 9, top + 4); ctx.lineTo(x - w / 2 - 9, top - 4); ctx.lineTo(x - w / 2 + 1, top - 4); ctx.stroke(); for (let i = 0; i < 3; i++) { ctx.fillStyle = jpC('#c98a2a', L); ctx.beginPath(); ctx.ellipse(x - w / 2 - 7 + i * 3.4, top + 1 + (i % 2), 1.2, 3.2, 0, 0, 7); ctx.fill(); } } // bokking hung to smoke
+  if (k === 'forge') { ctx.fillStyle = jpC('#14100c', L); ctx.beginPath(); ctx.ellipse(x - w / 2 - 6, g - 14, 6, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ff7a20'; ctx.globalAlpha = 0.7 + 0.3 * Math.sin(time * 9); ctx.fillRect(x - w / 2 - 10, g - 17, 8, 1.6); ctx.globalAlpha = 1; } // the trankoker's cauldron
+  if (k === 'yard') { ctx.strokeStyle = jpC('#6a5238', L); ctx.lineWidth = 1.3; ctx.beginPath(); for (let i = 0; i < 4; i++) { const rx = x - w / 2 + 6 + i * 6; ctx.moveTo(rx, top - 1); ctx.quadraticCurveTo(rx - 3, top - 10, rx + 1, top - 17); } ctx.moveTo(x - w / 2 + 4, top - 2); ctx.lineTo(x - w / 2 + 28, top - 2); ctx.stroke(); } // a hull on the stocks
+  if (k === 'sal') { ctx.strokeStyle = jpC('#3a3a3a', L); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - w / 2 - 7, g - 10); ctx.lineTo(x - w / 2 - 7, g - 22); ctx.moveTo(x - w / 2 - 11, g - 20); ctx.lineTo(x - w / 2 - 3, g - 20); ctx.arc(x - w / 2 - 7, g - 13, 4.5, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke(); }
+  if (k === 'dive') { ctx.fillStyle = jpC('#b0722a', L); ctx.beginPath(); ctx.arc(x, top - 14, 3.8, 0, 7); ctx.fill(); ctx.fillStyle = jpC('#a8d0d8', L); ctx.fillRect(x - 1.2, top - 15.4, 2.6, 2); } // a copper diving helmet on the ridge
+  if (k === 'shop') { jpR(x - w / 2 + 2, top + 3, 5, 9, jpC('#e8e0c8', L)); } // sailcloth in the loft door
+  if (k === 'acad' || k === 'adm') jpR(x - 1.4, g - 14, 2.8, 6, jpC('#cfae4a', L));
+  if (jpMax(s) && (k === 'barr' || k === 'acad' || k === 'adm')) jpMaxFlag(x + w / 2 + 1, top - 1, 24);
+  if (bs) ctx.restore();
+}
+function jpHut(s) {
+  jpBld(s); return; const L = jpL(), x = s.x, g = waterY, w = 22 + s.lvl * 7;
+  ctx.strokeStyle = jpC('#4a3a2a', L); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - w / 2 - 16, g - 8); ctx.lineTo(x - w / 2 - 16, g - 32); ctx.moveTo(x - w / 2 - 3, g - 8); ctx.lineTo(x - w / 2 - 3, g - 32); ctx.moveTo(x - w / 2 - 17, g - 30); ctx.lineTo(x - w / 2 - 2, g - 30); ctx.stroke();
+  ctx.strokeStyle = jpC('#5a6a5a', L); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - w / 2 - 16, g - 30); ctx.quadraticCurveTo(x - w / 2 - 10, g - 14, x - w / 2 - 3, g - 30); for (let i = 1; i < 4; i++) { ctx.moveTo(x - w / 2 - 16 + i * 3.4, g - 30); ctx.lineTo(x - w / 2 - 14 + i * 2.8, g - 20 - Math.sin(i) * 2); } ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = jpC('#cfd6d8', L); ctx.beginPath(); ctx.ellipse(x - w / 2 - 14 + i * 4.6, g - 26 + Math.sin(time * 1.5 + i) * 0.5, 1, 3, 0, 0, 7); ctx.fill(); } // herring drying
+}
+/* ---------- defences: pile fences, basalt dikes and the brick schanskade ---------- */
+function jpNet(s) {
+  const x = s.x, g = waterY, lv = s.lvl, h = SH.wall[lv], w = [0, 26, 34, 44][lv], L = jpL(), snow = G.tier === 2;
+  ctx.fillStyle = jpC('#3a2c20', L); jpPile(x - w / 2 + 1, g); jpPile(x + w / 2 - 4, g);
+  if (s.spec2 === 'chain') {   // deep chains: three heavy iron chains hang from the fence down towards the seabed, fading into the dark water
+    const nl = Math.min(11, Math.floor((jpBedY(x) - g - 6) / 7)), cc = jpC('#59616b', L); ctx.strokeStyle = cc; ctx.lineWidth = 1.5;
+    for (let j = 0; j < nl; j++) { ctx.globalAlpha = Math.max(0, 0.95 - j * 0.085); ctx.beginPath(); for (const cx2 of [x - w / 2 + 9, x, x + w / 2 - 9]) ctx.ellipse(cx2 + Math.sin(time * 0.9 + j * 0.6 + cx2) * 1.3, g + 6 + j * 7, j % 2 ? 0.9 : 1.7, 3.4, 0, 0, 7); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  if (lv === 3 && jpStone(s)) { jpR(x - w / 2, g - h, w, h - 2, jpC(snow ? '#bfe0ec' : '#8a8e92', L)); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); for (let r = 1; r < 4; r++) { ctx.moveTo(x - w / 2, g - h + r * h / 4); ctx.lineTo(x + w / 2, g - h + r * h / 4); for (let xx = x - w / 2 + (r % 2) * 5; xx < x + w / 2; xx += 10) { ctx.moveTo(xx, g - h + (r - 1) * h / 4); ctx.lineTo(xx, g - h + r * h / 4); } } ctx.stroke(); for (let i = 0; i < 5; i++) jpR(x - w / 2 + 1 + i * (w - 6) / 4, g - h - 4, 4.4, 4.4, jpC(snow ? '#bfe0ec' : '#8a8e92', L)); if (jpMax(s)) jpMaxFlag(x, g - h - 4 - (s.spec3 === 'bunker' ? 18 : 0), 14); jpNetExtras(s, x, g, h, w, lv, L); return; }
+  jpR(x - w / 2 - 2, g - 8, w + 4, 3, jpC('#4a3a28', L)); // planked base
+  if (lv === 3) jpStoneCourse(x - w / 2, x + w / 2, g - 2, h * 0.42, L, 1);   // level 3: the oak fence gets a stone footing
+  for (let i = 0; i < 3 + lv; i++) { const px = x - w / 2 + 2 + i * (w - 4) / (2 + lv), bc = i % 2 ? '#8a9a52' : '#a0a85a'; ctx.fillStyle = jpC(bc, L); ctx.fillRect(px - 1.7, g - h, 3.4, h - 6); jpP(jpC(bc, L), [px - 1.7, g - h, px, g - h - 5 - lv, px + 1.7, g - h]); ctx.fillStyle = jpC('#5a6a30', L); for (let q = 1; q < 4; q++) ctx.fillRect(px - 1.9, g - h + q * (h - 6) / 4, 3.8, 0.9); } // sharpened bamboo stakes with their nodes
+  ctx.strokeStyle = jpC('#7a5a34', L); ctx.lineWidth = 1; ctx.globalAlpha = 0.9; ctx.beginPath(); for (let i = 0; i < 2; i++) { ctx.moveTo(x - w / 2 + 2, g - h + 3 + i * (h - 9) / 4); ctx.quadraticCurveTo(x, g - h + 6 + i * (h - 9) / 4 + 3, x + w / 2 - 2, g - h + 3 + i * (h - 9) / 4); } ctx.stroke(); ctx.globalAlpha = 1; // the net between the piles
+  if (lv >= 2) { ctx.fillStyle = jpC(snow ? '#b4dbe8' : '#5a5f66', L); for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x - w / 2 - 2 + i * (w + 4) / 5, g - 5); ctx.lineTo(x - w / 2 + 1 + i * (w + 4) / 5, g - 11); ctx.lineTo(x - w / 2 + 6 + i * (w + 4) / 5, g - 5); ctx.fill(); } } // basalt blocks along the foot
+  if (snow) jpR(x - w / 2, g - h - 5, w, 2, 'rgba(244,250,252,0.85)');
+  if (lv === 3 && jpMax(s)) jpMaxFlag(x, g - h - 4, 14);
+  jpNetExtras(s, x, g, h, w, lv, L);
+}
+function jpNetExtras(s, x, g, h, w, lv, L) {   // what the fence carries: lanterns, the bunker, the side platforms and the net harpooners
+  if (s.lamp) {   // a lantern on two of the fence piles (it lights the water in front of the fence)
+    const st = lv === 3 && jpStone(s), n = 3 + lv, tp = st ? g - h - 4 : g - h - 4 - lv, dk = 1 - L; ctx.fillStyle = K.lamp;
+    for (const idx of s.spec3 === 'bunker' ? [-1, 1] : st ? [1, 3] : [1, n - 2]) { const px = s.spec3 === 'bunker' ? x + idx * 14.5 : st ? x - w / 2 + 1 + idx * (w - 6) / 4 + 2.2 : x - w / 2 + 2 + idx * (w - 4) / (2 + lv); jpR(px - 2.8, tp - 7.5, 5.6, 7.5, jpC('#2a2622', L)); jpR(px - 1.6, tp - 6.2, 3.2, 5, K.lamp); jpR(px - 3.2, tp - 8.6, 6.4, 1.4, jpC('#2a2622', L)); if (dk > 0.05) { ctx.globalAlpha = 0.3 * dk; ctx.beginPath(); ctx.arc(px, tp - 3.7, 8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
+  }
+  const bunk = s.spec3 === 'bunker', top = g - h - 1;
+  if (bunk) {   // the bunker: a squat brick blockhouse with a stone roof and a firing slit on the fence; the man inside looks out through the slit
+    jpR(x - 10, top - 14, 20, 14, jpC('#7a3a2a', L)); ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let r = 1; r < 4; r++) { ctx.moveTo(x - 10, top - 14 + r * 3.5); ctx.lineTo(x + 10, top - 14 + r * 3.5); } ctx.stroke();
+    jpR(x - 12, top - 17.5, 24, 3.5, jpC('#5a5f66', L)); jpR(x - 7, top - 10, 14, 3.4, '#12161a');
+    if (s.bm) { ctx.fillStyle = jpC('#d2a98a', L); ctx.beginPath(); ctx.arc(x, top - 8.2, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = jpC('#6a7078', L); ctx.beginPath(); ctx.arc(x, top - 8.9, 2.4, Math.PI, 0); ctx.fill(); }
+  }
+  const out = s.side || 1, xs = x - w / 2;
+  if (s.spec === 'plat') for (const sd of [-1, 1]) {   // a platform on piles at each side of the fence, for the third and fourth harpooner
+    const bx = x + sd * (w / 2 + 22), by = g - h + 4;
+    jpPile(bx - 10, g); jpPile(bx + 8, g);
+    ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + sd * (w / 2), g - h + 2); ctx.lineTo(bx - sd * 12, by); ctx.stroke();
+    jpR(bx - 12, by, 24, 3, jpC('#3a2c20', L)); jpR(bx - 12, by - 1, 24, 1.6, jpC('#6a4a2c', L));
+  }
+  for (let i = 0; i < (s.gm || 0); i++) {   // the net harpooners: two stand on the fence top at its ends, the next two on the platforms
+    const pf = i >= 2, px = pf ? x + (i === 2 ? out : -out) * (w / 2 + 22) : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, py = pf ? g - h + 3 : g - h - 3, dir = px > x ? 1 : -1;
+    if (!pf) jpR(px - 6, py, 12, 3, jpC('#3a2c20', L));
+    jpMan(px, py, { coat: jpC('#a83a2a', L), skin: jpC('#d2a98a', L), hc: jpC('#1a1a20', L), hat: i % 2 ? 'pet' : 'hoed' }, dir);
+    const p = s.thr > 0 && (s.gi || 0) === i ? Math.sin(Math.min(1, s.thr / 0.25) * Math.PI) : 0;
+    ctx.strokeStyle = jpC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
+    if (p > 0.02) { const hx = px + dir * 3, hy = py - 6, ex = hx + dir * (8 + 26 * p), ey = hy + 6 + 24 * p; ctx.moveTo(hx - dir * 3, hy - 6 * (1 - p)); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = jpC('#9aa4aa', L); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 3, ey - 5); ctx.lineTo(ex + dir * 2, ey - 4); ctx.closePath(); ctx.fill(); }
+    else { ctx.moveTo(px + dir * 3.5, py - 2); ctx.lineTo(px + dir * 3.5, py - 22); ctx.stroke(); ctx.fillStyle = jpC('#9aa4aa', L); ctx.beginPath(); ctx.moveTo(px + dir * 3.5, py - 25); ctx.lineTo(px + dir * 2.3, py - 21); ctx.lineTo(px + dir * 4.7, py - 21); ctx.fill(); }
+  }
+}
+const jpStone = s => s.lvl === 3 && (s.spec === 'hp' || s.spec3 === 'bunker');   // reinforced / bunker fences are all stone
+function jpStoneCourse(x0, x1, yb, hh, L, solid) {   // rubble courses on a fixed world grid
+  const sw = 7, rows = Math.max(1, Math.round(hh / 4.2)), rh = hh / rows, ice = G.tier === 2;   // in the frozen sea the courses are blocks of ice, not stone
+  for (let r = 0; r < rows; r++) { const y = yb - (r + 1) * rh, off = (r % 2) * sw / 2; for (let xx = Math.floor((x0 - off) / sw) * sw + off; xx < x1; xx += sw) { const a = Math.max(xx, x0), b = Math.min(xx + sw, x1); if (b - a < 0.8) continue; const k = hsh(Math.floor(xx / sw) * 1.7 + r * 3.1); jpR(a, y, b - a - 0.6, rh - 0.5, ice ? jpC(k < 0.33 ? '#9cc8d8' : k < 0.66 ? '#b4dbe8' : '#cbe8f2', L) : jpC(k < 0.33 ? '#6f7478' : k < 0.66 ? '#7d8286' : '#8a8e92', L)); } }
+}
+/* the connecting back wall: fence to fence behind the huts, purely visual */
+const jpBW = { map: new Map(), ref: null, t: 0, first: true };
+function jpBackWall() {
+  if (!slots) return; const L = jpL(), g = waterY;
+  if (jpBW.ref !== slots) { jpBW.ref = slots; jpBW.map.clear(); jpBW.first = true; jpBW.t = time; }
+  const dt = Math.min(0.1, Math.max(0, time - jpBW.t)); jpBW.t = time;
+  const seen = new Set();
+  for (const grp of [false, true]) {
+    const ws = slots.filter(s => s.kind === 'wall' && s.lvl > 0 && !!s.t3 === grp && visible(s)).sort((a, b) => a.x - b.x);
+    for (let i = 0; i + 1 < ws.length; i++) {
+      const a = ws[i], b = ws[i + 1]; if (b.x - a.x > 1300) continue;
+      const lv = Math.min(jpStone(a) ? 4 : a.lvl, jpStone(b) ? 4 : b.lvl), key = a.x + '|' + b.x; seen.add(key);
+      const xa = a.x + [0, 26, 34, 44][a.lvl] / 2 - 2, xb = b.x - [0, 26, 34, 44][b.lvl] / 2 + 2;
+      let e = jpBW.map.get(key); if (!e) { e = { k: jpBW.first ? 1 : 0, lv }; jpBW.map.set(key, e); }
+      if (lv > e.lv && !jpBW.first) e.k = Math.min(e.k, 0.3); e.lv = lv; e.xa = xa; e.xb = xb; e.on = true; e.k = Math.min(1, e.k + dt / 1.8);
+    }
+  }
+  jpBW.first = false;
+  for (const [key, e] of jpBW.map) { if (!seen.has(key)) { e.on = false; e.k -= dt / 1.1; if (e.k <= 0) { jpBW.map.delete(key); continue; } } jpBackSeg(e, L, g); }
+}
+function jpBackSeg(e, L, g) {
+  const xa = e.xa, xb = e.xb, lv = e.lv; if (xb <= xa || xb < camX - 40 || xa > camX + VW + 40) return;
+  const hb = [0, 9, 13, 17, 20][lv], yb = g - 5, k = e.k, ez = k * k * (3 - 2 * k);
+  const v0 = Math.max(xa, camX - 30), v1 = Math.min(xb, camX + VW + 30);
+  ctx.save(); ctx.beginPath(); ctx.rect(xa, yb - hb - 14, xb - xa, hb + 14 + 2); ctx.clip();
+  ctx.translate(0, (1 - ez) * (hb + 6)); ctx.globalAlpha = 1;
+  const wood = jpC('#4a3a2a', L), wood2 = jpC('#5a4630', L), net = jpC('#8a9a8a', L);
+  const step = [0, 70, 30, 30, 0][lv];
+  if (lv === 4) {
+    jpStoneCourse(v0, v1, yb + 1, hb, L, 1);
+    for (let xx = Math.floor(v0 / 12) * 12; xx < v1; xx += 12) jpR(Math.max(xx, xa), yb - hb - 3, Math.min(xx + 7, xb) - Math.max(xx, xa), 3, jpC(G.tier === 2 ? '#cbe8f2' : '#8a8e92', L));
+    jpR(xa, yb - 1, xb - xa, 2, jpC(G.tier === 2 ? '#5a7a8a' : '#3a3e42', L));
+  } else {
+    if (lv === 3) jpStoneCourse(v0, v1, yb + 1, hb * 0.42, L, 1);
+    const sag = lv === 1 ? 3 : 4, rowsN = lv === 1 ? 2 : 3;
+    ctx.strokeStyle = net; ctx.lineWidth = 0.7;
+    ctx.beginPath(); for (let xx = Math.floor(v0 / step) * step; xx < v1; xx += step) { const x0 = Math.max(xx, xa), x1 = Math.min(xx + step, xb); if (x1 - x0 < 2) continue; for (let r = 0; r < rowsN; r++) { const y0 = yb - hb + 2 + r * (hb - 4) / rowsN; ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, y0 + sag, x1, y0); } for (let mx = Math.ceil(x0 / 5) * 5; mx < x1; mx += 5) { ctx.moveTo(mx, yb - hb + 3); ctx.lineTo(mx + (lv === 1 ? 0 : 2), yb - 2 - (lv === 3 ? hb * 0.3 : 0)); } }
+    ctx.globalAlpha *= lv === 1 ? 0.7 : 1; ctx.stroke(); ctx.globalAlpha = 1;
+    for (let xx = Math.floor(v0 / step) * step; xx <= v1 + 0.1; xx += step) { if (xx < xa - 1 || xx > xb + 1) continue; ctx.fillStyle = lv === 1 ? wood : (Math.round(xx / step) % 2 ? wood : wood2); const pw = lv === 1 ? 1.6 : 2.4; ctx.fillRect(xx - pw / 2, yb - hb, pw, hb); if (lv >= 2) jpP(wood2, [xx - pw / 2, yb - hb, xx, yb - hb - 3, xx + pw / 2, yb - hb]); }
+  }
+  ctx.restore();
+}
+
+/* ---------- the botter: the musket boat of this pack ---------- */
+function jpBoat(s) {
+  const x = s.x, wy = waterY + wave(x), lv = s.lvl, W = [0, 34, 46, 58][lv], L = jpL(), md = s.aim >= 0 ? 1 : -1;
+  { const ay = jpBedY(x) + 9; ctx.strokeStyle = 'rgba(160,170,170,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, wy + 5); ctx.lineTo(x, ay - 2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, ay, 4.4, 0.2, Math.PI - 0.2); ctx.moveTo(x - 3.5, ay - 5); ctx.lineTo(x + 3.5, ay - 5); ctx.stroke(); }   // the anchor lies fixed on the seabed; only the line follows the boat up and down
+  ctx.save(); ctx.translate(x, wy); ctx.rotate(Math.sin(time * 1.5 + x * 0.05) * 0.02);
+  jpHull(ctx, W / 2, 11, { col: jpC(lv === 3 ? '#1c1814' : '#2a2622', L), colD: jpC('#100c08', L), stripe: jpC(lv >= 2 ? '#b0472c' : '#c9a24a', L), bow: 1.4, stern: 1.1 });
+  jpLee(ctx, W * 0.1, -9, 17, -0.45, jpC('#6a4a2c', L)); // the leeboard
+  const mb = s.spec === 'mast' ? 16 : 0, mastH = [0, 0, 46, 64][lv] + mb, nestH = [0, 8, 30, 44][lv] + mb;
+  if (lv >= 2) {
+    ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, -mastH); ctx.stroke();
+    ctx.globalAlpha = 0.95; { const sw = W * 0.3, sy = -mastH + 4, bl = Math.sin(time * 1.6 + x * 0.03) * 1.2 + 3; ctx.fillStyle = jpC(JPC.sail, L); ctx.beginPath(); ctx.moveTo(-sw, sy); ctx.lineTo(sw, sy); ctx.quadraticCurveTo(sw + bl, (sy - 13) / 2, sw * 0.9, -13); ctx.lineTo(-sw * 0.9, -13); ctx.quadraticCurveTo(-sw - bl * 0.4, (sy - 13) / 2, -sw, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(70,50,24,0.42)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let i = 1; i < 6; i++) { const u = i / 6; ctx.moveTo(-sw + 2 * sw * u, sy); ctx.lineTo(-sw * 0.9 + 1.8 * sw * u, -13); } ctx.stroke(); ctx.strokeStyle = jpC('#2a1e14', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-sw - 2, sy); ctx.lineTo(sw + 2, sy); ctx.stroke(); }   // a square sail of cloth strips
+    if (lv === 3) { ctx.fillStyle = jpC(JPC.red, L); ctx.fillRect(-W * 0.3 + 1, -mastH * 0.5, 3, 7); ctx.fillStyle = jpC(JPC.white, L); ctx.fillRect(-W * 0.3 + 1, -mastH * 0.5 + 2, 3, 3); }   // a mon crest tag
+    ctx.globalAlpha = 1; jpR(-6, -nestH - 1, 12, 3, jpC('#3a2c20', L));
+  }
+  { const fx = -W / 2 + 3; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); jpFlag(fx, -26, 10, 6, 0); }   // one flag for the barge: on a stick at the stern
+  const gun = (ax, ay, hat) => jpMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));
+  gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
+  if (s.spec2 === 'sniper') {
+    const ph = 2 * mastH - 14; ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); jpR(-12, -ph, 24, 3, jpC('#3a2c20', L));
+    for (let i = 0; i < 2; i++) { if (!(s.sn > i)) continue; jpMan(i ? 6 : -6, -ph, { gun: true, len: 19, hat: 'hoed', coat: '#1f3050' }, md, (s.snf || 0) > 0 && (s.snw || 0) === i ? s.snf : 0); }
+    jpR(-1.6, -ph - 22, 3.2, 3.2, '#ff4a30');
+  }
+  if (s.spec3 === 'mortar') { const mx = -md * (W / 2 - 12), rc = (s.mf || 0) > 0 ? Math.min(3, s.mf * 14) : 0; jpR(mx - 8, -14, 16, 4, jpC('#3a2c20', L)); ctx.save(); ctx.translate(mx, -15); ctx.rotate(md * 1.0); ctx.translate(0, rc); jpR(-4.4, -15, 8.8, 15, '#8a5a2a'); jpR(-5.6, -17, 11.2, 3.4, '#b07a3a'); ctx.restore();
+    if ((s.mf || 0) > 0) { ctx.fillStyle = '#ffd890'; ctx.globalAlpha = Math.min(1, s.mf / 0.12); ctx.beginPath(); ctx.arc(mx + md * 12, -32, 5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
+  if (s.spec === 'beam') { jpR(-5, -mastH - 14, 10, 8, jpC('#2a2622', L)); jpR((s.side || 1) > 0 ? 1 : -5, -mastH - 13, 4, 6, '#ffe49a'); } // a ship's lantern
+  if (G.tier === 2) { ctx.fillStyle = '#f2f8fc'; ctx.fillRect(-W / 2 + 1, -12.6, W, 1.8); }
+  ctx.restore();
+}
+/* ---------- the lemsteraak (the pack's sleeping ship / explorer / icebreaker) ---------- */
+function jpShip(s) {
+  const x = s.x, g = waterY + wave(x), lv = s.lvl, w = 40 + lv * 6, h = 14 + lv * 2, L = jpL(), ex = s.kind === 'expl';
+  ctx.save(); ctx.translate(x, g); ctx.rotate(Math.sin(time * 1.3 + x * 0.04) * 0.015);
+  jpHull(ctx, w / 2, h, { col: jpC(ex ? '#2f5a3e' : '#23405e', L), colD: jpC('#10161c', L), stripe: jpC(ex ? '#e96e1c' : '#e9e4d4', L), bow: 1.45, stern: 1.05 });
+  jpLee(ctx, w * 0.12, -h * 0.8, 22 + lv * 2, -0.4, jpC('#7a5a38', L)); jpLee(ctx, w * 0.12, -h * 0.8, 22 + lv * 2, 0.4, jpC('#6a4a2c', L));
+  const mh = 36 + lv * 9; ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(w * 0.1, -h * 0.8); ctx.lineTo(w * 0.1, -mh); ctx.stroke();
+  { const sw = w * 0.26, sy = -mh + 4, cx0 = w * 0.1; ctx.fillStyle = jpC(JPC.sail, L); ctx.beginPath(); ctx.moveTo(cx0 - sw, sy); ctx.lineTo(cx0 + sw, sy); ctx.quadraticCurveTo(cx0 + sw + 5, (sy - h) / 2, cx0 + sw * 0.9, -h - 1); ctx.lineTo(cx0 - sw * 0.9, -h - 1); ctx.quadraticCurveTo(cx0 - sw - 2, (sy - h) / 2, cx0 - sw, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(70,50,24,0.4)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let i = 1; i < 7; i++) { const u = i / 7; ctx.moveTo(cx0 - sw + 2 * sw * u, sy); ctx.lineTo(cx0 - sw * 0.9 + 1.8 * sw * u, -h - 1); } ctx.stroke(); ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx0 - sw - 2, sy); ctx.lineTo(cx0 + sw + 2, sy); ctx.stroke(); }   // the square mainsail
+  jpR(-w * 0.46, -h * 1.35, w * 0.24, h * 0.6, jpC('#6a4a2e', L)); jpP(jpC(JPC.tile, L), [-w * 0.5, -h * 1.35 + 1, -w * 0.46, -h * 1.35 - 4, -w * 0.2, -h * 1.35 - 4, -w * 0.16, -h * 1.35 + 1]); jpR(-w * 0.4, -h * 1.15, 4, 3.6, jpLit());   // the deckhouse, with a tiled roof
+  ctx.restore();
+}
+function jpCon(s) { // scaffold of poles and planks with a hoist while something is built
+  const od = s.order, x = s.x, g = waterY, h = 26 + s.lvl * 6, w = s.kind === 'ship' ? 56 : 30, L = jpL();
+  ctx.strokeStyle = jpC('#6a5238', L); ctx.lineWidth = 1.6; ctx.beginPath(); for (let i = 0; i <= 3; i++) { ctx.moveTo(x - w / 2 + i * w / 3, g - 8); ctx.lineTo(x - w / 2 + i * w / 3, g - 8 - h); } for (let j = 1; j <= 3; j++) { ctx.moveTo(x - w / 2, g - 8 - j * h / 3); ctx.lineTo(x + w / 2, g - 8 - j * h / 3); } ctx.stroke();
+  ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - w / 2, g - 8); ctx.lineTo(x + w / 2, g - 8 - h * 0.66); ctx.stroke();
+  ctx.strokeStyle = jpC('#2a2622', L); ctx.beginPath(); ctx.moveTo(x - w / 2 + 3, g - 8 - h); ctx.lineTo(x - w / 2 + 3, g - 8 - h - 8); ctx.lineTo(x + 4, g - 8 - h - 8); ctx.lineTo(x + 4, g - 8 - h * 0.7); ctx.stroke(); jpR(x + 2, g - 8 - h * 0.7, 4, 4, jpC('#8a6a44', L));
+  if (od.st === 'build') bar(x, g - 8 - h - 18, 28, od.t / od.a.T, K.gold);
+  const hx = x + Math.sin(time * 9) * 6; ctx.fillStyle = '#ffe49a'; ctx.fillRect(hx - 1, g - 8 - h * 0.5, 2, 6); ctx.fillStyle = 'rgba(255,220,150,0.8)'; ctx.fillRect(x + Math.sin(time * 14) * w * 0.4, g - 10, 1.6, 1.6);
+}
+
+/* ---------- the small boats of the player's side (fishers, haulers, divers, troops) ---------- */
+function jpSmall(x, face, kind, b, scl) {
+  const sc = scl || 1, wy = waterY + wave(x) + 2, L = jpL();
+  ctx.save(); ctx.translate(x, wy); ctx.rotate(Math.sin(time * 1.7 + x * 0.05) * 0.03); ctx.scale(face * sc, sc);
+  const dim = b && b.manned === false; if (dim) ctx.globalAlpha = 0.45;
+  const acc = { fish: '#c9a227', sal: '#7a8288', farm: '#4f7a45', dive: '#a0482c', harp: '#a83a2a', haul: '#8a5a2a', wood: '#5a7a3a', tarch: '#2e4a7a', tmel: '#6a6f78', tcan: '#262a30', tadm: '#e96e1c' }[kind] || '#8a5a2a';
+  const diving = kind === 'dive' && b && b.st === 'work', wk = b && b.st === 'work';
+  jpHull(ctx, kind === 'haul' ? 12 : 11, 7, { col: jpC('#2a2622', L), colD: jpC('#14100c', L), stripe: acc, bow: 1.5, stern: 1.1 });
+  const hat = { fish: 'pet', sal: 'pet', farm: 'muts', dive: 'pet', harp: 'hoed', haul: 'pet', wood: 'pet', tarch: 'hoed', tmel: 'helm', tcan: 'pet', tadm: 'hoed' }[kind] || 'pet';
+  if (!diving) jpMan(-4, -6, { hat, gun: kind === 'tarch', flag: kind === 'tarch', len: 11, sash: kind === 'tarch' || kind === 'tadm', coat: kind === 'tadm' ? '#1f3050' : kind === 'tcan' ? '#3a3a40' : '#4a5a6a', pipe: kind === 'fish' || kind === 'haul' }, 1, 0);
+  if (kind === 'fish' && !diving) { ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, -6); ctx.lineTo(3, -20); ctx.stroke(); jpP(jpC(JPC.sail, L), [3.6, -7, 3.6, -19, 11, -7]); // a small botter sail
+    ctx.strokeStyle = '#cfd6d8'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(14, -10); if (wk) { ctx.lineTo(14, -2 + Math.sin(time * 6) * 1.2); } ctx.stroke(); }
+  if ((kind === 'sal' || kind === 'farm' || kind === 'wood') && wk) { ctx.strokeStyle = '#8a8a82'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(4, -9); ctx.lineTo(11, -3); ctx.lineTo(11, 3 + Math.sin(time * 8) * 2); ctx.stroke(); if (kind === 'farm') { ctx.strokeStyle = '#2a3446'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, 3 + Math.sin(time * 8) * 2); ctx.lineTo(14, 3 + Math.sin(time * 8) * 2); ctx.stroke(); } }
+  if (kind === 'wood') { for (let i = 0; i < 3; i++) jpR(1 + i * 3.4, -9 - (i % 2) * 2, 3, 2.4, jpC('#8a6a44', L)); }
+  if (diving) { // a diver in a copper helmet lowered on an air hose
+    const p = 1 - Math.max(0, b.t) / (b.t0 || 1), e = p < 0.3 ? p / 0.3 : p > 0.75 ? (1 - p) / 0.25 : 1, dy = e * 18;
+    jpMan(-4, -6, { hat: 'pet', coat: '#4a5a6a' }, 1, 0); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(3, -8); ctx.lineTo(12, -4); ctx.lineTo(12, 2 + dy); ctx.stroke();
+    ctx.fillStyle = '#b0722a'; ctx.beginPath(); ctx.arc(12, 5 + dy, 3.6, 0, 7); ctx.fill(); ctx.fillStyle = '#a8d0d8'; ctx.fillRect(12.4, 4 + dy, 2, 1.8); ctx.fillStyle = 'rgba(220,240,250,0.5)'; for (let i = 0; i < 3; i++) { const u = (time * 0.8 + i / 3) % 1; ctx.beginPath(); ctx.arc(10 + Math.sin(u * 8 + i) * 2, 2 + dy - u * (dy + 4), 1 + u, 0, 7); ctx.fill(); } }
+  if (kind === 'harp') { const exs = b && b.stab > 0 ? 10 : 0; ctx.strokeStyle = '#cfcfc8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-2, -9); ctx.lineTo(16 + exs, -11); ctx.stroke(); jpP('#cfcfc8', [19 + exs, -11, 15 + exs, -13.6, 15 + exs, -8.4]); }
+  if (kind === 'tmel') { ctx.strokeStyle = '#cfd4d8'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-1, -8); ctx.lineTo(wk ? 13 : 8, wk ? -6 : -17); ctx.stroke(); }
+  if (kind === 'tcan') { jpR(3, -9, 8, 3.4, '#1b1e23'); jpR(5, -12, 12, 3, '#1b1e23'); ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(-9, -26); ctx.stroke(); ctx.save(); ctx.translate(-9, 0); ctx.scale(-1, 1); jpFlag(0, -26, 9, 5.4, 1); ctx.restore(); }
+  if (kind === 'tadm') { ctx.strokeStyle = '#2a2420'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(4, -7); ctx.lineTo(4, -30); ctx.stroke(); jpFlag(4, -30, 14, 8, 0); }
+  if (b && b.cargo) { jpR(1, -11, 6, 5, '#8a6a3a'); ctx.fillStyle = '#6a4a2a'; ctx.beginPath(); ctx.ellipse(9, -9, 2.6, 3, 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+let jpSailT = 0.7, jpSailLast = 0;
+function jpSailDraw(sc, t, L, run) { // a square sail of vertical cloth strips on a yard, billowing to the right with the wind (t: 0 = sheeted in, 1 = running)
+  const mx = 3, mh = 50 * sc, hwid = 15 * sc, fl = Math.sin(time * (run ? 7 : 4) + P.x * 0.02) * (0.5 + 1.2 * sc), belly = (2 + 7 * t) * sc + fl, top = -mh + 4, bot = -11;
+  ctx.strokeStyle = jpC('#2a1e14', L); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(mx, -8); ctx.lineTo(mx, -mh - 2); ctx.stroke();   // the mast
+  ctx.fillStyle = jpC(JPC.sail, L); ctx.beginPath(); ctx.moveTo(mx - hwid, top); ctx.lineTo(mx + hwid, top);
+  ctx.quadraticCurveTo(mx + hwid + belly, (top + bot) / 2, mx + hwid * 0.9, bot); ctx.lineTo(mx - hwid * 0.9, bot); ctx.quadraticCurveTo(mx - hwid - belly * 0.4, (top + bot) / 2, mx - hwid, top); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(70,50,24,0.42)'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let i = 1; i < 7; i++) { const u = i / 7, xx = mx - hwid + hwid * 2 * u, bb = Math.sin(u * Math.PI) * belly * 0.5; ctx.moveTo(xx, top); ctx.quadraticCurveTo(xx + bb, (top + bot) / 2, mx - hwid * 0.9 + hwid * 1.8 * u, bot); } ctx.stroke();
+  ctx.strokeStyle = 'rgba(70,50,24,0.5)'; ctx.beginPath(); ctx.moveTo(mx - hwid * 0.95, (top + bot) / 2 - 3); ctx.lineTo(mx + hwid * 0.95 + belly * 0.9, (top + bot) / 2 - 3); ctx.stroke();   // a bamboo batten
+  ctx.strokeStyle = jpC('#2a1e14', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(mx - hwid - 2, top); ctx.lineTo(mx + hwid + 2, top); ctx.stroke();   // the yard
+  ctx.strokeStyle = 'rgba(30,20,12,0.55)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(mx + hwid * 0.9, bot); ctx.lineTo(mx + hwid * 0.9 + 2, -8); ctx.stroke();
+}
+function jpPlayer() {
+  if (P.inv > 0 && Math.floor(time * 16) % 2 === 0) return;
+  const run = Math.abs(P.vx) > 10, wy = waterY + wave(P.x), L = jpL(), hw = P.ship2 ? 22 : 18, hh = P.ship2 ? 12 : 10;
+  { const dt = Math.max(0, Math.min(0.1, time - jpSailLast)); jpSailLast = time; const tgt = P.vx > 10 ? 1 : P.vx < -10 ? 0 : 0.6; jpSailT += (tgt - jpSailT) * Math.min(1, dt * 2.2); }
+  ctx.save(); ctx.translate(P.x, wy); ctx.rotate(P.vx / SPEED * 0.03 * P.face); ctx.scale(P.face * 0.8, 0.8);
+  jpSailDraw(P.bigsail ? 1.15 : 0.62, jpSailT, L, run);                                                                                                                  // a little sail always; the big one once it is built
+  jpHull(ctx, hw, hh, { col: jpC(P.ship2 ? '#2c4a6a' : '#3a2c20', L), colD: jpC('#14100c', L), stripe: jpC('#e9e4d4', L), bow: 1.45, stern: 1.2 });         // a round-bilged vissersmansaak, open, without a roof
+  ctx.strokeStyle = jpC(P.ship2 ? '#2c4a6a' : '#3a2c20', L); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-hw, -hh * 1.2); ctx.quadraticCurveTo(-hw - 2.2, -hh * 1.2 - 3, -hw - 1.4, -hh * 1.2 - 7); ctx.stroke(); ctx.fillStyle = jpC('#e9e4d4', L); ctx.beginPath(); ctx.arc(-hw - 1.4, -hh * 1.2 - 8, 1.4, 0, 7); ctx.fill();   // the sternpost with its knob
+  ctx.strokeStyle = jpC('#14100c', L); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-hw - 1, -hh * 1.2 + 3); ctx.lineTo(-hw - 2.6, 5); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-hw - 1, -hh * 1.2 + 2); ctx.lineTo(-hw + 7, -hh * 1.2 - 1); ctx.stroke();   // the rudder and its tiller
+  ctx.lineCap = 'butt';
+  jpLee(ctx, 2, -hh * 0.7, 16, 0.42, jpC('#7a5a38', L));                                                                                                               // the leeboard (zwaard) leans aft, towards the stern, like in the logo
+  jpR(-hw * 0.35, -hh * 0.98, hw * 0.7, 1.3, jpC('#8a6a44', L));                                                                                                       // a thwart
+  if (P.rowers) for (const [rx0, ph] of [[-9, 0], [11, 1.6]]) { jpMan(rx0, -8, { hat: 'pet', coat: '#4a5a6a' }, 1, 0); ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 1.4; const sw = Math.sin(time * 5 + ph) * 5; ctx.beginPath(); ctx.moveTo(rx0, -12); ctx.lineTo(rx0 + 2 + sw, 4); ctx.stroke(); }
+  jpMan(-1, -8, { hat: 'pet', coat: '#223a5a', musket: true, len: 14, sash: true }, 1, P.aimT > 0 ? 0.12 : 0);
+  if (P.cannon) { const cx0 = hw - 6, cy0 = -hh * 0.95; jpR(cx0 - 3.5, cy0 - 4, 7, 4, jpC('#6a4a2c', L)); jpR(cx0 - 1, cy0 - 6.5, 2, 3, jpC('#3a2c20', L)); ctx.save(); ctx.translate(cx0, cy0 - 7); ctx.rotate(-0.18); ctx.scale(0.75, 0.75); ctx.fillStyle = jpC('#2a2e34', L); ctx.beginPath(); ctx.moveTo(-4, -1.6); ctx.lineTo(8, -2.2); ctx.lineTo(8, 2.2); ctx.lineTo(-4, 1.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = jpC('#3a3e44', L); ctx.fillRect(7, -2.8, 2, 5.6); ctx.beginPath(); ctx.arc(-4, 0, 2, 0, 7); ctx.fill(); if (P.aimT > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, P.aimT * 6); ctx.beginPath(); ctx.arc(12, 0, 4, 0, 7); ctx.fill(); } ctx.restore(); }   // a little swivel cannon at the bow
+  if (P.light && !P.ship2) { ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hw + 1, -hh * 1.3); ctx.lineTo(hw + 1, -hh * 1.3 - 8); ctx.stroke(); jpR(hw - 1.4, -hh * 1.3 - 14, 5, 6, '#ffe49a'); jpR(hw - 2, -hh * 1.3 - 15, 6, 1.4, '#2a2622'); } // the bow lantern
+  ctx.restore();
+}
+const jpFlagship = t => jpSmall(t.x, t.face >= 0 ? 1 : -1, 'tadm', { manned: true }, 1.7);
+
+/* ---------- enemies: the drowned of the Zuiderzee and the ghost fleet of the Republic ---------- */
+function jpEyes(c, x, y, P, n) { c.fillStyle = P.glow; c.globalAlpha = 0.9; for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x + i * 3, y, 1, 0, 7); c.fill(); } c.globalAlpha = 1; }
+function jpGhostMan(c, x, y, P, e, o) { jpMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat }, o), 1, o.flash || 0); jpEyes(c, x - 0.8, y - 12.8, P, 2); }
+function jpEBoat(c, e, P, hw, h, o) { c.save(); c.globalAlpha = 0.28; c.fillStyle = P.glow; c.beginPath(); c.ellipse(0, 3, hw * 1.05, 3.4, 0, 0, 7); c.fill(); c.restore(); jpHull(c, hw, h, Object.assign({ raw: true, col: P.hull, colD: P.hullD, stripe: P.trim }, o)); }
+function jpOar(c, x, y, P, ph, len) { c.strokeStyle = P.trim; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3 + Math.sin(ph) * 3, y + (len || 9)); c.stroke(); }
+function jpSquare(c, x, yb, w, h, P, a) { // a Chinese-style junk sail: horizontal bamboo battens, ragged lower edge
+  c.save(); c.globalAlpha = a == null ? 0.85 : a; c.fillStyle = P.sail; c.beginPath(); c.moveTo(x - w / 2, yb); c.lineTo(x - w / 2 + 1, yb - h); c.lineTo(x + w / 2 - 1, yb - h); c.lineTo(x + w / 2, yb); for (let i = 5; i >= 0; i--) c.lineTo(x - w / 2 + (i + 0.5) * w / 6, yb + (i % 2 ? -2.6 : 1.2)); c.closePath(); c.fill();
+  c.strokeStyle = P.sailD; c.lineWidth = 0.9; c.beginPath(); const n = Math.max(3, Math.round(h / 5)); for (let i = 1; i < n; i++) { const yy = yb - h + i * h / n; c.moveTo(x - w / 2 + 0.6, yy); c.lineTo(x + w / 2 - 0.6, yy); } c.stroke();
+  c.fillStyle = P.sailD; c.fillRect(x - w / 2, yb - h, w, 1.6); c.restore(); }
+const jpSd = e => e.jpSd == null ? (e.jpSd = Math.random() * 6.28) : e.jpSd;   // a fixed phase per enemy: e.x changes while it moves, which made the bobbing jitter
+const JPS = {
+  swimmer: (c, e, P) => { const bob = Math.sin(time * 1.8 + jpSd(e)) * 0.9;
+    c.fillStyle = '#b8863a'; c.beginPath(); c.ellipse(-9, -1.4 + bob * 0.3, 3.6, 1.8, 0.1, 0, 7); c.fill(); c.fillStyle = '#7a5218'; c.fillRect(-10.4, -2.6 + bob * 0.3, 3.2, 1); // a floating klomp
+    c.fillStyle = P.coat; c.beginPath(); c.ellipse(0, -3 + bob * 0.3, 6, 3.6, 0, Math.PI, 0); c.fill(); c.fillStyle = P.coat2; c.fillRect(-6, -3 + bob * 0.3, 12, 2);
+    c.strokeStyle = P.skin; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(3, -5); c.lineTo(7, -10 + Math.sin(time * 3 + jpSd(e)) * 1.5); c.lineTo(9.4, -13); c.stroke();
+    c.fillStyle = P.skin; c.beginPath(); c.arc(1, -8 + bob, 3.2, 0, 7); c.fill(); c.fillStyle = P.hat; c.beginPath(); c.arc(1, -8.6 + bob, 3.4, Math.PI, 0); c.fill(); c.fillRect(-2.4, -9 + bob, 6.8, 1.2); jpEyes(c, 0.4, -7.6 + bob, P, 2); },
+  rowboat: (c, e, P) => { const ph = time * 4 + jpSd(e); jpEBoat(c, e, P, 13, 6); jpOar(c, 2, -6, P, ph); jpGhostMan(c, -2, -5, P, e, { hat: 'pet' }); },
+  cabin: (c, e, P) => { const ph = time * 7 + jpSd(e); jpEBoat(c, e, P, 9, 5); jpOar(c, 1, -5, P, ph, 7); jpGhostMan(c, -1, -4, P, e, { hat: 'muts' }); },
+  cutlass: (c, e, P) => { jpEBoat(c, e, P, 13, 6.5); jpGhostMan(c, -2, -5.4, P, e, { hat: 'mong' }); c.strokeStyle = '#d0d4d8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(1, -9); c.quadraticCurveTo(e.lunge > 0 ? 9 : 6, e.lunge > 0 ? -12 : -20, e.lunge > 0 ? 15 : 10, e.lunge > 0 ? -8 : -19); c.stroke(); },   // a curved Mongol sabre
+  musket: (c, e, P) => { const f = (e.fireT || 0) > 0.05; jpEBoat(c, e, P, 13, 6.5); jpGhostMan(c, -2, -5.4, P, e, { hat: 'mong', bow: true, flash: f ? e.fireT : 0 }); },
+  surgeon: (c, e, P) => { jpEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); jpMan(-2, -6, { coat: '#1a1a20', skin: P.skin, hat: 'shaman', hc: '#14141a' }, 1, 0); c.fillStyle = '#e8e4d8'; c.fillRect(-4, -8, 4.4, 4.6); c.fillStyle = '#7a5a38'; c.fillRect(2.6, -7, 4, 3.4); jpEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.fillRect(6, -15, 1.6, 5); c.fillRect(4.8, -13.4, 4, 1.6); c.globalAlpha = 1; c.restore(); }, // the chirurgijn with his bag and a healing lantern
+  longboat: (c, e, P, t) => { const hw = t.half - 2, ph = time * 3.4 + jpSd(e); jpEBoat(c, e, P, hw, 9, { bow: 1.4 });
+    for (let i = 0; i < 4; i++) { const px = -hw * 0.62 + i * hw * 0.34; jpOar(c, px, -8, P, ph + i * 0.2, 12); jpGhostMan(c, px, -8, P, e, { hat: i % 2 ? 'pet' : 'muts' }); }
+    jpGhostMan(c, hw * 0.84, -9, P, e, { hat: 'helm' }); c.strokeStyle = P.metal; c.lineWidth = 1.4; c.beginPath(); c.moveTo(hw * 0.84 + 3, -14); c.lineTo(hw * 0.84 + 11, -22); c.stroke(); },
+  sloop: (c, e, P, t) => { const hw = t.half * 0.82; jpEBoat(c, e, P, hw, 13, { bow: 1.35 }); jpLee(c, hw * 0.1, -10, 18, -0.4, P.trim);
+    c.strokeStyle = P.hullD; c.lineWidth = 2.2; c.beginPath(); c.moveTo(hw * 0.05, -11); c.lineTo(hw * 0.05, -58); c.stroke(); jpSquare(c, hw * 0.05, -20, hw * 1.0, 34, P, 0.85);
+    jpGhostMan(c, hw * 0.45, -13, P, e, { hat: 'hoed' }); jpGhostMan(c, -hw * 0.5, -14, P, e, { hat: 'pet' }); ntLantern(c, hw * 0.05, -60, P, 4); },
+  brigC: (c, e, P, t) => { const hw = t.half * 0.9, f = (e.fireT || 0) > 0.05; jpEBoat(c, e, P, hw, 17, { bow: 0.95, stern: 1.4 });
+    c.fillStyle = P.glow; c.globalAlpha = 0.75; for (let i = 0; i < 5; i++) c.fillRect(-hw * 0.6 + i * hw * 0.28, -9, 3.4, 3.4); c.globalAlpha = 1;
+    for (const mx of [-hw * 0.3, hw * 0.35]) { c.strokeStyle = P.hullD; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, -16); c.lineTo(mx, -66); c.stroke(); jpSquare(c, mx, -34, 30, 22, P); jpSquare(c, mx, -56, 22, 16, P, 0.8); }
+    c.fillStyle = '#1b1e23'; c.fillRect(hw * 0.6, -21, 14 - (f ? 3 : 0), 4); jpR(hw * 0.52, -21, 8, 6, P.hullD); if (f) { c.fillStyle = '#ffd890'; c.globalAlpha = Math.min(1, e.fireT * 8); c.beginPath(); c.arc(hw * 0.6 + 17, -19, 7, 0, 7); c.fill(); c.globalAlpha = 1; }
+    jpGhostMan(c, -hw * 0.8, -22, P, e, { hat: 'hoed' }); },
+  brigR: (c, e, P, t) => { const hw = t.half * 0.85; jpEBoat(c, e, P, hw, 14, { bow: 0.95 });   // a geobukseon, the armoured turtle ship: a domed iron roof bristling with spikes and a dragon head at the bow
+    c.fillStyle = P.hullD; c.beginPath(); c.moveTo(-hw * 0.86, -11); c.quadraticCurveTo(-hw * 0.5, -30, 0, -31); c.quadraticCurveTo(hw * 0.5, -30, hw * 0.86, -11); c.closePath(); c.fill();
+    c.strokeStyle = P.metal; c.lineWidth = 0.8; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(i * hw * 0.2, -30 + Math.abs(i) * 3.2); c.lineTo(i * hw * 0.26, -11); } c.moveTo(-hw * 0.66, -20); c.quadraticCurveTo(0, -27, hw * 0.66, -20); c.stroke();
+    c.fillStyle = P.metal; for (let i = 0; i < 7; i++) { const sx = -hw * 0.6 + i * hw * 0.2, sy = -28 + Math.abs(i - 3) * 3.6; c.beginPath(); c.moveTo(sx - 1.6, sy + 1); c.lineTo(sx, sy - 5.4); c.lineTo(sx + 1.6, sy + 1); c.fill(); }
+    c.fillStyle = P.trim; c.beginPath(); c.moveTo(hw * 0.86, -14); c.quadraticCurveTo(hw + 5, -22, hw + 11, -19); c.lineTo(hw + 11, -15); c.lineTo(hw + 3, -13); c.closePath(); c.fill(); c.fillStyle = P.glow; c.beginPath(); c.arc(hw + 5.6, -18.4, 1.1, 0, 7); c.fill(); if (((time * 3 + jpSd(e)) % 3) < 0.5) { c.fillStyle = '#c8c8c0'; c.globalAlpha = 0.5; c.beginPath(); c.arc(hw + 14, -17, 2.4, 0, 7); c.fill(); c.globalAlpha = 1; }   // smoke from the dragon's mouth
+    c.fillStyle = '#14141a'; for (let i = 0; i < 4; i++) c.fillRect(-hw * 0.55 + i * hw * 0.34, -9, 3, 3);   // oar and gun ports
+    c.strokeStyle = P.hullD; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-hw * 0.2, -31); c.lineTo(-hw * 0.2, -46); c.stroke(); jpFlag(-hw * 0.2, -46, 11, 6.6, jpSd(e)); },
+  fire: (c, e, P, t) => { const hw = t.half * 0.8; jpEBoat(c, e, P, hw, 15, { col: '#1a0e08', colD: '#0a0604' });
+    c.strokeStyle = '#2a1a10'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -14); c.lineTo(0, -50); c.stroke(); c.fillStyle = '#1a0e08'; c.beginPath(); c.moveTo(2, -16); c.lineTo(2, -48); c.lineTo(hw * 0.6, -22); c.closePath(); c.fill();
+    for (let i = 0; i < 7; i++) ntFlame(c, -hw * 0.8 + i * hw * 0.26, -15 - (i % 3) * 3, 1.5 + (i % 2) * 0.6); ntFlame(c, hw * 0.2, -40, 1.8); ntFlame(c, hw * 0.4, -26, 1.4);
+    c.fillStyle = '#5a3a1a'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(-hw * 0.5 + i * 10, -18, 4, 4.6, 0, 0, 7); c.fill(); } },
+  mother: (c, e, P, t) => { const hw = t.half, pu = 1 + Math.sin(time * 2.4) * 0.02; c.save(); c.scale(pu, pu);
+    jpEBoat(c, e, P, hw, 26, { bow: 1.1, stern: 1.2 });
+    for (let i = 0; i < 9; i++) { const hx = -hw * 0.8 + i * hw * 0.2, ph = Math.sin(time * 3 + i * 1.7) * 3, hy = -8 - (i % 3) * 5; c.strokeStyle = P.skin; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + ph - 4, hy + 7 + ph * 0.4); c.stroke(); c.fillStyle = P.skin; c.beginPath(); c.arc(hx + ph - 4, hy + 8 + ph * 0.4, 1.8, 0, 7); c.fill(); } // drowned hands reaching out of the hull
+    c.fillStyle = P.glow; c.globalAlpha = 0.8; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-hw * 0.5 + i * hw * 0.3, -20, 2.4, 0, 7); c.fill(); } c.globalAlpha = 1;
+    c.strokeStyle = P.hullD; c.lineWidth = 3; c.beginPath(); c.moveTo(-hw * 0.1, -26); c.lineTo(-hw * 0.1, -78); c.stroke(); jpSquare(c, -hw * 0.1, -34, 44, 26, P, 0.75); jpSquare(c, -hw * 0.1, -62, 32, 18, P, 0.7);
+    c.strokeStyle = P.sailD; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-hw * 0.1 - 18 + i * 12, -34); c.lineTo(-hw * 0.1 - 16 + i * 12, -8); } c.stroke(); jpEyes(c, hw * 0.55, -34, P, 3); c.restore(); },
+  frigate: (c, e, P, t) => { const hw = t.half * 0.95; c.strokeStyle = P.metal; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-hw * 0.9, 4); c.lineTo(hw * 0.9, 4); c.lineTo(hw * 1.05, -2); c.stroke(); // the runners of an ice-sailing frigate
+    jpEBoat(c, e, P, hw, 20, { bow: 1.1, stern: 1.25, col: P.hull, colD: P.hullD, stripe: '#f4fbff' });
+    for (const mx of [-hw * 0.35, hw * 0.3]) { c.strokeStyle = P.hullD; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, -18); c.lineTo(mx, -66); c.stroke(); jpSquare(c, mx, -30, 28, 20, P, 0.9); jpSquare(c, mx, -50, 20, 14, P, 0.85); }
+    c.fillStyle = '#f4fbff'; c.beginPath(); c.moveTo(-hw, -26); for (let i = 0; i <= 8; i++) c.lineTo(-hw + i * hw * 0.25, -26 - (i % 2 ? 3 : 0)); c.lineTo(hw, -24); c.lineTo(hw, -21); c.lineTo(-hw, -21); c.fill();
+    c.fillStyle = 'rgba(190,226,240,0.92)'; for (let i = 0; i < 10; i++) { const ix = -hw * 0.9 + i * hw * 0.2; c.beginPath(); c.moveTo(ix - 1.2, -21); c.lineTo(ix + 1.2, -21); c.lineTo(ix, -21 + 5 + (i % 3) * 2); c.closePath(); c.fill(); }
+    jpEyes(c, hw * 0.6, -14, P, 2); },
+  barque: (c, e, P, t) => { const hw = t.half; jpEBoat(c, e, P, hw, 18, { bow: 1.1, stern: 1.25 });
+    const cx = -hw * 0.15; jpR(cx - 17, -38, 34, 20, P.coat2); jpR(cx - 17, -20, 34, 2, P.hullD); jpP(P.hullD, [cx - 24, -35, cx - 15, -41, cx + 15, -41, cx + 24, -35, cx + 17, -38, cx - 17, -38]); jpP(P.hullD, [cx - 18, -41, cx - 8, -56, cx + 8, -56, cx + 18, -41]);   // a floating shrine: a hall with a swept roof
+    jpR(cx + 20, -26, 2.6, 18, P.trim); jpR(cx + 30, -26, 2.6, 18, P.trim); jpR(cx + 17, -29, 18, 3, P.trim); jpR(cx + 19, -24, 14, 1.8, P.trim);   // a torii at the bow
+    c.strokeStyle = P.metal; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx, -56); c.lineTo(cx, -66); c.stroke(); for (let q = 0; q < 3; q++) { c.beginPath(); c.moveTo(cx - 3.4, -58 - q * 2.6); c.lineTo(cx + 3.4, -58 - q * 2.6); c.stroke(); }
+    c.fillStyle = P.glow; c.globalAlpha = 0.85; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(cx - 13 + i * 9, -22); c.lineTo(cx - 13 + i * 9, -34); c.arc(cx - 10.5 + i * 9, -34, 2.5, Math.PI, 0); c.lineTo(cx - 8 + i * 9, -22); c.fill(); } c.beginPath(); c.arc(cx + 14, -52, 3, 0, 7); c.fill(); c.globalAlpha = 1;
+    ntLantern(c, hw * 0.7, -24, P, 4); jpGhostMan(c, hw * 0.55, -18, P, e, { hat: 'hoed', coat: '#14141a' }); }
+};
+
+/* ---------- rival flags: every guardian fight sails under the flag of an old rival of the Republic ---------- */
+function jpBanner(c, x, y, w, h, r, ph) { jpWind(x, () => jpBanner0(c, x, y, w, h, r, ph)); }
+function jpBanner0(c, x, y, w, h, r, ph) { // the war banners of the old rivals: Yuan Mongols (spain), Goryeo (england), Ming/Jurchen (portugal, france) and the Joseon fleet (prins)
+  const amp = Math.max(0.6, h * 0.1), f = i => Math.sin(time * 4 + i * 0.8 + (ph || 0)) * amp, mx = x + w / 2, my = y + h / 2, R = h * 0.3;
+  c.save(); c.beginPath(); c.moveTo(x, y); for (let i = 1; i <= 4; i++) c.lineTo(x + w * i / 4, y + f(i)); for (let i = 4; i >= 0; i--) c.lineTo(x + w * i / 4, y + h + f(i)); c.closePath(); c.clip();
+  if (r === 'prins') { c.fillStyle = '#f2eee0'; c.fillRect(x, y - 3, w, h + 6); c.fillStyle = '#c8321e'; c.beginPath(); c.arc(mx, my, R, Math.PI, 0); c.fill(); c.fillStyle = '#26406e'; c.beginPath(); c.arc(mx, my, R, 0, Math.PI); c.fill(); c.fillStyle = '#c8321e'; c.beginPath(); c.arc(mx - R / 2, my, R / 2, 0, Math.PI); c.fill(); c.fillStyle = '#26406e'; c.beginPath(); c.arc(mx + R / 2, my, R / 2, Math.PI, 0); c.fill(); }   // the taegeuk of a Joseon war flag
+  else if (r === 'spain') { c.fillStyle = '#1c1a1e'; c.fillRect(x, y - 3, w, h + 6); c.fillStyle = '#d8b248'; c.beginPath(); c.arc(mx, my, R * 0.9, 0, 7); c.fill(); c.fillStyle = '#1c1a1e'; c.beginPath(); c.arc(mx + R * 0.35, my - R * 0.1, R * 0.75, 0, 7); c.fill(); c.strokeStyle = '#d8b248'; c.lineWidth = Math.max(1, h * 0.09); c.beginPath(); c.moveTo(x, y + h * 0.1); c.lineTo(x + w, y + h * 0.1); c.moveTo(x, y + h * 0.9); c.lineTo(x + w, y + h * 0.9); c.stroke(); }   // the black banner and crescent of the Yuan host
+  else if (r === 'england') { c.fillStyle = '#2a5a4a'; c.fillRect(x, y - 3, w, h + 6); c.fillStyle = '#f2eee0'; c.beginPath(); c.arc(mx, my, R, 0, 7); c.fill(); c.fillStyle = '#2a5a4a'; for (let k = 0; k < 3; k++) c.fillRect(mx - R * 0.8, my - R * 0.55 + k * R * 0.55, R * 1.6, R * 0.22); }   // a Goryeo banner: green with the white disc of the heavens
+  else if (r === 'portugal') { c.fillStyle = '#e0b830'; c.fillRect(x, y - 3, w, h + 6); c.strokeStyle = '#b02a1a'; c.lineWidth = Math.max(1.2, h * 0.12); c.strokeRect(x + 1, y + 1, w - 2, h - 2); c.beginPath(); c.moveTo(x + w * 0.2, my); c.bezierCurveTo(x + w * 0.35, y, x + w * 0.5, y + h, x + w * 0.65, my); c.bezierCurveTo(x + w * 0.72, y + h * 0.3, x + w * 0.8, y + h * 0.3, x + w * 0.82, my); c.stroke(); }   // the yellow dragon banner of the Ming
+  else { c.fillStyle = '#e8e4d8'; c.fillRect(x, y - 3, w, h + 6); c.fillStyle = '#1a1a1e'; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x + k * w / 4, y + h); c.lineTo(x + (k + 0.5) * w / 4, y + h * 0.3); c.lineTo(x + (k + 1) * w / 4, y + h); c.fill(); } c.fillStyle = '#b02a1a'; c.fillRect(x, y - 3, w, h * 0.2); }   // a Jurchen pennant: white with black teeth and a red top band
+  c.restore();
+}
+const jpFlagCache = new WeakMap();
+function jpRival(e) {
+  let r = jpFlagCache.get(e); if (r) return r;
+  const tag = e.guard || (G.sp && G.sp.tag) || (G.nts && G.nts.fight && G.nts.fight.gate && G.nts.fight.gate.tag) || null, sk = e.skin;
+  if (sk === 'burning' || tag === 'lair') r = 'prins';                                // tier 3: the Republic's own drowned fleet
+  else if (tag === 'adm') r = sk === 'frozen' ? 'portugal' : 'spain';                 // the wreck: Spain. The Dutchman's sea: Portugal
+  else if (tag === 'dk') r = sk === 'frozen' ? 'france' : 'england';                  // the dark lighthouse: England. The old lighthouse: France
+  else r = sk === 'frozen' ? 'france' : 'spain';
+  jpFlagCache.set(e, r); return r;
+}
+const JPF = { longboat: t => [-(t.half - 2) * 0.9, -9, 24], sloop: t => [t.half * 0.82 * 0.05, -58, 12], brigC: t => [t.half * 0.9 * 0.35, -66, 12], brigR: t => [0, -48, 12], fire: t => [0, -50, 10], mother: t => [-t.half * 0.1, -78, 14], frigate: t => [t.half * 0.95 * 0.3, -66, 12], barque: t => [-t.half * 0.85, -18, 24] };
+for (const k in JPF) { const o = JPS[k]; JPS[k] = (c, e, P, t) => { o(c, e, P, t); const [px, py, ph] = JPF[k](t), big = !!t.gd; c.save(); c.strokeStyle = '#14161a'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(px, py); c.lineTo(px, py - ph); c.stroke(); c.translate(px, py - ph); c.scale(-1, 1); jpBanner(c, 0, 0, big ? 24 : 17, big ? 14 : 10, jpRival(e), px * 0.1); c.restore(); }; }
+function jpWrap(e, t, wy, sk) { // the guardian ships: the Spanish galleon and the admiral's flagship
+  const big = e.nt === 'flag', P = NTK[e.skin], hw = big ? 150 : 100, H = big ? 50 : 40, f = (e.fireT || 0) > 0.05;
+  ctx.save(); ctx.translate(e.x, wy + sk * 40 + 4);
+  ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = P.glow; ctx.beginPath(); ctx.ellipse(0, 3, hw * 1.05, 5, 0, 0, 7); ctx.fill(); ctx.restore();
+  jpHull(ctx, hw, H, { col: P.hull, colD: P.hullD, stripe: P.trim, bow: 0.95, stern: 1.55 });
+  ctx.fillStyle = P.glow; ctx.globalAlpha = 0.7; for (let i = 0; i < (big ? 10 : 7); i++) ctx.fillRect(-hw * 0.7 + i * hw * 1.3 / (big ? 9 : 6), -H * 0.55, 5, 4.4); ctx.globalAlpha = 1;
+  jpR(-hw, -H * 1.55 - 14, hw * 0.42, 15, P.hullD); jpR(-hw - 3, -H * 1.55 - 16, hw * 0.42 + 6, 3, P.trim); ntLantern(ctx, -hw * 0.9, -H * 1.55 - 24, P, 5); ntLantern(ctx, -hw * 0.62, -H * 1.55 - 24, P, 5);
+  const ms = big ? [-hw * 0.5, 0, hw * 0.5] : [-hw * 0.45, hw * 0.05, hw * 0.5], MH = big ? 150 : 118;
+  ms.forEach((mx, i) => { const mh = MH * (i === 1 ? 1 : 0.82); ctx.strokeStyle = P.hullD; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(mx, -H * 0.9); ctx.lineTo(mx, -mh); ctx.stroke(); jpSquare(ctx, mx, -H - 6, big ? 56 : 46, mh * 0.34, P, 0.82); jpSquare(ctx, mx, -H - 6 - mh * 0.36, big ? 42 : 34, mh * 0.26, P, 0.78);
+    if (i === 1) { ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(mx, -mh); ctx.lineTo(mx, -mh - 18); ctx.stroke(); ctx.save(); ctx.translate(mx, -mh - 18); jpBanner(ctx, 0, 0, big ? 38 : 30, big ? 22 : 17, jpRival(e), 0); ctx.restore(); } }); // the guardian's rival banner: Yuan, Goryeo, Ming, Jurchen, or the taegeuk of the drowned Joseon fleet
+  if (big) for (let i = 0; i < 3; i++) { const fr = f && e.shot % 3 === i; jpGhostMan(ctx, hw * 0.4 + i * 26, -H, P, e, { hat: e.skin === 'burning' ? 'helm' : 'mong', bow: e.skin !== 'burning', gun: e.skin === 'burning', len: 15, flash: fr ? e.fireT : 0 }); }
+  else { jpGhostMan(ctx, hw * 0.5, -H, P, e, e.skin === 'burning' ? { hat: 'helm', gun: true, len: 14 } : { hat: 'mong', bow: true }); jpGhostMan(ctx, hw * 0.3, -H, P, e, { hat: 'mong' }); }
+  ctx.restore();
+  if (e.skin === 'burning') { ctx.save(); ctx.translate(e.x, wy + sk * 40 + 4); for (let i = 0; i < 4; i++) ntFlame(ctx, -80 + i * 55, -H, 1.5); ctx.restore(); }
+  if (e.skin === 'frozen') { ctx.fillStyle = '#f4fbff'; ctx.fillRect(e.x - hw * 0.95, wy + sk * 40 + 4 - H * 0.9, hw * 1.9, 2.4); }
+  if (big && f) for (let i = 0; i < 3; i++) { const sx = e.x + 80 + i * 30; ctx.fillStyle = `rgba(210,210,210,${e.fireT * 1.2})`; ctx.beginPath(); ctx.arc(sx, wy - 26 - (0.22 - e.fireT) * 40, 6 + (0.22 - e.fireT) * 40, 0, 7); ctx.fill(); }
+}
+
+/* ---------- icons of the pack's resources ---------- */
+function jpIc(k, x, y, a) {
+  if (!'cfwrlpibhdvtm'.includes(k) || k.length !== 1) return JPO.ic(k, x, y, a);
+  ctx.save(); if (a != null) ctx.globalAlpha *= a; ctx.lineCap = 'round';
+  switch (k) {
+    case 'c': ctx.fillStyle = '#d8b24a'; ctx.beginPath(); ctx.arc(x, y, 5.4, 0, 7); ctx.fill(); ctx.strokeStyle = '#9a7a22'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.stroke(); ctx.fillStyle = '#3a2c12'; ctx.fillRect(x - 1.5, y - 1.5, 3, 3); break;   // a mon: a round coin with a square hole
+    case 'f': ctx.fillStyle = '#c8d4d8'; ctx.beginPath(); ctx.ellipse(x - 1, y, 5.4, 2.6, -0.2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 8, y - 3); ctx.lineTo(x + 8, y + 3); ctx.fill(); ctx.fillStyle = '#4a6a82'; ctx.fillRect(x - 4, y - 2, 7, 1.2); ctx.fillStyle = '#14161a'; ctx.fillRect(x - 4.6, y - 0.8, 1.2, 1.2); break; // a herring
+    case 'w': ctx.fillStyle = '#1e3a2a'; ctx.fillRect(x - 5, y - 4, 10, 8); ctx.strokeStyle = '#3f6a4a'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let q = 1; q < 4; q++) { ctx.moveTo(x - 5, y - 4 + q * 2); ctx.lineTo(x + 5, y - 4 + q * 2); } ctx.stroke(); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x - 5, y - 1, 10, 1.6); break;   // a sheet of nori with a paper band
+    case 'r': ctx.strokeStyle = '#b89a62'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 7, y + 4); ctx.stroke(); break;
+    case 'l': ctx.fillStyle = '#f2eee0'; for (const [dx, dy, r] of [[-2.4, 0.4, 3.2], [2.4, 0.2, 3.2], [0, -2.6, 3.4], [0, 2, 3]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 7); ctx.fill(); } ctx.strokeStyle = '#a89a78'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(x, y, 5.6, 0.4, 2.6); ctx.stroke(); break;   // a boll of cotton
+    case 'p': ctx.fillStyle = '#b8bcc8'; ctx.beginPath(); ctx.ellipse(x, y + 2.4, 5.6, 3.2, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#8a8ea0'; ctx.beginPath(); ctx.ellipse(x, y + 2.4, 5.6, 1.6, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#fbf6ee'; ctx.beginPath(); ctx.arc(x, y - 0.4, 3.4, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x - 1.1, y - 1.5, 1, 0, 7); ctx.fill(); break;   // a pearl in an open oyster
+    case 'i': ctx.fillStyle = '#8a949c'; ctx.fillRect(x - 5, y - 4, 10, 2); ctx.fillRect(x - 5, y + 2, 10, 2); ctx.fillRect(x - 1, y - 3, 2, 6); break;
+    case 'b': ctx.fillStyle = '#c9743a'; ctx.beginPath(); ctx.moveTo(x - 5, y + 3); ctx.lineTo(x - 3, y - 3); ctx.lineTo(x + 5, y - 3); ctx.lineTo(x + 3, y + 3); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(x - 2, y - 2, 5, 1.2); break;
+    case 'h': ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 5, y + 4); ctx.lineTo(x + 3, y - 3); ctx.stroke(); ctx.fillStyle = '#cfcfc8'; ctx.beginPath(); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x + 1, y - 5); ctx.lineTo(x + 4, y - 1); ctx.closePath(); ctx.fill(); break;
+    case 'd': ctx.strokeStyle = '#6a9a4a'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x - 6, y + 5); ctx.lineTo(x + 6, y - 6); ctx.stroke(); ctx.strokeStyle = '#2a4a24'; ctx.lineWidth = 1; for (const t of [-0.5, 0, 0.5]) { const px = x + t * 8, py = y - t * 8.6 + 0; ctx.beginPath(); ctx.moveTo(px - 1.2, py - 1.2); ctx.lineTo(px + 1.2, py + 1.2); ctx.stroke(); } break;   // a bamboo pole with its nodes
+    case 'v': ctx.fillStyle = '#8a8e92'; ctx.beginPath(); ctx.ellipse(x, y, 5.4, 3.6, 0.2, 0, 7); ctx.fill(); ctx.fillStyle = '#5a5e62'; ctx.fillRect(x - 2.4, y - 1.4, 1.2, 1.2); ctx.fillRect(x + 1.4, y + 0.4, 1.2, 1.2); break; // sealskin
+    case 't': { ctx.fillStyle = '#e6b22c'; ctx.strokeStyle = '#a87a14'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.bezierCurveTo(x + 1.5, y - 3.5, x + 5, y - 1.2, x + 5, y + 2); ctx.arc(x, y + 2, 5, 0, Math.PI); ctx.bezierCurveTo(x - 5, y - 1.2, x - 1.5, y - 3.5, x, y - 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,248,210,0.75)'; ctx.beginPath(); ctx.ellipse(x - 1.9, y + 1.2, 1.1, 2, 0.35, 0, 7); ctx.fill(); break; } // a golden drop of train oil
+    case 'm': ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.moveTo(x - 6, y - 2); ctx.quadraticCurveTo(x, y - 5, x + 6, y - 2); ctx.lineTo(x + 6, y + 2); ctx.quadraticCurveTo(x, y + 5, x - 6, y + 2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#a8764a'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 5, y - 0.6); ctx.lineTo(x + 5, y - 0.6); ctx.stroke(); break;   // a dried katsuobushi block
+  }
+  ctx.restore();
+}
+
+/* ---------- switching: every wrapper falls back to whatever was installed before when JP is null ---------- */
+function jpWrap2(name, fn) {
+  JPO[name] = eval(name);
+  const orig = eval(name);
+  const w = function (...a) { return JP ? fn(...a) : orig.apply(this, a); };
+  eval(name + ' = w');
+}
+jpWrap2('drawFishShadows', jpFish); jpWrap2('drawLife', jpLife); jpWrap2('drawSky', jpSky); jpWrap2('isles', jpIsles); jpWrap2('drawSea', jpSea);
+jpWrap2('drawLighthouse', jpTower); jpWrap2('drawBld', jpBld); jpWrap2('drawHut', jpHut); jpWrap2('drawSlot', jpSlotLit); jpWrap2('drawNet', jpNet); jpWrap2('drawDark', jpDark); jpWrap2('iceTouch', () => {});   // the Dutch roofs carry their own snow: no second white cap in the middle of the buildings
+ jpWrap2('drawBoat', jpBoat); jpWrap2('drawShip', jpShip);
+jpWrap2('drawIcebreaker', jpShip); jpWrap2('drawExplorer', jpShip); jpWrap2('drawShipyard', jpBld); jpWrap2('drawCon', jpCon);
+jpWrap2('drawSmall', jpSmall); jpWrap2('drawPlayer', jpPlayer); jpWrap2('drawFlagship', jpFlagship);
+
+/* ---------- the lantern quest (a fisherman's hut on piles; a stranded botter on a mudflat), reed stands, the Wadden sandbank at the Admiral's wreck ---------- */
+function jpReeds(x, wy, n, L) { // a stand of riet with plumes, swaying
+  for (let i = 0; i < 3 + n; i++) { const bx = x + (i - (2 + n) / 2) * 4.2, hh = 18 + n * 2.5 + (i % 3) * 6, sw = Math.sin(time * 1.2 + i * 1.3) * 2.6;
+    ctx.strokeStyle = jpC('#9a8a4a', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(bx, wy + 8); ctx.quadraticCurveTo(bx + sw * 0.4, wy - hh * 0.4, bx + sw, wy - hh); ctx.stroke();
+    ctx.fillStyle = jpC('#6a4a30', L); ctx.beginPath(); ctx.ellipse(bx + sw, wy - hh - 2.4, 1.3, 3, 0, 0, 7); ctx.fill(); }
+}
+function jpShelter(q, wy, L) {
+  const x = q.x, avail = !P.light && !P.ship2, g = wy;
+  for (const px of [-18, -6, 8, 20]) jpPile(x + px, g);
+  jpR(x - 24, g - 7, 48, 3, jpC('#4a3a28', L)); jpR(x - 24, g - 4, 48, 1.4, jpC('#2a2018', L));                           // the deck on piles
+  jpR(x - 13, g - 26, 26, 19, jpC('#3a2c20', L)); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let i = 1; i < 7; i++) { ctx.moveTo(x - 13 + i * 3.7, g - 26); ctx.lineTo(x - 13 + i * 3.7, g - 7); } ctx.stroke();
+  jpP(jpC('#a8452c', L), [x - 17, g - 25, x, g - 38, x + 17, g - 25]); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.moveTo(x - 12, g - 29); ctx.lineTo(x + 12, g - 29); ctx.moveTo(x - 7, g - 33); ctx.lineTo(x + 7, g - 33); ctx.stroke();   // pantiles
+  jpR(x + 7, g - 38, 4, 9, jpC('#5a4034', L));                                                                                   // chimney
+  for (let i = 0; i < 3; i++) { const ph = (time * 0.35 + i / 3) % 1; ctx.fillStyle = `rgba(200,200,196,${0.28 * (1 - ph)})`; ctx.beginPath(); ctx.arc(x + 9 + ph * 6 + Math.sin(ph * 6 + i) * 2, g - 40 - ph * 18, 2 + ph * 3.4, 0, 7); ctx.fill(); }
+  jpR(x - 9, g - 18, 6, 11, jpC('#1a130d', L)); jpP(jpC('#1a130d', L), [x - 9, g - 18, x - 6, g - 21, x - 3, g - 18]);        // door
+  jpR(x + 1, g - 21, 7, 6, jpC('#14100c', L)); jpR(x + 2, g - 20, 5, 4, avail ? '#ffd27a' : jpC('#3a342a', L)); ctx.fillStyle = jpC('#14100c', L); ctx.fillRect(x + 4.2, g - 20, 0.8, 4);
+  ctx.strokeStyle = jpC('#14100c', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + 22, g - 6); ctx.lineTo(x + 22, g - 30); ctx.lineTo(x + 15, g - 30); ctx.stroke();       // the lantern post with its bracket
+  jpR(x + 13, g - 29, 4, 7, jpC('#2a2622', L)); const fl = 0.8 + 0.2 * Math.sin(time * 9 + x);
+  if (avail) { jpR(x + 14, g - 28, 2, 5, '#ffe49a'); const gr = ctx.createRadialGradient(x + 15, g - 25, 1, x + 15, g - 25, 26); gr.addColorStop(0, `rgba(255,214,120,${0.5 * fl})`); gr.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = gr; ctx.fillRect(x - 12, g - 52, 54, 54);
+    ctx.fillStyle = '#ffe9b0'; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 2.4); ctx.beginPath(); ctx.moveTo(x + 15, g - 56 + Math.sin(time * 2.4) * 2); ctx.lineTo(x + 18, g - 52 + Math.sin(time * 2.4) * 2); ctx.lineTo(x + 15, g - 48 + Math.sin(time * 2.4) * 2); ctx.lineTo(x + 12, g - 52 + Math.sin(time * 2.4) * 2); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+  else jpR(x + 14, g - 28, 2, 5, jpC('#4a4034', L));
+  ctx.strokeStyle = jpC('#6a5a40', L); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 24, g - 22); ctx.lineTo(x - 14, g - 20); ctx.stroke();                 // a net drying on a line
+  ctx.strokeStyle = jpC('#8a7a5a', L); for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x - 24 + i * 2.4, g - 22 + i * 0.4); ctx.lineTo(x - 24 + i * 2.4 + Math.sin(time * 1.5 + i) * 0.6, g - 14); ctx.stroke(); }
+  jpR(x - 22, g - 12, 8, 5, jpC('#7a5a38', L)); jpR(x - 22, g - 10, 8, 0.9, jpC('#3a2a18', L));                                    // a crate
+}
+function jpStranded(q, wy, L) {
+  const x = q.x + 6, taken = P.ship2, t = jpTier();
+  ctx.fillStyle = jpC(t === 2 ? '#dfe6e8' : t === 3 ? '#6a4a34' : '#a09274', L); ctx.beginPath(); ctx.moveTo(x - 78, wy + 10); ctx.quadraticCurveTo(x - 40, wy - 7, x - 4, wy - 5); ctx.quadraticCurveTo(x + 34, wy - 9, x + 66, wy + 10); ctx.closePath(); ctx.fill();   // the mudflat (plaat)
+  ctx.fillStyle = jpC('#6e6450', L); ctx.beginPath(); ctx.ellipse(x - 20, wy - 1.5, 9, 1.4, 0, 0, 7); ctx.ellipse(x + 38, wy - 2, 6, 1.1, 0, 0, 7); ctx.fill();      // pools
+  jpReeds(x - 56, wy - 2, 1, L); jpReeds(x + 58, wy - 1, 0, L);
+  ctx.strokeStyle = jpC('#7a6a50', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x - 44, wy + 2); ctx.lineTo(x - 44, wy - 20); ctx.stroke(); ctx.fillStyle = jpC('#4a3a28', L); ctx.beginPath(); ctx.moveTo(x - 45, wy - 20); ctx.lineTo(x - 43, wy - 20); ctx.lineTo(x - 41.5, wy - 26); ctx.lineTo(x - 46.5, wy - 26); ctx.fill();  // a prik
+  for (let i = 0; i < 3; i++) { const bx = x - 30 + i * 11 + (i === 1 ? 4 : 0); ctx.fillStyle = jpC('#14100c', L); ctx.fillRect(bx, wy - 6 - (i % 2), 1.3, 3.4); ctx.fillStyle = jpC('#e8e4d8', L); ctx.fillRect(bx, wy - 4.4 - (i % 2), 1.3, 1.6); }   // oystercatchers on the flat
+  if (taken) { ctx.strokeStyle = jpC('#6a5a40', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 14, wy - 1); ctx.quadraticCurveTo(x, wy + 3, x + 18, wy - 2); ctx.stroke(); return; }   // only the groove of the keel and a rope are left
+  ctx.save(); ctx.translate(x + 6, wy - 1); ctx.rotate(-0.09);
+  jpHull(ctx, 28, 12, { col: jpC('#3a2c20', L), colD: jpC('#14100c', L), stripe: jpC('#a8452c', L) });
+  jpLee(ctx, 8, -8, 17, -0.35, jpC('#5a4630', L));
+  ctx.fillStyle = jpC('#2a1e14', L); ctx.fillRect(-3, -48, 2, 38); ctx.fillRect(-15, -14, 34, 2);                                                         // mast and a leaning boom
+  jpSailP(ctx, [-2, -46, -2, -16, -22, -15, -17, -36], jpC('#6a3a22', L), 0.85); ctx.strokeStyle = jpC('#3a2a1c', L); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-6, -40); ctx.lineTo(-7, -16); ctx.moveTo(-12, -38); ctx.lineTo(-14, -16); ctx.stroke();   // a tarred, tattered gaff sail
+  jpR(-2, -50, 0.9, 3, jpC('#2a1e14', L));
+  ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(26, -10); ctx.lineTo(26, -18); ctx.lineTo(22, -18); ctx.stroke();     // the lantern bracket on the bow
+  jpR(19.5, -23, 5, 6, jpC('#2a2622', L)); if (P.light) { jpR(20.5, -22, 3, 4, '#ffe49a'); const gr = ctx.createRadialGradient(22, -20, 1, 22, -20, 28), fl = 0.8 + 0.2 * Math.sin(time * 8); gr.addColorStop(0, `rgba(255,214,120,${0.55 * fl})`); gr.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = gr; ctx.fillRect(-10, -48, 64, 56); } else jpR(20.5, -22, 3, 4, jpC('#4a4034', L));
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.18 + 0.1 * Math.sin(time * 2); ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.moveTo(x + 6, wy - 66); ctx.lineTo(x + 10, wy - 61); ctx.lineTo(x + 6, wy - 56); ctx.lineTo(x + 2, wy - 61); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function jpDeepWreck(q, L) { // a broken wreck on the seabed where the diver goes down, glistening while there is still something to find
+  const x = q.x, y = jpBedY(x), live = q.stock > 0, a = live ? 1 : 0.5;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y + 2);
+  ctx.fillStyle = 'rgba(12,10,8,0.5)'; ctx.beginPath(); ctx.ellipse(0, 3, 44, 5, 0, 0, 7); ctx.fill();                                   // silted-in mud around it
+  const wd = jpC('#4a3826', L), wl = jpC('#6a5238', L);
+  ctx.fillStyle = wd; ctx.beginPath(); ctx.moveTo(-36, 2); ctx.quadraticCurveTo(-38, -14, -26, -20); ctx.lineTo(-22, -12); ctx.lineTo(-14, -22); ctx.lineTo(-8, -10); ctx.lineTo(0, -16); ctx.lineTo(4, 0); ctx.lineTo(26, 0); ctx.quadraticCurveTo(34, -2, 38, -8); ctx.lineTo(38, 3); ctx.closePath(); ctx.fill();   // the broken hull, jagged where it split
+  ctx.strokeStyle = wl; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const rx = -30 + i * 7; ctx.beginPath(); ctx.moveTo(rx, 1); ctx.quadraticCurveTo(rx - 2, -9 - (i % 2) * 4, rx + 2, -17 + i * 1.6); ctx.stroke(); }   // ribs
+  for (let i = 0; i < 4; i++) { const rx = 8 + i * 7; ctx.beginPath(); ctx.moveTo(rx, 0); ctx.quadraticCurveTo(rx + 3, -6, rx + 6, -9 + i); ctx.stroke(); }
+  ctx.strokeStyle = wd; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(30, -4); ctx.lineTo(56, -17); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(44, -11); ctx.lineTo(48, -3); ctx.moveTo(51, -14); ctx.lineTo(57, -6); ctx.stroke();   // the snapped mast lying across the mud
+  ctx.fillStyle = jpC('#2a2e32', L); ctx.fillRect(-4, -5, 11, 3.4); ctx.beginPath(); ctx.arc(-4, -3.3, 2.2, 0, 7); ctx.fill();               // a cannon half buried
+  ctx.fillStyle = wl; ctx.fillRect(14, -9, 7, 8); ctx.fillStyle = jpC('#2a1e14', L); ctx.fillRect(14, -6, 7, 1);                              // a barrel
+  ctx.strokeStyle = wd; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-52, 4); ctx.lineTo(-44, -2); ctx.moveTo(60, 4); ctx.lineTo(50, 0); ctx.stroke();   // loose planks
+  if (live) { for (let i = 0; i < 6; i++) { const ph = (time * 0.9 + i * 0.37) % 1.6, k = ph < 0.5 ? Math.sin(ph / 0.5 * Math.PI) : 0; if (k <= 0.05) continue;   // sparkles come and go over the cargo
+      const gx = -26 + hsh(i * 3.7 + Math.floor((time * 0.9 + i * 0.37) / 1.6)) * 64, gy = -18 + hsh(i * 5.1) * 14, r = 2 + k * 4;
+      ctx.globalAlpha = k * 0.95; ctx.fillStyle = i % 2 ? '#fff6c8' : '#ffe08a'; ctx.beginPath(); ctx.moveTo(gx, gy - r); ctx.quadraticCurveTo(gx, gy, gx + r, gy); ctx.quadraticCurveTo(gx, gy, gx, gy + r); ctx.quadraticCurveTo(gx, gy, gx - r, gy); ctx.quadraticCurveTo(gx, gy, gx, gy - r); ctx.fill(); }
+    ctx.globalAlpha = 0.12 + 0.06 * Math.sin(time * 2); const gg = ctx.createRadialGradient(0, -10, 2, 0, -10, 46); gg.addColorStop(0, 'rgba(255,224,140,0.7)'); gg.addColorStop(1, 'rgba(255,224,140,0)'); ctx.fillStyle = gg; ctx.fillRect(-46, -56, 92, 66); }
+  ctx.restore();
+}
+function jpDrowner(q, wy, L) { // a castaway: someone drowning, in the same slate-blue coat the idle crew wear, head and one arm above the surface
+  const bob = Math.sin(time * 2.3 + q.x) * 1.4, x = q.x, y = wy + bob, a1 = Math.sin(time * 5 + q.x) * 0.5, a2 = Math.sin(time * 4.2 + q.x * 0.7 + 2) * 0.5;
+  ctx.save(); riseClip(q, wy); ctx.translate(0, riseDy(q));
+  ctx.strokeStyle = 'rgba(220,235,240,0.55)'; ctx.lineWidth = 1; for (let i = 0; i < 2; i++) { const ph = (time * 0.9 + i * 0.5) % 1; ctx.globalAlpha = (1 - ph) * 0.7; ctx.beginPath(); ctx.ellipse(x, wy + 1, 8 + ph * 12, 1.6 + ph * 2, 0, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1;   // ripples
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 30, y - 40, 60, 40 + 1); ctx.clip();                                                                                                // only what is above the water
+  ctx.fillStyle = jpC('#4a5a6a', L); ctx.fillRect(x - 4, y - 7, 8, 10);                                                                                                         // the coat
+  ctx.strokeStyle = jpC('#4a5a6a', L); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 3, y - 5); ctx.lineTo(x - 10, y - 14 + a1 * 8); ctx.lineTo(x - 11 + a1 * 4, y - 22 + a1 * 6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 3, y - 5); ctx.lineTo(x + 9, y - 10 + a2 * 6); ctx.lineTo(x + 12 + a2 * 3, y - 16 + a2 * 6); ctx.stroke();
+  ctx.fillStyle = jpC('#d2a98a', L); ctx.beginPath(); ctx.arc(x - 11 + a1 * 4, y - 23 + a1 * 6, 1.8, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x + 12 + a2 * 3, y - 17 + a2 * 6, 1.8, 0, 7); ctx.fill();   // hands
+  ctx.beginPath(); ctx.arc(x, y - 11, 3.4, 0, 7); ctx.fill(); ctx.fillStyle = jpC('#3a2c20', L); ctx.beginPath(); ctx.arc(x, y - 12.4, 3.5, Math.PI, 0); ctx.fill();            // head with wet hair
+  ctx.fillStyle = '#1a1210'; ctx.fillRect(x - 1.8, y - 11.4, 1, 1.2); ctx.fillRect(x + 0.8, y - 11.4, 1, 1.2); ctx.beginPath(); ctx.ellipse(x, y - 8.4, 1, 1.3, 0, 0, 7); ctx.fill();   // eyes wide, mouth open
+  ctx.restore();
+  ctx.fillStyle = 'rgba(235,245,250,0.8)'; for (let i = 0; i < 5; i++) { const ph = (time * 2 + i * 0.37) % 1; ctx.globalAlpha = (1 - ph) * 0.9; ctx.beginPath(); ctx.arc(x + Math.sin(i * 2.4 + q.x) * 9, y - 2 - ph * 9, 1 + (i % 2) * 0.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // splashing
+  ctx.restore();
+  if (riseDy(q) < 1) { ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', x, wy - 36 + Math.sin(time * 3) * 2, K.gold); }
+}
+function jpSites() {
+  const all = sites, own = all.filter(q => q.kind === 'isle' || q.kind === 'shelter' || q.kind === 'kelp' || q.kind === 'deep' || q.kind === 'cast');
+  sites = all.filter(q => !own.includes(q)); try { JPO.drawSites(); } finally { sites = all; }
+  jpBackWall();
+  const L = jpL();
+  for (const q of own) {
+    if (q.t3 && !G.t3) continue; const wy = waterY + wave(q.x), sx = q.x - camX; if (sx < -170 || sx > VW + 170) continue;
+    if (q.kind === 'cast') jpDrowner(q, wy, L); else if (q.kind === 'deep') jpDeepWreck(q, L); else if (q.kind === 'shelter') jpShelter(q, wy, L); else if (q.kind === 'isle') jpStranded(q, wy, L);
+    else { jpReeds(q.x, wy + 6, Math.max(1, q.stock), L); ctx.fillStyle = jpC('#3a2c20', L); ctx.fillRect(q.x - 18, wy - 1, 2, 4); ctx.fillRect(q.x + 16, wy - 1, 2, 4); }
+  }
+}
+function jpReef(x0, x1, wy) { // a Wadden sandbank (plaat) in place of the coral reef: wet silt, gullies, wading birds, seals resting, reed and stakes
+  const L = jpL(), t = jpTier(), cx = (x0 + x1) / 2, hw = (x1 - x0) / 2 + 80;
+  const top = jpC(t === 2 ? '#dfe6e8' : t === 3 ? '#6a4a34' : '#a69878', L), mid = jpC(t === 2 ? '#aab6ba' : t === 3 ? '#4a3226' : '#7a6e56', L), deep = jpC(t === 3 ? '#2e211a' : '#463e30', L);
+  ctx.save();
+  const sg = ctx.createLinearGradient(0, wy, 0, wy + 150); sg.addColorStop(0, rgba(mid, 0.5)); sg.addColorStop(1, rgba(deep, 0));
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(cx - hw - 110, wy + 150); ctx.quadraticCurveTo(cx - hw - 20, wy + 50, cx - hw + 20, wy + 8); ctx.lineTo(cx + hw - 20, wy + 8); ctx.quadraticCurveTo(cx + hw + 20, wy + 50, cx + hw + 110, wy + 150); ctx.closePath(); ctx.fill();   // the sloping flank, seen through the shallows
+  ctx.strokeStyle = rgba(deep, 0.35); ctx.lineWidth = 1; for (let i = 0; i < 9; i++) { const y = wy + 16 + i * 9, w2 = hw * (0.8 + i * 0.07); ctx.beginPath(); ctx.moveTo(cx - w2, y); ctx.quadraticCurveTo(cx - w2 / 2, y - 3, cx, y + (i % 2 ? 1 : -1)); ctx.quadraticCurveTo(cx + w2 / 2, y + 3, cx + w2, y); ctx.stroke(); }   // ripples
+  ctx.fillStyle = rgba(deep, 0.55); for (let i = 0; i < 10; i++) { const mx = cx - hw + 30 + hsh(i * 3.1) * (hw * 2 - 60), my = wy + 20 + hsh(i * 7.7) * 70; ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.ellipse(mx + k * 3.2, my + (k % 2), 2.2, 3.4, 0.4, 0, 7); } ctx.fill(); }  // mussel beds in the silt
+  ctx.fillStyle = top; ctx.beginPath(); ctx.moveTo(cx - hw + 6, wy + 9); ctx.quadraticCurveTo(cx - hw * 0.45, wy - 4, cx - hw * 0.1, wy - 5); ctx.quadraticCurveTo(cx + hw * 0.4, wy - 8, cx + hw - 6, wy + 9); ctx.closePath(); ctx.fill();   // the bank above the waterline
+  ctx.fillStyle = mid; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(cx - hw + 20, wy + 9); ctx.quadraticCurveTo(cx, wy + 2, cx + hw - 20, wy + 9); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = jpC('#8fa0a8', L); ctx.globalAlpha = 0.6; for (const [dx, w2] of [[-hw * 0.5, 14], [-hw * 0.1, 9], [hw * 0.35, 12]]) { ctx.beginPath(); ctx.ellipse(cx + dx, wy - 1.5, w2, 1.1, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // puddles left by the tide
+  ctx.strokeStyle = deep; ctx.lineWidth = 0.9; for (const dx of [-hw * 0.62, -hw * 0.28, hw * 0.12, hw * 0.5]) { ctx.beginPath(); ctx.moveTo(cx + dx, wy - 4); ctx.quadraticCurveTo(cx + dx + 5, wy + 1, cx + dx - 2, wy + 7); ctx.stroke(); }   // gullies (geulen)
+  ctx.fillStyle = jpC('#e6dfc8', L); for (let i = 0; i < 14; i++) { ctx.fillRect(cx - hw * 0.8 + i * hw * 0.12, wy + 1 + (i % 3) * 1.2, 1.6, 1); }   // a strandline of shells
+  for (const [dx, sd] of [[-hw * 0.78, 1], [-hw * 0.04, 2], [hw * 0.72, 3]]) jpReeds(cx + dx, wy + 2, 0, L);
+  for (const dx of [-hw * 0.9, hw * 0.88]) { ctx.strokeStyle = jpC('#7a6a50', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(cx + dx, wy + 6); ctx.lineTo(cx + dx, wy - 18); ctx.stroke(); ctx.fillStyle = jpC('#4a3a28', L); ctx.beginPath(); ctx.moveTo(cx + dx - 0.6, wy - 18); ctx.lineTo(cx + dx + 0.6, wy - 18); ctx.lineTo(cx + dx + 1.8, wy - 24); ctx.lineTo(cx + dx - 1.8, wy - 24); ctx.fill(); }   // prikken
+  for (const [dx, fl] of [[-hw * 0.4, 1], [hw * 0.18, -1]]) { const sx2 = cx + dx; ctx.save(); ctx.translate(sx2, wy - 3); ctx.scale(fl, 1);   // two seals hauled out on the bank
+    ctx.fillStyle = jpC('#7a7468', L); ctx.beginPath(); ctx.ellipse(0, -1.5, 11, 3.6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(10, -4.6, 3.4, 2.6, -0.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-9, -1.5); ctx.lineTo(-15, -4.5); ctx.lineTo(-13, 0); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.fillRect(11, -5.4, 1, 1); ctx.fillRect(13, -4, 1.2, 1); ctx.restore(); }
+  for (let i = 0; i < 6; i++) { const bx = cx - hw * 0.7 + hsh(i * 2.9 + 4) * hw * 1.4 + Math.sin(time * 0.3 + i * 2) * 6, st = Math.sin(time * 2 + i * 1.7) > 0.5 ? 1 : 0, by = wy - 2, tl = i === 2;   // waders: oystercatchers and a spoonbill
+    ctx.strokeStyle = jpC(tl ? '#d8d2c0' : '#c86a50', L); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + 3.4); ctx.stroke();
+    ctx.fillStyle = jpC(tl ? '#ece8dc' : '#1a1a1a', L); ctx.beginPath(); ctx.ellipse(bx, by - 1, 3, 1.8, 0, 0, 7); ctx.fill(); ctx.fillStyle = jpC(tl ? '#ece8dc' : '#e8e4d8', L); if (!tl) ctx.fillRect(bx - 1, by - 0.4, 2.6, 1.2);
+    ctx.strokeStyle = jpC(tl ? '#2a2622' : '#e0642a', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx + 2.4, by - 2); ctx.lineTo(bx + 6.5 + st, by - 1 + st * 2); ctx.stroke(); }
+  ctx.restore();
+}
+function jpAdm(q, wy) {
+  JPO.drawAdmiral(q, wy);
+  const cleared = nRel() >= 3, L = jpL();
+  ctx.save(); ctx.translate(q.x, wy + 6); ctx.rotate(-0.17); ctx.globalAlpha = cleared ? 0.6 : 0.95;
+  ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-30, -74); ctx.lineTo(-30, -92); ctx.stroke();
+  ctx.translate(-30, -92); jpBanner(ctx, 0, 0, 30, 18, 'spain', 1.3);                                                                // the Spanish flag still flying over the wreck
+  ctx.restore();
+}
+
+jpWrap2('ntDrawWrap', jpWrap); jpWrap2('drawSites', jpSites); jpWrap2('drawReef', jpReef); jpWrap2('drawAdmiral', jpAdm); jpWrap2('ic', jpIc);
+/* ---------- the menu: "Feudal Japan start" under "Original start" ---------- */
+(() => {
+  const veil = document.getElementById('veil'), dev = document.getElementById('vDevOpen'); if (!veil || !dev) return;
+  const after = document.getElementById('vDutch') || document.getElementById('vLast') || dev, lastBtn = document.getElementById('vLast'), duBtn = document.getElementById('vDutch');
+  const btn = document.createElement('button'); btn.className = 'btn dv'; btn.id = 'vGenkai'; btn.type = 'button'; btn.textContent = 'Feudal Japan start';
+  after.parentNode.insertBefore(btn, after.nextSibling);
+  const css = document.createElement('style'); css.textContent = '.veil.jp .dv:not(#vGenkai), .veil.jp #vGenkai.on { filter: grayscale(1) brightness(0.8); } #vGenkai.on { outline: 1px solid #d9483a; }';
+  document.head.appendChild(css);
+  const clearPick = () => { jpPick = false; veil.classList.remove('jp'); btn.classList.remove('on'); };
+  btn.addEventListener('click', e => { e.stopPropagation(); jpPick = !jpPick; veil.classList.toggle('jp', jpPick); btn.classList.toggle('on', jpPick);
+    if (jpPick) { // never two packs at once: picking this one drops the other picks
+      if (typeof skPick !== 'undefined' && skPick) { skPick = false; veil.classList.remove('sk'); if (lastBtn) lastBtn.classList.remove('on'); }
+      if (typeof duPick !== 'undefined' && duPick) { duPick = false; veil.classList.remove('du'); if (duBtn) duBtn.classList.remove('on'); } } });
+  for (const o of [lastBtn, duBtn]) if (o) o.addEventListener('click', () => { if (jpPick) clearPick(); });   // and picking another one drops this
+  const DEVS = ['vCheat', 'vRes', 'vEnd', 'vEnd2', 'vEnd3', 'vTest', 'vTestMax', 'vTestLv2', 'vDev'];
+  veil.addEventListener('click', e => { // capture: registered after the other packs' handlers, so it has the last word on which pack runs
+    const b = e.target.closest && e.target.closest('button'); if (!b || b.id === 'vGenkai' || b.id === 'vDevOpen' || b.id === 'vLast' || b.id === 'vDutch') return;
+    if (DEVS.includes(b.id) && jpPick) jpOn(); else if (['vTut', 'vBtn', 'vCont'].includes(b.id) || DEVS.includes(b.id)) jpOff();
+    jpSyncText();
+  }, true);
+  new MutationObserver(() => { if (!veil.classList.contains('devOn') && (jpPick || veil.classList.contains('jp'))) clearPick(); }).observe(veil, { attributes: true, attributeFilter: ['class'] });
+})();
+/* ---------- the language flags in the encyclopedia while the Genkai pack runs: the Japanese flag turns every name Japanese, the British flag turns them English again ---------- */
+(() => {
+  const enc = document.getElementById('enc'); if (!enc) return;
+  const w = document.createElement('div'); w.id = 'jpLangBox'; w.style.cssText = 'position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(54px + env(safe-area-inset-right,0px));display:none;gap:8px;z-index:2';
+  const mk = (id, label, svg) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.setAttribute('aria-label', label); b.style.cssText = 'padding:2px;line-height:0;background:none;border:2px solid rgba(255,255,255,0.22);border-radius:3px;cursor:pointer;opacity:0.7'; b.innerHTML = svg; return b; };
+  const ja = mk('jpJa', '日本語', '<svg viewBox="0 0 9 6" width="30" height="20"><rect width="9" height="6" fill="#fff"/><circle cx="4.5" cy="3" r="1.8" fill="#bc002d"/></svg>');
+  const uk = mk('jpUk', 'English', '<svg viewBox="0 0 60 30" width="30" height="20"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#c8102e" stroke-width="2"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>');
+  const paint = () => { for (const [b, on] of [[ja, jpLang === 'ja'], [uk, jpLang !== 'ja']]) { b.style.borderColor = on ? '#e8b84a' : 'rgba(255,255,255,0.22)'; b.style.opacity = on ? '1' : '0.7'; } };
+  const set = l => { jpLang = l; try { localStorage.setItem('locke-lang-jp', l); } catch (e) {} jpSyncText(); paint(); };
+  ja.addEventListener('click', () => set('ja')); uk.addEventListener('click', () => set('en'));
+  w.append(ja, uk); enc.appendChild(w); paint();
+  window.jpFlags = () => { w.style.display = JP ? 'flex' : 'none'; const d = document.getElementById('duLang'); if (d) d.style.display = JP ? 'none' : ''; };   // the Dutch flags are hidden while this pack runs, and come back after
+})();
 const dk = { c: null, x: null };
 /* ---------- night lighting: lights near the player (lantern, fence lanterns) make things brighten slowly; everything else is darker at night ---------- */
 let LT_DT = 0, LT_SRC = [], DIM_CV = null, DIM_ST = null, DIM_SX = null, DIM_SD = null;
 const DIM_AL = new Float32Array(41);
 function lightUpdate() {
-  if (DU && G.started && (!DIM_CV || DIM_CV.width !== cv.width || DIM_CV.height !== cv.height)) { if (!DIM_CV) DIM_CV = document.createElement('canvas'); DIM_CV.width = cv.width; DIM_CV.height = cv.height; DIM_CV.getContext('2d').clearRect(0, 0, 1, 1); }   // allocate the night layer ahead of time, so dusk never hitches on it
+  if ((DU || JP) && G.started && (!DIM_CV || DIM_CV.width !== cv.width || DIM_CV.height !== cv.height)) { if (!DIM_CV) DIM_CV = document.createElement('canvas'); DIM_CV.width = cv.width; DIM_CV.height = cv.height; DIM_CV.getContext('2d').clearRect(0, 0, 1, 1); }   // allocate the night layer ahead of time, so dusk never hitches on it
   LT_DT = Math.min(0.1, Math.max(0, time - (lightUpdate.t == null ? time : lightUpdate.t))); lightUpdate.t = time;
   const a = [];
   if (G.started) { const lx = P.x + P.face * (P.ship2 ? 30 : 21); lightUpdate.s = lightUpdate.s == null ? lx : lightUpdate.s + (lx - lightUpdate.s) * Math.min(1, LT_DT * 9); a.push([lightUpdate.s, P.ship2 ? 190 : 90]); } else lightUpdate.s = null;
@@ -6593,7 +7690,7 @@ const lightAt = x => { let m = 0; for (let i = 0; i < LT_SRC.length; i++) { cons
 const lightBox = (x0, x1) => { let m = 0; for (let i = 0; i < LT_SRC.length; i++) { const q = LT_SRC[i], sx = q[0], R = q[1], F = q[2], sd = q[3]; if (sd && ((x0 + x1) / 2 - sx) * sd < 0) continue; const d = sx < x0 ? x0 - sx : sx > x1 ? sx - x1 : 0; const v = (R - d) / (R - (F != null ? F : R / 2)); if (v > m) m = v > 1 ? 1 : v; } return m; };
 function dimUnits(fn) {   // draw crew, boats, monsters, wrecks and sea life on their own layer, darken only their pixels (source-atop), then lay the layer over the scene
   const night = 1 - (G.started ? light() : 1);
-  if (!DU || !G.started || night < 0.05) { fn(); return; }
+  if (!(DU || JP) || !G.started || night < 0.05) { fn(); return; }
   // the darkening ramp only changes once per frame, so it is built once and shared between the layers
   if (dimUnits.fr !== time || dimUnits.g == null) {
     const da0 = 0.88 * (0.3 + 0.7 * night), N = 40; let dk = 0;
