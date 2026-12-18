@@ -213,7 +213,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v399</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v400</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -249,7 +249,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- canvas sizing ---------- */
 const cv = document.getElementById('cv');
-let ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d', { alpha: false });
 // the picture is drawn 1.25 times bigger than before (a view of 280 x 374 game units instead of 350 x 467), the horizon sits 100 units above the bottom so the lighthouse top, the sky and the seabed all stay in view; the canvas is drawn at most 1.5 device pixels per CSS pixel
 const ZOOM = 1.2, ZH = 350 / ZOOM, ZW = 467 / ZOOM, ZSEA = 100, DPR_CAP = 1.5;
 let dpr = 1, scale = 1, VW = 520, VH = 360, waterY = 166;
@@ -9233,7 +9233,23 @@ function dimUnits(fn) {   // draw crew, boats, monsters, wrecks and sea life on 
   lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-atop'; lc.imageSmoothingEnabled = false; lc.drawImage(DIM_ST, 0, 0, w, h); lc.restore();
   main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.drawImage(DIM_CV, 0, 0); main.restore();
 }
+// the soft washes over the scene (horizon haze, surf glow, fog washes and the drifting fog banks) are all plain see-through paint,
+// so they are painted together into one small layer (one canvas pixel per game unit, they are blurry anyway) and laid over the scene in a single pass:
+// on a phone that is one full-screen blend instead of about twenty large ones
+const FOGLY = { c: null, on: false, keep: null };
+function fogLayerOn() {
+  const s = Math.min(0.5, dpr * scale), w = Math.max(1, Math.ceil(VW * s)), h = Math.max(1, Math.ceil(VH * s));
+  if (!FOGLY.c) FOGLY.c = document.createElement('canvas');
+  const c = FOGLY.c; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+  FOGLY.keep = ctx; ctx = x; FOGLY.on = true;
+}
+function fogLayerOff() {
+  if (!FOGLY.on) return; ctx = FOGLY.keep; FOGLY.on = false;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(FOGLY.c, 0, 0, VW, VH);
+}
 function render() {
+  if (FOGLY.on) { ctx = FOGLY.keep; FOGLY.on = false; }   // a frame that failed half-way must not leave the fog layer as the drawing target
   if (hubOn()) { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); hubRender(); return; }
   ntSync(); lightUpdate();
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
@@ -9259,11 +9275,14 @@ function render() {
   ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.globalAlpha = 0.2; ctx.fillRect(0, 0, VW, VH);
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#98a4ab'; ctx.globalAlpha = 0.5 * L + 0.2; ctx.fillRect(0, 0, VW, VH);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  fogLayerOn();
   { const hz = ctx.createLinearGradient(0, waterY - 90, 0, waterY + 40); hz.addColorStop(0, 'rgba(150,160,165,0)'); hz.addColorStop(0.65, `rgba(150,160,165,${0.2 * L + 0.05})`); hz.addColorStop(1, 'rgba(150,160,165,0)'); ctx.fillStyle = hz; ctx.fillRect(0, waterY - 90, VW, 130); }
   { const sg = ctx.createLinearGradient(0, waterY, 0, VH), sc = mix(K['surf-n'], K['surf-d'], L); sg.addColorStop(0, rgba(sc, 0.34)); sg.addColorStop(0.6, rgba(sc, 0.1)); sg.addColorStop(1, rgba(sc, 0)); ctx.fillStyle = sg; wavePath(); ctx.fill(); }
   }
 
+  if (!FOGLY.on) fogLayerOn();
   drawFog(L);
+  fogLayerOff();
 
   ctx.save(); ctx.translate(-camX, 0);
   for (const p of G.pickups) {
