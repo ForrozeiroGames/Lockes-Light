@@ -213,7 +213,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v408</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v411</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -987,7 +987,7 @@ function dawn() {
     if (q.stock > 0) { q.stock = Math.min(q.max, q.stock + (G.tech.replant ? 20 : 10)); q.bare = 0; }
     else { q.bare = (q.bare || 0) + 1; if (q.bare >= 3) { q.stock = Math.min(q.max, 100); q.bare = 0; addText(q.x, 30, 'The pines are back', K.good); } }
   }
-  snd('dawn'); G.queue = 0; G.tinyQ = 0; G.giants = [];
+  snd('dawn'); G.fireN = 0; G.queue = 0; G.tinyQ = 0; G.giants = [];
   // a floating crate of salvage (3) may drift in on each side, 20% per night
   for (const sd of [-1, 1]) if (!G.tut && Math.random() < 0.2) sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'crate', stock: 3, max: 3, temp: true, res: 0 }); G.fog = false; G.green = false; if (G.tut && G.tut.intro) G.tut.intro = false; else if (G.pre > 0) G.pre--; else G.day++; G.phase = 'day'; G.t = 0; G.dawnT = 9;
   if (G.day === 6) for (let i = G.crew + sites.filter(q => q.kind === 'cast').length; i < 8; i++) { const sd = Math.random() < 0.5 ? -1 : 1; sites.push({ x: CX + sd * (150 + Math.random() * 1250), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 }); }
@@ -1370,6 +1370,7 @@ function snapshot() {
     else { const c = sl[sa.fx.s]; if (c) { if (sa.fx.k === 'ready') c.ready = Math.min(c.hired, (c.ready || 0) + 1); else c.gready = Math.min(c.guards, (c.gready || 0) + 1); } }
   }
   const st = sites.map(q => { const c = Object.assign({}, q); refundOrder(q.order, g, r); c.order = null; return c; });
+  g.coins = Math.min(g.coins, G.coinCap || g.coins);   // coins already paid into unfinished builds come back with the save, but never past what the purse holds
   const tr = G.troops.map(t => Object.assign({}, t, { slot: t.slot ? si(t.slot) : -1 }));
   return { v: 1, mig: 2, day: G.day, pack: hubPack(), g, r, p: Object.assign({}, P, { vx: 0, inv: 0 }), sl, st, tr };
 }
@@ -1855,8 +1856,11 @@ function update(dt) {
       if (G.t < c.t) return true;
       let outer = 0; for (const s of slots) if (s.lvl > 0 && s.side === c.side) outer = Math.max(outer, Math.abs(s.x - CX));
       let from = outer + 110, to = Math.max(from + 40, 1560);
-      if (c.near) { let d0 = 1e9; for (const s of slots) if (s.kind === 'wall' && s.lvl > 0 && s.side === -1) d0 = Math.min(d0, Math.abs(s.x - CX)); if (d0 > 1e8) d0 = 120; from = d0 + 40; to = from + 320; }   // the first stretch left of the first net
-      else if (c.seg != null) { const lim = CX - ((G.fx == null ? G.front : G.fx) + 40); from = 150; to = Math.max(from + 60, Math.min(CX - T3_LAIR - 160, lim)); const w = (to - from) / 6; from = from + c.seg * w; to = from + w; }   // the left side of the burning sea: each of the six chances has its own stretch
+      if (c.near || c.seg != null) {   // the burning sea's left side: only outside the realm, beyond the outermost net on the left (never between the two lighthouses)
+        let d0 = 0; for (const s of slots) if (s.kind === 'wall' && s.lvl > 0 && s.side === -1) d0 = Math.max(d0, Math.abs(s.x - CX)); if (!d0) d0 = 1750;
+        const lim = CX - ((G.fx == null ? G.front : G.fx) + 40), far = Math.max(d0 + 140, Math.min(CX - T3_LAIR - 160, lim));
+        if (c.near) { from = d0 + 40; to = Math.min(far, from + 320); }   // just outside that net
+        else { const w = (far - (d0 + 40)) / 6; from = d0 + 40 + c.seg * w; to = from + w; } }   // six stretches from that net out to the admiral's flagship
       const nCast = G.t3 ? sites.filter(q => q.kind === 'cast' && !q.gone && Math.sign(q.x - CX) === c.side).length : sites.filter(q => q.kind === 'cast').length;
       if (nCast < (G.t3 ? (c.side < 0 ? 10 : 4) : 8)) sites.push({ x: CX + c.side * (from + Math.random() * (to - from)), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 });   // in the burning sea each side has its own limit: castaways left waiting far out on the right no longer block the left
       return false;
@@ -4715,6 +4719,7 @@ function ntPickGiant(n) { if (!G.sp && !G.testEnv && (G.tier === 2 || G.t3)) n *
 function ntPickSmall(n) { if (Math.random() < 0.4) return 'swimmer'; return ntPickNormal(n); }
 const ntSkinNow = () => G.testEnv ? NTS.skin : G.t3 ? 'burning' : G.tier === 2 ? 'frozen' : 'dark';
 function ntSpawn(key, x, o) {
+  if (key === 'fire' && !G.testEnv) { if ((G.fireN || 0) >= 2) key = Math.random() < 0.5 ? 'brigC' : 'brigR'; else G.fireN = (G.fireN || 0) + 1; }   // at most two fire ships a night; any more become ordinary brigs
   const t = NT[key], n = ed() || 1, skin = (o && o.skin) || ntSkinNow(), sk = NT_SK[skin] || NT_SK.dark, live = !G.testEnv;
   const dd = ntDD(skin), rs = live ? 1 + 0.2 * REL_F * nRel() : 1, nr = live ? REL_F * nRel() : (n > 29 ? 3 : 2);
   const sx = live ? (1 + 0.06 * REL_F * nRel()) * (G.tier === 2 ? (G.t3 ? 1.6 : 1) : 1.15) : 1;
@@ -4788,10 +4793,13 @@ function ntDie(e, quiet) {
 }
 function ntExplode(e) {
   const R = 110, sk = NT_SK[e.skin].dm, uf = ntUnit(ed()); (G.ntFx || (G.ntFx = [])).push({ kind: 'boom', x: e.x, t: 0, dur: 0.9, R }); snd('thud', e.x, 0);
-  for (const s of slots) if (s.lvl > 0 && s.kind !== 'lh' && Math.abs(s.x - e.x) < R) { const f = 1 - Math.abs(s.x - e.x) / R; ntHurtSlot(s, 0.6 * maxHp(s) * f * sk); }
-  if (Math.abs(CX - e.x) < R) ntHurt('lh', 4 * (1 - Math.abs(CX - e.x) / R) * sk);
-  for (const o of G.troops) if (o.hp > 0 && Math.abs(o.x - e.x) < R) { const f = 1 - Math.abs(o.x - e.x) / R; o.hp -= 14 * f * sk; o.flash = 0.2; }
-  for (const o of G.enemies) if (o !== e && o.nt && !o.sink && o.hp > 0 && Math.abs(o.x - e.x) < R) { const f = 1 - Math.abs(o.x - e.x) / R, dm = 3 * uf * f; o.hp -= dm; o.flash = 0.2; if (dm > 1) addText(o.x, 30, '-' + dm.toFixed(0), '#ffb040'); }
+  const XP = 0.66;   // the blast hurts your side two thirds as much as it used to
+  for (const s of slots) if (s.lvl > 0 && s.kind !== 'lh' && Math.abs(s.x - e.x) < R) { const f = 1 - Math.abs(s.x - e.x) / R; ntHurtSlot(s, 0.6 * XP * maxHp(s) * f * sk); }
+  if (Math.abs(CX - e.x) < R) ntHurt('lh', 4 * XP * (1 - Math.abs(CX - e.x) / R) * sk);
+  for (const o of G.troops) if (o.hp > 0 && Math.abs(o.x - e.x) < R) { const f = 1 - Math.abs(o.x - e.x) / R; o.hp -= 14 * XP * f * sk; o.flash = 0.2; }
+  for (const o of G.enemies) if (o !== e && o.nt && !o.sink && o.hp > 0 && Math.abs(o.x - e.x) < R) {   // its own fleet around it is blown apart: every enemy in range sinks (a guardian loses a quarter of its health)
+    if (o.guard || NT[o.nt].boss) { const dm = o.max * 0.25; o.hp -= dm; o.flash = 0.2; addText(o.x, 30, '-' + dm.toFixed(0), '#ffb040'); }
+    else { o.hp = 0; o.flash = 0.2; addText(o.x, 30, 'Sunk', '#ffb040'); } }
   spark(e.x, 20, 24, '#ff9a30'); e.hp = 0; e.gone = true; e.sink = 2.39;
 }
 function ntDrop(key, x, n, o) { for (let i = 0; i < n; i++) ntSpawn(key, x + (i - (n - 1) / 2) * 12, o); }
