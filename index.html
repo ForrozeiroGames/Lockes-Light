@@ -213,7 +213,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v400</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v403</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -382,6 +382,7 @@ function mk(off, kind, lvl, req) {
 function planRafts() {
   G.castQ = [];
   for (const side of (G.tier === 2 ? [1] : [-1, 1])) for (let i = 0; i < 2; i++) if (Math.random() < 0.57) G.castQ.push({ t: 3 + Math.random() * (DAY - 20), side });
+  if (G.tier === 2 && G.t3) for (let seg = 0; seg < 6; seg++) if (Math.random() < 0.5) G.castQ.push({ t: 3 + Math.random() * (DAY - 20), side: -1, seg });   // the burning sea: six chances (50% each) of a castaway on the left, spread between the lighthouse's outer buildings and the admiral's flagship, about three a day
 }
 const T1_NAMES = Object.assign({}, NAMES), T1_COSTS = JSON.parse(JSON.stringify(COSTS)), K1 = Object.assign({}, K);
 T1_COSTS.vet = [null, { c: 3, s: 3 }, { c: 4, s: 4 }];
@@ -1851,8 +1852,9 @@ function update(dt) {
     G.castQ = G.castQ.filter(c => {
       if (G.t < c.t) return true;
       let outer = 0; for (const s of slots) if (s.lvl > 0 && s.side === c.side) outer = Math.max(outer, Math.abs(s.x - CX));
-      const from = outer + 110, to = Math.max(from + 40, 1560);
-      if (sites.filter(q => q.kind === 'cast').length < 8) sites.push({ x: CX + c.side * (from + Math.random() * (to - from)), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 });
+      let from = outer + 110, to = Math.max(from + 40, 1560);
+      if (c.seg != null) { const lim = CX - ((G.fx == null ? G.front : G.fx) + 40); from = 150; to = Math.max(from + 60, Math.min(CX - T3_LAIR - 160, lim)); const w = (to - from) / 6; from = from + c.seg * w; to = from + w; }   // the left side of the burning sea: each of the six chances has its own stretch
+      if (sites.filter(q => q.kind === 'cast').length < (G.t3 ? 12 : 8)) sites.push({ x: CX + c.side * (from + Math.random() * (to - from)), kind: 'cast', stock: 1, max: 1, temp: true, res: 0 });
       return false;
     });
   }
@@ -2389,6 +2391,24 @@ function drawLighthouse(L, X, LV) {
   if (main) lhSnow(x, g - 106 - T, g - 118 - T, lw + 3, g - 92 - T, gw, g - 11);
   if (main && G.hp < G.maxHp) bar(x, g - 132 - T, 48, G.hp / G.maxHp, K.good);
 }
+// the harpoon boat's crew in the frozen sea: harpoon throwers in thick winter clothes (a padded coat with fur trim and a fur cap with ear flaps),
+// the harpoon held high at the shoulder, thrust forward when it is thrown; each skin pack passes its own colours
+const coldSea = () => G.tier === 2 && !G.t3;
+function harpMan(x, y, d, fl, o) {
+  const coat = o.coat, fur = o.fur, skin = o.skin || '#d2a98a', th = fl > 0 ? 5 : 0;
+  ctx.fillStyle = coat; ctx.fillRect(x - 3.4, y - 9.8, 6.8, 9.8); ctx.fillStyle = mix(coat, '#000', 0.25); ctx.fillRect(x - 0.4, y - 9.8, 0.8, 9.8);   // a padded coat, buttoned down the middle
+  ctx.fillStyle = fur; ctx.fillRect(x - 3.7, y - 1.8, 7.4, 1.8); ctx.beginPath(); ctx.ellipse(x, y - 9.8, 3.9, 1.6, 0, 0, 7); ctx.fill();   // fur at the hem and the collar
+  if (o.belt) { ctx.fillStyle = o.belt; ctx.fillRect(x - 3.4, y - 5.2, 6.8, 1.1); }
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y - 12.8, 2.9, 0, 7); ctx.fill();
+  ctx.fillStyle = o.cap || fur; ctx.beginPath(); ctx.arc(x, y - 13.8, 3.6, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.9, y - 14, 1.7, 4.2); ctx.fillRect(x + 2.2, y - 14, 1.7, 4.2);   // fur cap with ear flaps
+  const bx = x - d * (7 - th), by = y - 8.6, tx = x + d * (11 + th), ty = y - 15.6 + th * 0.4;
+  ctx.strokeStyle = 'rgba(200,190,160,0.7)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(x - d * 4, y - 1, x - d * 1, y + 1); ctx.stroke();   // the line on the harpoon
+  ctx.strokeStyle = o.shaft || '#8a6a44'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+  const ux = (tx - bx), uy = (ty - by), ul = Math.hypot(ux, uy), nx = ux / ul, ny = uy / ul;
+  ctx.fillStyle = o.head || '#b8bcc0'; ctx.beginPath(); ctx.moveTo(tx + nx * 4.4, ty + ny * 4.4); ctx.lineTo(tx - ny * 1.8, ty + nx * 1.8); ctx.lineTo(tx + ny * 1.8, ty - nx * 1.8); ctx.closePath(); ctx.fill();   // the iron head
+  ctx.strokeStyle = o.head || '#b8bcc0'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(tx - nx * 1, ty - ny * 1); ctx.lineTo(tx - nx * 3 - ny * 2.2, ty - ny * 3 + nx * 2.2); ctx.stroke();   // a barb
+  ctx.fillStyle = mix(coat, '#000', 0.1); ctx.beginPath(); ctx.arc(x + d * (2 + th * 0.6), y - 11.4 + th * 0.2, 1.6, 0, 7); ctx.fill();   // the gloved hand at the shoulder
+}
 function drawBoat(s) {
   const x = s.x, wy = waterY + wave(x), lv = s.lvl, W = [0, 34, 46, 58][lv];
   ctx.save(); ctx.translate(x, wy); ctx.rotate(Math.sin(time * 1.5 + x * 0.05) * 0.02);
@@ -2413,6 +2433,7 @@ function drawBoat(s) {
     ctx.fillStyle = K.lamp; ctx.fillRect(-2, -mastH - 6, 4, 5);
   }
   const archer = (ax, ay) => {
+    if (coldSea()) { harpMan(ax, -ay, s.aim >= 0 ? 1 : -1, s.aim && (s.fl || 0), { coat: '#7a3a2a', fur: '#cfc4ae', skin: K.bone, cap: '#5a4a3a' }); return; }
     ctx.fillStyle = K.rust; ctx.fillRect(ax - 2.5, -ay - 9, 5, 9);
     ctx.fillStyle = K.bone; ctx.beginPath(); ctx.arc(ax, -ay - 12.5, 3, 0, 7); ctx.fill();
     ctx.fillStyle = '#2a323a'; ctx.fillRect(ax - 4, -ay - 14.4, 8, 2);
@@ -5393,7 +5414,7 @@ function skBoat(s) { // the gun-truck
   const mb = s.spec === 'mast' ? 16 : 0, mastH = [0, 0, 46, 64][lv] + mb, nestH = [0, 8, 30, 44][lv] + mb;
   if (lv >= 2) { ctx.strokeStyle = skCol('#3a3a38', '#121212', L); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-5, -12); ctx.lineTo(-5, -nestH); ctx.moveTo(5, -12); ctx.lineTo(5, -nestH); ctx.moveTo(-5, -12 - nestH * 0.45); ctx.lineTo(5, -nestH); ctx.stroke(); skRect(-9, -nestH - 1, 18, 3, dk); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -nestH - 1); ctx.lineTo(0, -mastH - 4); ctx.stroke(); }
   if (lv === 3) { skRect(-2, -mastH - 8, 4, 4, '#ff4a30'); }
-  const gun = (ax, ay) => { const md = s.aim >= 0 ? 1 : -1; skRect(ax - 2.5, -ay - 9, 5, 9, skCol('#4a5038', '#14160e', L)); skHead(ax, -ay - 12, 3, '#c9a27e', 'helm'); skRifle(ax, -ay - 6, md, 13, s.aim && (s.fl || 0)); };
+  const gun = (ax, ay) => { const md = s.aim >= 0 ? 1 : -1; if (coldSea()) { harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#4a5038', fur: '#8a8478', skin: '#c9a27e', cap: '#3a3e30', shaft: '#5a5e64', head: '#9aa0a6' }); return; } skRect(ax - 2.5, -ay - 9, 5, 9, skCol('#4a5038', '#14160e', L)); skHead(ax, -ay - 12, 3, '#c9a27e', 'helm'); skRifle(ax, -ay - 6, md, 13, s.aim && (s.fl || 0)); };
   gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8); if (s.tm >= 4) gun(W / 2 - 22, 8); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14, md = s.aim >= 0 ? 1 : -1;
@@ -6296,7 +6317,7 @@ function duBoat(s) {
     ctx.globalAlpha = 1; duR(-6, -nestH - 1, 12, 3, duC('#3a2c20', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); duFlag(fx, -26, 10, 6, 0); }   // one flag for the barge: on a stick at the stern
-  const gun = (ax, ay, hat) => duMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#2e3e58', fur: '#8a6a4a', skin: '#d2a98a', cap: '#5a4630', belt: DUC.orange }) : duMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));   // in the frozen sea: harpoon throwers in pea coats and fur caps
   gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = duC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); duR(-12, -ph, 24, 3, duC('#3a2c20', L));
@@ -7421,7 +7442,7 @@ function jpBoat(s) {
     ctx.globalAlpha = 1; jpR(-6, -nestH - 1, 12, 3, jpC('#3a2c20', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); jpFlag(fx, -26, 10, 6, 0); }   // one flag for the barge: on a stick at the stern
-  const gun = (ax, ay, hat) => jpMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#2a3a5c', fur: '#a8945e', skin: '#e0b48a', cap: '#3a2e22', belt: '#b02a2a', shaft: '#6a4a2a' }) : jpMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));   // in the frozen sea: mori harpooners in quilted indigo with straw capes
   gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); jpR(-12, -ph, 24, 3, jpC('#3a2c20', L));
@@ -8573,7 +8594,7 @@ function egBoat(s) {
     ctx.globalAlpha = 1; egR(-6, -nestH - 1, 12, 3, egC('#5a4028', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); egFlag(fx, -26, 10, 6, 0); }   // one pennant for the boat: on a pole at the stern
-  const gun = (ax, ay, hat) => egMan(ax, -ay, { bow: true, len: 13, hat: hat || 'hoed', coat: '#efe6cc', skin: '#b88050' }, md, s.aim && (s.fl || 0));
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#c8b48a', fur: '#ece2c8', skin: '#b88050', cap: '#e4d8bc', belt: '#25508c', head: '#c8883a' }) : egMan(ax, -ay, { bow: true, len: 13, hat: hat || 'hoed', coat: '#efe6cc', skin: '#b88050' }, md, s.aim && (s.fl || 0));   // in the night of cold: harpoon throwers in heavy wool cloaks and sheepskin, copper-headed harpoons (no bows)
   gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = egC('#4a3220', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); egR(-12, -ph, 24, 3, egC('#5a4028', L));
@@ -8938,15 +8959,29 @@ function egDrowner(q, wy, L) { // a castaway: someone drowning, in the same slat
   if (riseDy(q) < 1) { ctx.font = `700 14px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined('!', x, wy - 36 + Math.sin(time * 3) * 2, K.gold); }
 }
 function egSites() {
-  const all = sites, own = all.filter(q => q.kind === 'isle' || q.kind === 'shelter' || q.kind === 'kelp' || q.kind === 'deep' || q.kind === 'cast');
+  const all = sites, own = all.filter(q => q.kind === 'isle' || q.kind === 'shelter' || q.kind === 'kelp' || q.kind === 'deep' || q.kind === 'cast' || q.kind === 'floe');
   sites = all.filter(q => !own.includes(q)); try { EGO.drawSites(); } finally { sites = all; }
   egBackWall();
   const L = egL();
   for (const q of own) {
     if (q.t3 && !G.t3) continue; const wy = waterY + wave(q.x), sx = q.x - camX; if (sx < -170 || sx > VW + 170) continue;
-    if (q.kind === 'cast') egDrowner(q, wy, L); else if (q.kind === 'deep') egDeepWreck(q, L); else if (q.kind === 'shelter') egShelter(q, wy, L); else if (q.kind === 'isle') egStranded(q, wy, L);
+    if (q.kind === 'floe') egFloe(q, wy, L); else if (q.kind === 'cast') egDrowner(q, wy, L); else if (q.kind === 'deep') egDeepWreck(q, L); else if (q.kind === 'shelter') egShelter(q, wy, L); else if (q.kind === 'isle') egStranded(q, wy, L);
     else { egReeds(q.x, wy + 6, Math.max(1, q.stock), L); ctx.fillStyle = egC('#3a2c20', L); ctx.fillRect(q.x - 18, wy - 1, 2, 4); ctx.fillRect(q.x + 16, wy - 1, 2, 4); }
   }
+}
+function egFloe(q, wy, L) { // the hippo hunter's drift floe: a slab of river ice with hippos hauled out on it, instead of seals (they leave as the hunters take their tusks)
+  const e = q.stock <= 0; ctx.globalAlpha = e ? 0.6 : 1; iceBlob(q.x, wy + 1, 54, 12 + Math.min(8, q.stock * 0.3), q.x); ctx.globalAlpha = 1;
+  if (e) return; const n = Math.min(3, 1 + (q.stock / 10 | 0)), night = 1 - L;
+  for (let i = 0; i < n; i++) { const hx = q.x - 16 + i * 16, d = i % 2 ? -1 : 1, hy = wy - 6 - (i % 2) * 2, ph = q.x * 0.37 + i * 2.1;
+    const back = mix('#7a6a68', '#262020', night * 0.5), belly = mix('#a8908a', '#3a2c2c', night * 0.5);
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(0.4 * d, 0.4);
+    ctx.fillStyle = back; ctx.beginPath(); ctx.moveTo(-26, 2); ctx.bezierCurveTo(-26, -12, -8, -15, 8, -13); ctx.bezierCurveTo(16, -12, 20, -9, 24, -8); ctx.lineTo(32, -8); ctx.quadraticCurveTo(36, -6, 35, -1); ctx.quadraticCurveTo(34, 4, 28, 5); ctx.lineTo(22, 6); ctx.bezierCurveTo(14, 9, -16, 9, -26, 6); ctx.closePath(); ctx.fill();   // lying down, legs tucked
+    ctx.fillStyle = belly; ctx.beginPath(); ctx.moveTo(-22, 6); ctx.bezierCurveTo(-8, 9, 10, 9, 20, 6); ctx.lineTo(18, 4); ctx.bezierCurveTo(6, 6, -10, 6, -22, 4); ctx.fill();
+    ctx.fillStyle = mix(back, '#000', 0.25); ctx.beginPath(); ctx.moveTo(20, -9); ctx.lineTo(18, -14); ctx.lineTo(23, -10); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(26, -9); ctx.lineTo(26, -14); ctx.lineTo(29, -9); ctx.closePath(); ctx.fill();   // small ears
+    ctx.fillStyle = '#e8d8c0'; ctx.fillRect(34, -2, 1.6, 3); ctx.fillRect(31, 1, 1.6, 3);   // the tusks the hunters are after
+    ctx.fillStyle = '#14100e'; ctx.beginPath(); ctx.arc(24.4, -9.6, 0.9, 0, 7); ctx.arc(33, -6.4, 0.7, 0, 7); ctx.fill();
+    const br = Math.max(0, Math.sin(time * 0.6 + ph)); if (br > 0.92) { ctx.strokeStyle = 'rgba(230,240,245,0.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(33, -8); ctx.quadraticCurveTo(35, -14, 38, -16); ctx.stroke(); }   // a breath of steam in the cold now and then
+    ctx.restore(); }
 }
 function egReef(x0, x1, wy) { // a Nile sandbank in place of the coral reef: wet silt, channels, wading birds, basking crocodiles, papyrus and marker posts
   const L = egL(), t = egTier(), cx = (x0 + x1) / 2, hw = (x1 - x0) / 2 + 80;
