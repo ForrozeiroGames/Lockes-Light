@@ -213,7 +213,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v411</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v413</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -914,7 +914,7 @@ function press(o, key) {
   payMore(o); G.hint = false;
 }
 function doKey(key) {
-  if (!G.started || G.over || paused || G.cut || (G.tut && G.tut.T < TUT_FREE)) return;
+  if (!G.started || G.over || paused || G.cut || G.ecut || (G.tut && G.tut.T < TUT_FREE)) return;
   const o = nearObj(); if (o) press(o, key);
 }
 
@@ -1175,7 +1175,7 @@ function win() {
 const ease = x => x * x * (3 - 2 * x);
 function startCut() { G.cut = { t: 0, heat: 0 }; G.enemies = G.enemies.filter(e => !e.guard); P.vx = 0; G.hint = false; banner('The old light burns again', ''); }
 function heatTarget() {
-  if (G.cut) return G.cut.heat; if (!G.t3) return 0;
+  if (G.cut) return G.cut.heat; if (!G.t3 || G.ended) return 0;
   if (G.phase === 'day') return G.hot ? Math.max(0.3, Math.min(1, 1 - (G.t - 0.1 * G.dayLen) / (G.dayLen * 0.5))) : 0.12;
   const r = NIGHT - G.t; return G.nextPink && r < 9 ? 1 - r / 9 : 0.12 * (1 - Math.min(1, G.t / 6));
 }
@@ -1227,17 +1227,34 @@ function giveFlagship(q) {
   G.troops.push({ kind: 'tflag', slot: null, x: q.x, home: q.x, hp, max: hp, cd: 2, face: -1, anim: 0, lunge: 0, ofs: 0, vol: 0, vcd: 0 });
   banner('The Flying Dutchman', 'Your flagship. Five cannons, slow and mighty.'); snd('relic'); spark(q.x, 60, 40, '#9fe6ff'); splash(q.x, 16);
 }
-function winOld() {
+function winOld() {   // the last gate of the drowned fleet is broken: no pop-up any more, the ending plays out in the world and you keep sailing afterwards
   if (G.diff !== 'easy') { try { localStorage.setItem('locke-beaten', '1'); } catch (e) {} }   // beaten once on Normal or harder: Insane opens
-  G.won = true; G.over = true; snd('dawn'); clearSave(); refreshCont();
-  saveBest(dayShow());
-  document.getElementById('vTitle').textContent = 'The light is restored';
-  document.getElementById('vText').textContent = `The old lighthouse burns again and the sea falls quiet. You did it in ${dayShow()} ${dayShow() === 1 ? "day" : "days"}.` + (G.tier === 2 ? ' The drowned fleet sinks back into silence and the fleet comes home.' : '');
-  document.getElementById('vList').hidden = true;
-  document.getElementById('vBtn').textContent = 'Main menu';
-  document.getElementById('veil').hidden = false;
-  document.getElementById('veil').classList.remove('devOn'); document.getElementById('vDevOpen').hidden = false;
-  document.getElementById('vBtn').focus();
+  saveBest(dayShow()); G.won = true; G.ended = true; G.noSpawn = true; G.hint = false;
+  for (const e of G.enemies) if (e.hp > 0) { e.hp = 0; spark(e.x, 20, 10, '#ffb040'); }
+  G.ecut = { t: 0, from: Math.max(0, Math.min(WORLD - VW, camX + VW / 2)), booms: 0 }; P.vx = 0;
+}
+// the ending, about 22 seconds: the drowned flagship bursts apart and goes down, the burning sea cools to an ordinary sea,
+// the camera sails home to the lighthouse where everyone cheers under fireworks, then it hands the ship back to you
+function updateEndCut(dt) {
+  const C = G.ecut; C.t += dt; const t = C.t, hx = T3_LAIR + 70, ease2 = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  const home = Math.max(0, Math.min(WORLD - VW, CX - VW / 2)) + VW / 2, lair = hx;
+  G.camOv = t < 1.2 ? C.from + (lair - C.from) * ease2(t / 1.2) : t < 6.5 ? lair : t < 12 ? lair + (home - lair) * ease2((t - 6.5) / 5.5) : t < 19 ? home : t < 22 ? home + (P.x - home) * ease2((t - 19) / 3) : P.x;
+  if (t < 4.2 && Math.random() < dt * 5) { const x = hx + (Math.random() - 0.5) * 300; (G.ntFx || (G.ntFx = [])).push({ kind: 'boom', x, t: 0, dur: 0.9, R: 70 + Math.random() * 60 }); spark(x, 20 + Math.random() * 80, 14, Math.random() < 0.5 ? '#ffb040' : '#ff6a20'); snd('thud', null, 0); }   // the flagship bursts apart
+  if (t > 1.2 && !C.big) { C.big = true; (G.ntFx || (G.ntFx = [])).push({ kind: 'boom', x: hx, t: 0, dur: 1.4, R: 220 }); for (let i = 0; i < 4; i++) spark(hx + (i - 1.5) * 60, 60, 24, '#ffd070'); snd('thud', null, 0); snd('hit', null, 0); }
+  G.endSink = ease2((t - 1.6) / 4.2);   // and slips under the surface
+  if (t > 2 && t < 6.5 && Math.random() < dt * 12) splash(hx + (Math.random() - 0.5) * 340, 4);
+  G.calm = Math.max(G.calm || 0, ease2((t - 3.5) / 6));   // the fire dies down and the sea turns calm and blue again
+  for (const k in K3) K[k] = mix(K3[k], K1[k] || K3[k], G.calm);
+  if (t > 7 && !C.bell) { C.bell = true; snd('dawn', null, 0); banner('The sea falls quiet', ''); }
+  if (t > 12 && !C.cheer) { C.cheer = true; snd('bell', null, 0); banner('The light is restored', ''); }
+  if (t > 12 && t < 19) {   // home: fireworks over the lighthouse and everyone cheering
+    if (Math.random() < dt * 3.2) { const x = CX + (Math.random() - 0.5) * 520, h = 110 + Math.random() * 70, col = ['#ffd070', '#ff6a60', '#8fe0ff', '#b8ff8a', '#e7a8ff'][Math.floor(Math.random() * 5)];
+      for (let i = 0; i < 44; i++) { const a = Math.random() * 6.28, v = 70 + Math.random() * 80; G.parts.push({ x, h, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.1 + Math.random() * 0.6, max: 1.7, color: col, r: 1.8 + Math.random() * 1.6 }); } snd('pop', null, 0); }
+    if (Math.random() < dt * 6) { const pool = slots.filter(s => s.lvl > 0 && Math.abs(s.x - CX) < VW * 0.45).concat(G.troops.filter(o => Math.abs(o.x - CX) < VW * 0.45)); const o = pool[Math.floor(Math.random() * pool.length)]; if (o) addText(o.x + (Math.random() - 0.5) * 30, 50 + Math.random() * 30, ['Hurray!', 'Huzzah!', 'Victory!', 'The light!', '♪'][Math.floor(Math.random() * 5)], K.gold); }
+    if (!C.bell2 && t > 15) { C.bell2 = true; snd('bell', null, 0); }
+  }
+  if (t > 16.5 && !C.won) { C.won = true; banner(`Victory in ${dayShow()} ${dayShow() === 1 ? 'day' : 'days'}`, ''); }
+  if (t >= 22) { G.ecut = null; G.camOv = null; G.calm = 1; G.endSink = 1; G.hx = 0; banner('The sea is yours', ''); saveGame(false); }   // sail on: there are no more enemies
 }
 /* fleet */
 const troopCap = s => (s.kind === 'barr' ? 2 * s.lvl : s.lvl) + (slotOf('ship') && slotOf('ship').spec === 'fleet' ? (s.kind === 'barr' ? 3 : 1) : 0);
@@ -1346,7 +1363,7 @@ function drawDark(q, wy, force) {
 
 /* ---------- local save ---------- */
 const SAVE_KEY = 'dusk-keep-save-v4';
-const SKIP_G = ['cut', 'camOv', 'storm', 'enemies', 'arrows', 'pickups', 'parts', 'texts', 'banner', 'life', 'sp', 'troops', 'sailors'];
+const SKIP_G = ['cut', 'ecut', 'camOv', 'storm', 'enemies', 'arrows', 'pickups', 'parts', 'texts', 'banner', 'life', 'sp', 'troops', 'sailors'];
 function refundOrder(od, g, r) {
   if (!od) return;
   g.coins += (od.paid && od.paid.c) || 0;
@@ -1385,7 +1402,7 @@ function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 function loadGame() {
   const d = readSave(); if (!d) return false;
   newGame(d.g.tier || 1); Object.assign(G, d.g); R = Object.assign({ v: 0, t: 0, m: 0 }, d.r); P = Object.assign(P, d.p);
-  if (G.t3) { Object.assign(K, K3); G.front = T3_END; G.fx = T3_END; }
+  if (G.t3) { Object.assign(K, K3); if (G.calm >= 1) for (const k in K3) K[k] = K1[k] || K3[k]; G.front = T3_END; G.fx = T3_END; }   // after the ending the sea stays calm
   G.sailors = []; // (older saves hold sailors whose errands cannot be restored)
   d.sl.forEach((c, i) => Object.assign(slots[i], c));
   slots.forEach((s, i) => { if (!d.sl[i]) return; const k = d.sl[i].dep; s.dep = k >= 0 ? slots[k] : null; });
@@ -1796,6 +1813,7 @@ function update(dt) {
   if (G.arena) arenaTick(dt);
   if (G.storm) { updateStorm(dt); return; }
   if (G.cut) { updateCut(dt); return; }
+  if (G.ecut) updateEndCut(dt);
   G.hx = (G.hx || 0) + (heatTarget() - (G.hx || 0)) * Math.min(1, dt * 0.6);
   if (G.glows) { for (const g of G.glows) g.t += dt; G.glows = G.glows.filter(g => g.t < 0.7); }
   if (G.tier === 1 && nRel() >= 3 && !sites.some(q => q.adm3)) sites.push({ x: ADM_X + 130, kind: 'wreck', stock: 3000, max: 3000, rg: 0, res: 0, order: null, adm3: true });
@@ -2114,7 +2132,7 @@ function light() {
   return l * l * (3 - 2 * l);
 }
 // the burning sky belongs to the west of the old lighthouse; sailing back east it fades to normal
-function burnAmt() { if (!G.t3) return 0; const t = Math.max(0, Math.min(1, (DKX() + 400 - (camX + VW / 2)) / 800)); return t * t * (3 - 2 * t); }
+function burnAmt() { if (!G.t3) return 0; const t = Math.max(0, Math.min(1, (DKX() + 400 - (camX + VW / 2)) / 800)); return t * t * (3 - 2 * t) * (1 - (G.calm || 0)); }   // the ending cools it away
 function drawSky(L) {
   const pa = pinkAmt(), ga = greenAmt(), hx = Math.max(G.hx || 0, burnAmt() * 0.75) * burnAmt();
   const top = mix(mix(mix(mix(K['sky-n-top'], K['sky-d-top'], L), G.tier === 2 ? '#2f7886' : '#7e2a5a', pa * 0.85), '#0b3a2a', ga * 0.85), '#8a1410', hx * 0.9);
@@ -2212,7 +2230,7 @@ function isles(f, base, amp, color) {
     ctx.lineTo(sx, base - Math.max(0, n * (G.tier === 2 ? 1.6 : 1)));
   }
   ctx.lineTo(VW + 8, base + 30); ctx.closePath(); ctx.fill();
-  const t3 = G.tier === 2 && (G.t3 || (G.cut && G.cut.col));
+  const t3 = G.tier === 2 && ((G.t3 && !(G.calm >= 1)) || (G.cut && G.cut.col));
   if (G.tier === 2) {
     ctx.fillStyle = '#eef6fb'; ctx.globalAlpha = 0.9; ctx.beginPath(); const tops = [];
     for (let sx = o6; sx <= VW + 8; sx += 6) { const wx = sx + camX * f, n = (Math.abs(Math.sin(wx * 0.006)) * amp + Math.abs(Math.sin(wx * 0.017 + 2)) * amp * 0.5 - amp * 0.45) * 1.6; tops.push([sx, base - Math.max(0, n), n]); }
@@ -3690,12 +3708,12 @@ function lavaCrack(x0, y0, len, sd, pul, w) {
   ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
 }
 function obsidianSpire(x, wy, ty, sx, sy, fl, a, sd) {
-  const r = i => hsh(sd * 3.7 + i * 1.9), pul = 0.55 + 0.45 * Math.sin(time * 1.5 + sd * 2.3);
+  const r = i => hsh(sd * 3.7 + i * 1.9), pul = (0.55 + 0.45 * Math.sin(time * 1.5 + sd * 2.3)) * (1 - (G.calm || 0)), cm = 1 - (G.calm || 0);   // the glow dies after the ending
   ctx.save(); ctx.translate(x, wy); ctx.scale(fl * sx, sy); ctx.globalAlpha = a;
   const D = 22 + r(1) * 10;
   // a warm ring and glow where it stands in the sea, and a dark ash bed behind it
   ctx.fillStyle = `rgba(255,90,30,${0.1 * pul})`; ctx.beginPath(); ctx.ellipse(0, 2.5, 22, 3.4, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,170,110,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 1.5, 15, 2.2, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,170,110,${0.2 * cm})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 1.5, 15, 2.2, 0, 0, 7); ctx.stroke();
   mgSandN.push([x, wy + (D + 2) * sy, a, sx * 44, sy]);
   const shard = (bx, by, w, h, lean, cr) => {
     // the part below the waterline fades into the dark
@@ -3717,7 +3735,7 @@ function obsidianSpire(x, wy, ty, sx, sy, fl, a, sd) {
       const g = ctx.createLinearGradient(-16, 0, 16, 0); g.addColorStop(0, '#07060c'); g.addColorStop(1, '#241f36');
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-12, -24); ctx.lineTo(-5, -31); ctx.lineTo(1, -27); ctx.lineTo(7, -33); ctx.lineTo(13, -24); ctx.lineTo(18, 0); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(190,180,240,0.4)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-12, -24); ctx.lineTo(-5, -31); ctx.lineTo(1, -27); ctx.lineTo(7, -33); ctx.lineTo(13, -24); ctx.stroke();
-      ctx.fillStyle = `rgba(255,${110 + Math.floor(80 * pul)},40,${0.7 + 0.3 * pul})`; ctx.beginPath(); ctx.ellipse(1, -29, 6, 2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,${110 + Math.floor(80 * pul)},40,${(0.7 + 0.3 * pul) * cm})`; ctx.beginPath(); ctx.ellipse(1, -29, 6, 2, 0, 0, 7); ctx.fill();
       const lg = ctx.createRadialGradient(1, -30, 1, 1, -30, 22); lg.addColorStop(0, `rgba(255,120,40,${0.4 * pul})`); lg.addColorStop(1, 'rgba(255,60,20,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(1, -30, 22, 0, 7); ctx.fill();
       lavaCrack(3, -27, 27, sd + 3, pul, 1.5); lavaCrack(-8, -2, 16, sd + 8, pul, 1);
       const ex = ((time * 7 + sd * 13) % 26); ctx.fillStyle = `rgba(255,170,70,${0.8 * (1 - ex / 26)})`; ctx.fillRect(1 + Math.sin(time * 2 + sd) * 3, -33 - ex, 1.6, 1.6); break; }
@@ -3750,8 +3768,9 @@ function lavaSeams(lo, hi, surf) {
     const sy = surf(x + 12), pul = 0.5 + 0.5 * Math.sin(time * 1.3 + x * 0.013); if (sy - waterY < 12) continue;
     let cx = x + 12, cy = sy + 7; ctx.beginPath(); ctx.moveTo(cx, cy);
     const n = 3 + Math.floor(h * 6); for (let i = 0; i < n; i++) { cx += (hsh(x + i * 3.3) - 0.45) * 22; cy += 5 + hsh(x * 0.7 + i) * 9; ctx.lineTo(cx, cy); }
-    ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,70,20,${0.2 * pul + 0.08})`; ctx.lineWidth = 4; ctx.stroke();
-    ctx.strokeStyle = `rgba(255,${140 + Math.floor(70 * pul)},50,${0.45 + 0.4 * pul})`; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineCap = 'butt';
+    const cm = 1 - (G.calm || 0);   // the magma cracks go cold after the ending
+    ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,70,20,${(0.2 * pul + 0.08) * cm})`; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = `rgba(255,${140 + Math.floor(70 * pul)},50,${(0.45 + 0.4 * pul) * cm})`; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineCap = 'butt';
   }
 }
 function drawVolcano(X, base, W, H, smokeA, sd, lit) {
@@ -3957,11 +3976,11 @@ function drawT3Scenery() {
   { // one volcano far back on the horizon, one standing in the shallows
     const rs = G.cut && G.cut.rise != null ? Math.max(0.001, G.cut.rise) : 1; // the volcanoes burst out of the ground right after the meteor
     const lit = G.phase === 'night' ? 1 : 0.65, bx = T3_LAIR - 330, ix = T3_LAIR + 980;
-    if (bx > camX - 500 && bx < camX + VW + 500) { drawVolcano(bx, waterY - 4 + wave(bx) * 0.3, 520, 300 * rs, 0.32 * rs, 1.3, lit); }
+    if (bx > camX - 500 && bx < camX + VW + 500) { drawVolcano(bx, waterY - 4 + wave(bx) * 0.3, 520, 300 * rs, 0.32 * rs * (1 - (G.calm || 0)), 1.3, lit * (1 - 0.8 * (G.calm || 0))); }
     if (ix > camX - 400 && ix < camX + VW + 400) {
       const wy2 = waterY + wave(ix);
       ctx.save(); ctx.fillStyle = 'rgba(255,90,30,0.13)'; ctx.beginPath(); ctx.ellipse(ix + 10, wy2 + 4, 100, 8, 0, 0, 7); ctx.fill(); ctx.restore();
-      drawVolcano(ix, wy2 + 2, 150, 75 * rs, 0.35 * rs, 4.7, lit);
+      drawVolcano(ix, wy2 + 2, 150, 75 * rs, 0.35 * rs * (1 - (G.calm || 0)), 4.7, lit * (1 - 0.8 * (G.calm || 0)));
       // steam where the lava runs into the sea
       for (let i = 0; i < 5; i++) { const u = ((time * 0.18 + i / 5) % 1); ctx.fillStyle = `rgba(210,200,210,${0.28 * (1 - u)})`; ctx.beginPath(); ctx.arc(ix + 9 + Math.sin(u * 4 + i) * 5, wy2 - u * 20, 3 + u * 6, 0, 7); ctx.fill(); }
       obsidianClump(ix - 110, wy2, 40, 91, 1); obsidianClump(ix + 110, wy2, 40, 92, 1);
@@ -3989,7 +4008,7 @@ function drawT3Scenery() {
       const dx = (hsh(i * 13.3 + q) - 0.5) * 220, surf = hsh(i * 3.3 + q * 8.8) < 0.22, dy = surf ? 3 + Math.sin(time * 0.9 + i + q) * 1.5 : 30 + hsh(i * 5.9 + q * 2.1) * 190;
       drawDebris(x + dx, wy + dy, Math.floor(hsh(i * 7.7 + q * 3.1) * 5), fade * dFade * (surf ? 0.9 : 0.8), i * 3.3 + q);
     }
-    for (let q = 0; q < 2; q++) if (pass === 1 && hsh(i * 6.7 + q * 5.3) < (0.08 + 0.45 * near) * 0.75) ghostLantern(x + 40 + q * 50, wy - 10 - hsh(i * 2.3 + q) * 215, i + q * 7, fade);
+    for (let q = 0; q < 2; q++) if (pass === 1 && hsh(i * 6.7 + q * 5.3) < (0.08 + 0.45 * near) * 0.75) ghostLantern(x + 40 + q * 50, wy - 10 - hsh(i * 2.3 + q) * 215, i + q * 7, fade * (1 - (G.endSink || 0)));
   }
 }
 function drawGhosts() {
@@ -4057,7 +4076,7 @@ function fleetScene(X, t3) {
   const sx = X - camX; if (sx < -1250 || sx > VW + 800) return;
   const wy = waterY + wave(X), night = G.phase === 'night', pulse = 0.5 + 0.5 * Math.sin(time * 1.7), hot = night ? 1 : 0.6, cx = X + 70;
   // red and ghost-blue haze over the fleet
-  if (t3) { const g = ctx.createRadialGradient(cx, wy - 60, 20, cx, wy - 60, 420); g.addColorStop(0, `rgba(255,50,30,${0.22 * hot})`); g.addColorStop(0.6, `rgba(80,180,200,${0.08 * hot})`); g.addColorStop(1, 'rgba(255,50,30,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 450, wy - 400, 900, 480); }
+  if (t3 && !(G.calm >= 1)) { const hot0 = hot; { const hot = hot0 * (1 - (G.calm || 0)); const g = ctx.createRadialGradient(cx, wy - 60, 20, cx, wy - 60, 420); g.addColorStop(0, `rgba(255,50,30,${0.22 * hot})`); g.addColorStop(0.6, `rgba(80,180,200,${0.08 * hot})`); g.addColorStop(1, 'rgba(255,50,30,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 450, wy - 400, 900, 480); } }
   // obsidian, spaced out
   if (t3) for (let i = 0; i < 4; i++) { obsidianClump(X - 400 + i * 120 + hsh(i) * 30, wy, 60, 200 + i, 1); obsidianClump(X + 360 + i * 120 + hsh(i + 9) * 30, wy, 60, 300 + i, 1); }
   // the Admiral's flagship: huge, half sunk, listing
@@ -4072,11 +4091,11 @@ function fleetScene(X, t3) {
   for (let i = 0; i < 16; i++) drawDebris(cx + 300 + hsh(i * 3.7 + 1) * 650, wy + 30 + hsh(i * 7.1 + 2) * 170, Math.floor(hsh(i * 9.1 + 4) * 5), 0.8, i * 3.1 + 120);
   for (let i = 0; i < 12; i++) drawDebris(cx - 420 + hsh(i * 4.9 + 6) * 840, wy + 120 + hsh(i * 6.3 + 3) * 110, Math.floor(hsh(i * 8.3 + 1) * 5), 0.75, i * 2.3 + 160);
   for (let i = 0; i < 26; i++) { const dx = -400 + hsh(i * 2.9) * 800, surf = hsh(i * 5.1) < 0.2; drawDebris(cx + dx, wy + (surf ? 3 + Math.sin(time * 0.9 + i) * 1.5 : 30 + hsh(i * 7.3) * 135), Math.floor(hsh(i * 9.9) * 5), surf ? 0.9 : 0.8, i * 2.7 + 50); }
-  const FL = 360, FH = 70, FS = 0.39, FHEEL = -0.05;
-  drawWreckShip(cx, wy, { len: FL, h: FH, heel: FHEEL, sink: FS, sd: 11.7, masts: 3, tall: 0.8, mastMul: 1.5, dark: true, a: 1, roots: true, hero: true });
-  if (t3) flagBurn(cx, wy, FL, FH, FS, FHEEL);
+  const es = t3 ? Math.round((G.endSink || 0) * 40) / 40 : 0, FL = 360, FH = 70, FS = 0.39 + es * 2.6, FHEEL = -0.05 - es * 0.25;   // at the ending the flagship goes down for good
+  if (es < 1) drawWreckShip(cx, wy, { len: FL, h: FH, heel: FHEEL, sink: FS, sd: 11.7, masts: 3, tall: 0.8, mastMul: 1.5, dark: true, a: 1 - es * 0.6, roots: true, hero: true });
+  if (t3 && es < 0.25) flagBurn(cx, wy, FL, FH, FS, FHEEL);
   // the beacon: a tall pole with a big ghost lantern (no fire), brighter with every gate broken
-  if (t3) { const bx = cx, by = wy - 112, n = G.lair ? G.lair.n : 0;
+  if (t3 && !G.ended) { const bx = cx, by = wy - 112, n = G.lair ? G.lair.n : 0;
     ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, wy - 8); ctx.lineTo(bx, by + 6); ctx.stroke();
     ctx.fillStyle = '#1a120c'; ctx.fillRect(bx - 8, by + 4, 16, 3); ctx.fillRect(bx - 7, by - 10, 1.6, 14); ctx.fillRect(bx + 5.4, by - 10, 1.6, 14); ctx.fillRect(bx - 8, by - 12, 16, 2.4);
     for (let i = 0; i < 2 + n; i++) ghostLantern(bx, by - 3, 90 + i, 1);
@@ -5293,7 +5312,7 @@ function skRifle(x, y, d, len, flash) {
 function skDust(x, y, n, spread) { // a few puffs of dust
   ctx.fillStyle = '#b79a6a'; for (let i = 0; i < n; i++) { const u = (time * 0.7 + i / n) % 1; ctx.globalAlpha = 0.35 * (1 - u); ctx.beginPath(); ctx.arc(x + Math.sin(i * 5 + time) * spread, y - u * 16, 2 + u * 4, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
 }
-const skTier = () => G.t3 ? 3 : G.tier === 2 ? 2 : 1;
+const skTier = () => G.t3 ? (G.calm >= 1 ? 1 : 3) : G.tier === 2 ? 2 : 1;   // after the ending the burning sea looks like the first, calm sea
 
 /* ---------- sky, dunes, ground ---------- */
 function skSky(L) {
@@ -5783,7 +5802,7 @@ const duL = () => (duObjL != null ? duObjL : G.started ? light() : 1);
 const duC = (c, L) => mix(mix(c, '#0a0c18', 0.62 + duDk), c, L);        // a day colour, dimmed at night
 const duR = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 function duP(c, pts) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
-const duTier = () => G.t3 ? 3 : G.tier === 2 ? 2 : 1;
+const duTier = () => G.t3 ? (G.calm >= 1 ? 1 : 3) : G.tier === 2 ? 2 : 1;   // after the ending the burning sea looks like the first, calm sea
 const duLit = () => mix('#6a6a60', '#ffc860', 0.2 + (G.phase === 'night' ? 0.75 : 0));
 const DUC = { brick: '#9c4a35', brickD: '#7a3524', tile: '#b0472c', slate: '#33343a', white: '#e9e4d4', green: '#2f5a3e', tar: '#2a2622', plank: '#8a6a44', sail: '#9a5a30', red: '#ae1c28', blue: '#21468b', orange: '#e96e1c' };
 function duFlag(x, y, w, h, ph) { duWind(x, () => duFlag0(x, y, w, h, ph)); }
@@ -5906,7 +5925,8 @@ function duSeabed(L, t) {
   const step = 64, i0 = Math.floor(camX / step) - 1;
   for (let i = i0; i < i0 + VW / step + 3; i++) {
     const r = hsh(i * 1.7 + 3), wx = i * step + hsh(i * 2.3) * step, sx = wx - camX, y = duBedY(wx);
-    if (r < 0.3) { for (let j = 0; j < 4; j++) { const bx = sx + j * 2.6 - 4, hh = 20 + (j % 3) * 7, sw = Math.sin(time * 1.1 + i + j) * 2.2; ctx.strokeStyle = duC('#8a8a4a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y + 2); ctx.quadraticCurveTo(bx + sw * 0.4, y - hh * 0.5, bx + sw, y - hh); ctx.stroke(); ctx.fillStyle = duC('#6a4a30', k); ctx.beginPath(); ctx.ellipse(bx + sw, y - hh - 2, 1.1, 2.6, 0, 0, 7); ctx.fill(); } } // riet: reed stands on the mud flats
+    const zn = r < 0.3 ? duPlantZ(wx) : 'green'; if (zn === 'burnt') duBurnt(sx, y + 2, 3, k, i);
+    else if (r < 0.3) { const dd = zn === 'dead'; for (let j = 0; j < 4; j++) { const bx = sx + j * 2.6 - 4, hh = (20 + (j % 3) * 7) * (dd ? 0.8 : 1), sw = Math.sin(time * 1.1 + i + j) * (dd ? 0.4 : 2.2) + (dd ? (j - 1.5) * 2.5 : 0); ctx.strokeStyle = duC(dd ? '#7a6e50' : '#8a8a4a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y + 2); ctx.quadraticCurveTo(bx + sw * 0.4, y - hh * 0.5, bx + sw, y - hh); ctx.stroke(); ctx.fillStyle = duC('#6a4a30', k); ctx.beginPath(); ctx.ellipse(bx + sw, y - hh - 2, 1.1, 2.6, 0, 0, 7); ctx.fill(); } } // riet: reed stands on the mud flats
     else if (r < 0.45) { ctx.fillStyle = duC('#cdbf9c', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 3, 1.8, 0.2, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(sx - 2, y + 2); ctx.lineTo(sx + 2, y + 1.6); ctx.stroke(); } // a cockle shell
     else if (r < 0.56) { ctx.fillStyle = duC('#4a4a48', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 5 + hsh(i) * 4, 3, 0, Math.PI, 0); ctx.fill(); }
     else if (r < 0.64) { ctx.fillStyle = duC('#1e2a3a', k); for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(sx + j * 3 - 5, y + 2 - (j % 2), 2.6, 3.8, 0.3 * (j - 1.5), 0, 7); ctx.fill(); } } // a mussel bed
@@ -6561,9 +6581,17 @@ function duDutchShip(X, wy, gl, pulse, lift, tilt, sc, fl) { const k = Math.min(
 duWrap2('drawDutchShip', duDutchShip);
 
 /* ---------- the lantern quest (a fisherman's hut on piles; a stranded botter on a mudflat), reed stands, the Wadden sandbank at the Admiral's wreck ---------- */
-function duReeds(x, wy, n, L) { // a stand of riet with plumes, swaying
-  for (let i = 0; i < 3 + n; i++) { const bx = x + (i - (2 + n) / 2) * 4.2, hh = 18 + n * 2.5 + (i % 3) * 6, sw = Math.sin(time * 1.2 + i * 1.3) * 2.6;
-    ctx.strokeStyle = duC('#9a8a4a', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(bx, wy + 8); ctx.quadraticCurveTo(bx + sw * 0.4, wy - hh * 0.4, bx + sw, wy - hh); ctx.stroke();
+function duBurnt(x, y, n, k, seed) { // charred stumps after the fire, a few tips still glowing
+  for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 7 + (j * 5 + (seed || 0)) % 9, lean = (j - (n + 1) / 2) * 1.2; ctx.strokeStyle = duC(j % 2 ? '#1e1814' : '#2e2420', k); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + lean, y - hh); ctx.stroke();
+    if ((j + (seed || 0)) % 3 === 0) { ctx.fillStyle = `rgba(255,${120 + 60 * Math.sin(time * 3 + j)},40,${0.55 + 0.35 * Math.sin(time * 2.3 + j + (seed || 0))})`; ctx.fillRect(bx + lean - 0.6, y - hh - 0.6, 1.3, 1.3); } }
+}
+// what the plants look like at a place: green in the first sea; dead and straw-brown in the frozen sea; in the burning sea dead right of the lighthouse,
+// green between the lighthouse and the old lighthouse, charred beyond it; green everywhere again after the ending
+function duPlantZ(wx) { if (G.calm >= 1) return 'green'; if (!G.t3) return G.tier === 2 ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
+function duReeds(x, wy, n, L) { // a stand of riet with plumes, swaying (dead and stiff in the cold, charred stumps in the fire)
+  const zn = duPlantZ(x); if (zn === 'burnt') { duBurnt(x, wy + 8, n + 1, L, Math.floor(Math.abs(x) % 7)); return; } const dead = zn === 'dead';
+  for (let i = 0; i < 3 + n; i++) { const bx = x + (i - (2 + n) / 2) * 4.2, hh = (18 + n * 2.5 + (i % 3) * 6) * (dead ? 0.85 : 1), sw = Math.sin(time * 1.2 + i * 1.3) * (dead ? 0.5 : 2.6) + (dead ? (i - (2 + n) / 2) * 2 : 0);
+    ctx.strokeStyle = duC(dead ? (i % 2 ? '#7a6a4a' : '#9a8660') : '#9a8a4a', L); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(bx, wy + 8); ctx.quadraticCurveTo(bx + sw * 0.4, wy - hh * 0.4, bx + sw, wy - hh); ctx.stroke();
     ctx.fillStyle = duC('#6a4a30', L); ctx.beginPath(); ctx.ellipse(bx + sw, wy - hh - 2.4, 1.3, 3, 0, 0, 7); ctx.fill(); }
 }
 function duShelter(q, wy, L) {
@@ -6832,7 +6860,7 @@ const jpL = () => (jpObjL != null ? jpObjL : G.started ? light() : 1);
 const jpC = (c, L) => mix(mix(c, '#0a0c18', 0.62 + jpDk), c, L);        // a day colour, dimmed at night
 const jpR = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 function jpP(c, pts) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
-const jpTier = () => G.t3 ? 3 : G.tier === 2 ? 2 : 1;
+const jpTier = () => G.t3 ? (G.calm >= 1 ? 1 : 3) : G.tier === 2 ? 2 : 1;   // after the ending the burning sea looks like the first, calm sea
 const jpLit = () => mix('#6a6a60', '#ffc860', 0.2 + (G.phase === 'night' ? 0.75 : 0));
 const JPC = { brick: '#a8794a', brickD: '#7e5733', tile: '#3d4247', slate: '#2c3036', white: '#ece6d4', green: '#3f6a4a', tar: '#2b2420', plank: '#b08652', sail: '#d8c9a0', red: '#c8321e', blue: '#26406e', orange: '#d98a1c', thatch: '#b89c5c', lacquer: '#b02a1a', gold: '#d8b248' };
 function jpFlag(x, y, w, h, ph) { jpWind(x, () => jpFlag0(x, y, w, h, ph)); }
@@ -6981,7 +7009,7 @@ function jpSeabed(L, t) {
   const step = 64, i0 = Math.floor(camX / step) - 1;
   for (let i = i0; i < i0 + VW / step + 3; i++) {
     const r = hsh(i * 1.7 + 3), wx = i * step + hsh(i * 2.3) * step, sx = wx - camX, y = jpBedY(wx);
-    if (r < 0.3) { jpGrass(sx, y + 2, 4, k, i); }   // susuki: a clump of tall silver grass on the sea floor
+    if (r < 0.3) { jpGrass(sx, y + 2, 4, k, i, wx); }   // susuki: a clump of tall silver grass on the sea floor
     else if (r < 0.45) { ctx.fillStyle = jpC('#cdbf9c', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 3, 1.8, 0.2, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(sx - 2, y + 2); ctx.lineTo(sx + 2, y + 1.6); ctx.stroke(); } // a cockle shell
     else if (r < 0.56) { ctx.fillStyle = jpC('#4a4a48', k); ctx.beginPath(); ctx.ellipse(sx, y + 2, 5 + hsh(i) * 4, 3, 0, Math.PI, 0); ctx.fill(); }
     else if (r < 0.64) { ctx.fillStyle = jpC('#1e2a3a', k); for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(sx + j * 3 - 5, y + 2 - (j % 2), 2.6, 3.8, 0.3 * (j - 1.5), 0, 7); ctx.fill(); } } // a mussel bed
@@ -7715,9 +7743,17 @@ jpWrap2('drawIcebreaker', jpShip); jpWrap2('drawExplorer', jpShip); jpWrap2('dra
 jpWrap2('drawSmall', jpSmall); jpWrap2('drawPlayer', jpPlayer); jpWrap2('drawDutchShip', jpGhostShip);
 
 /* ---------- the lantern quest (a fisherman's hut on piles; a stranded botter on a mudflat), reed stands, the Wadden sandbank at the Admiral's wreck ---------- */
-function jpGrass(x, y, n, k, seed) { // a clump of tall grass (susuki): long arching blades and soft plumes, swaying
-  for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 22 + (j % 3) * 8 + (seed || 0) % 5, sw = Math.sin(time * 1.1 + (seed || 0) + j * 1.3) * 2.4, lean = (j - (n + 1) / 2) * 1.6;
-    ctx.strokeStyle = jpC(j % 2 ? '#7a9a4a' : '#9aa85a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y); ctx.quadraticCurveTo(bx + lean + sw * 0.4, y - hh * 0.6, bx + lean * 2.4 + sw, y - hh); ctx.stroke();
+function jpBurnt(x, y, n, k, seed) { // charred stumps after the fire, a few tips still glowing
+  for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 7 + (j * 5 + (seed || 0)) % 9, lean = (j - (n + 1) / 2) * 1.2; ctx.strokeStyle = jpC(j % 2 ? '#1e1814' : '#2e2420', k); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + lean, y - hh); ctx.stroke();
+    if ((j + (seed || 0)) % 3 === 0) { ctx.fillStyle = `rgba(255,${120 + 60 * Math.sin(time * 3 + j)},40,${0.55 + 0.35 * Math.sin(time * 2.3 + j + (seed || 0))})`; ctx.fillRect(bx + lean - 0.6, y - hh - 0.6, 1.3, 1.3); } }
+}
+// what the plants look like at a place: green in the first sea; dead and straw-brown in the frozen sea; in the burning sea dead right of the lighthouse,
+// green between the lighthouse and the old lighthouse, charred beyond it; green everywhere again after the ending
+function jpPlantZ(wx) { if (G.calm >= 1) return 'green'; if (!G.t3) return G.tier === 2 ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
+function jpGrass(x, y, n, k, seed, wx) { // a clump of tall grass (susuki): long arching blades and soft plumes, swaying (withered in the cold, charred in the fire)
+  const zn = jpPlantZ(wx == null ? x : wx); if (zn === 'burnt') { jpBurnt(x, y, n, k, seed); return; } const dead = zn === 'dead';
+  for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = (22 + (j % 3) * 8 + (seed || 0) % 5) * (dead ? 0.8 : 1), sw = Math.sin(time * 1.1 + (seed || 0) + j * 1.3) * (dead ? 0.5 : 2.4), lean = (j - (n + 1) / 2) * (dead ? 2.4 : 1.6);
+    ctx.strokeStyle = jpC(dead ? (j % 2 ? '#7a6a4a' : '#9a8660') : j % 2 ? '#7a9a4a' : '#9aa85a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y); ctx.quadraticCurveTo(bx + lean + sw * 0.4, y - hh * 0.6, bx + lean * 2.4 + sw, y - hh); ctx.stroke();
     if (j % 2 === 0) { const px = bx + lean * 2.4 + sw, py = y - hh; ctx.strokeStyle = jpC('#d8cfa8', k); ctx.lineWidth = 0.7; ctx.beginPath(); for (let q = -1; q <= 1; q++) { ctx.moveTo(px, py + 1); ctx.quadraticCurveTo(px + q * 2 + sw * 0.3, py - 4, px + q * 3.2 + sw * 0.6, py - 7.5); } ctx.stroke(); } }
 }
 function jpReeds(x, wy, n, L) { jpGrass(x, wy + 8, n + 1, L, Math.floor(Math.abs(x) % 7)); }
@@ -7961,7 +7997,7 @@ const egL = () => (egObjL != null ? egObjL : G.started ? light() : 1);
 const egC = (c, L) => mix(mix(c, '#0a0c18', 0.62 + egDk), c, L);        // a day colour, dimmed at night
 const egR = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 function egP(c, pts) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
-const egTier = () => G.t3 ? 3 : G.tier === 2 ? 2 : 1;
+const egTier = () => G.t3 ? (G.calm >= 1 ? 1 : 3) : G.tier === 2 ? 2 : 1;   // after the ending the burning sea looks like the first, calm sea
 const egSn = () => G.tier === 2 && !G.t3;   // snow and frost lie only in the Night of Cold: the burning storm of tier 3 is dry
 const egLit = () => mix('#6a6a60', '#ffc860', 0.2 + (G.phase === 'night' ? 0.75 : 0));
 const EGC = { brick: '#b98a58', brickD: '#8e6538', tile: '#6a5238', slate: '#4a3a2c', white: '#efe3c4', green: '#4a7a3a', tar: '#4a3220', plank: '#a87a48', sail: '#efe6cc', red: '#b83a22', blue: '#25508c', orange: '#d98a1c', thatch: '#c9a85a', lacquer: '#b8452a', gold: '#e0b84a', stone: '#d8c48c', turq: '#2fa89a', lapis: '#25508c', reed: '#9aae52', nile: '#3a7a8a' };
@@ -8892,7 +8928,7 @@ egWrap2('drawSmall', egSmall); egWrap2('drawPlayer', egPlayer); egWrap2('drawDut
 /* ---------- the lantern quest (a fisherman's hut on piles; a stranded reed boat on a mudbank), papyrus stands, the Nile sandbank at the Admiral's wreck ---------- */
 // what the river plants look like at a place: green in the flood; dead and straw-brown in the night of cold; in the burning sea it depends on where you are:
 // right of the lighthouse is still the frozen sea (dead), between the lighthouse and the old lighthouse they grow green, beyond the old lighthouse they are charred
-function egPlantZ(wx) { if (!G.t3) return egSn() ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
+function egPlantZ(wx) { if (G.calm >= 1) return 'green'; if (!G.t3) return egSn() ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
 function egGrass(x, y, n, k, seed, wx) { // a clump of papyrus: tall green stems with a feathery umbrella of fine rays on top, swaying; reeds of the Nile
   const zn = egPlantZ(wx == null ? x : wx);
   if (zn === 'burnt') { for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 7 + (j * 5 + (seed || 0)) % 9, lean = (j - (n + 1) / 2) * 1.2; ctx.strokeStyle = egC(j % 2 ? '#1e1814' : '#2e2420', k); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + lean, y - hh); ctx.stroke(); if ((j + (seed || 0)) % 3 === 0) { ctx.fillStyle = `rgba(255,${120 + 60 * Math.sin(time * 3 + j)},40,${0.55 + 0.35 * Math.sin(time * 2.3 + j + (seed || 0))})`; ctx.fillRect(bx + lean - 0.6, y - hh - 0.6, 1.3, 1.3); } } return; }   // charred stumps, a few still glowing at the tip
@@ -9056,6 +9092,119 @@ egWrap2('coinGlyph', egCoin); egWrap2('ntDrawWrap', egWrap); egWrap2('drawSites'
   new MutationObserver(() => { if (!veil.classList.contains('devOn') && (egPick || veil.classList.contains('eg'))) clearPick(); }).observe(veil, { attributes: true, attributeFilter: ['class'] });
 })();
 /* =====================================================================
+   COMING SOON: the lighthouses of the skin packs still to come, shown in the harbour only (darkened, not clickable).
+   Each one is its own drawing with its own flag; nothing here is used by the game itself or by any other pack.
+   ===================================================================== */
+const SOON = [
+  { id: 'az', name: 'Tenochtitlan' }, { id: 'gr', name: 'Ancient Greece' }, { id: 've', name: 'Venice' }, { id: 'vk', name: 'The Vikings' }, { id: 'wz', name: "The Wizard's Keep" },
+  { id: 'ot', name: 'Ottoman Empire' }, { id: 'by', name: 'Byzantium' }, { id: 'cn', name: 'The Forbidden City' }, { id: 'rb', name: 'Foundry Ninety-Nine' }, { id: 'em', name: 'The Ember Clan' }];
+function soR(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+function soP(c, pts) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
+function soGlow(x, y, r, rgb, a) { const g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function soFire(x, y, s) { const f = 0.8 + 0.2 * Math.sin(time * 9 + x), f2 = Math.sin(time * 6 + x * 0.3);
+  soP('#ff8a2a', [x - 5 * s, y, x - 2 * s + f2, y - 9 * s * f, x + f2 * 0.6, y - 5 * s, x + 2 * s - f2, y - 11 * s * f, x + 5 * s, y]); soP('#ffd76a', [x - 2.6 * s, y, x + f2 * 0.5, y - 6 * s * f, x + 2.6 * s, y]); }
+function soWater(x, g, w) { soR(x - w / 2, g - 2, w, 6, '#1d2a30'); }
+const SOON_DRAW = {
+  az(x, g) {   // Templo Mayor of Tenochtitlan on its island: a stepped pyramid, a stair up the middle, the twin shrines of Tlaloc (blue) and Huitzilopochtli (red), a fire on top
+    soR(x - 64, g - 6, 128, 8, '#3f6a34'); soR(x - 70, g - 2, 140, 4, '#2e4f28');   // a chinampa island
+    for (let i = 0; i < 5; i++) { const w = 104 - i * 18, h = 15; soR(x - w / 2, g - 6 - (i + 1) * h, w, h, i % 2 ? '#b49a70' : '#c2a87c'); soR(x - w / 2, g - 6 - (i + 1) * h, w, 2, '#d8c49a'); }
+    soP('#9a7e58', [x - 9, g - 6, x + 9, g - 6, x + 6, g - 81, x - 6, g - 81]); for (let k = 0; k < 13; k++) soR(x - 8 + k * 0.25, g - 9 - k * 5.8, 16 - k * 0.5, 1, '#7a6040');   // the great stair
+    soR(x - 26, g - 101, 20, 20, '#3a6f9e'); soP('#2a5a84', [x - 28, g - 101, x - 16, g - 110, x - 4, g - 101]); soR(x - 19, g - 94, 6, 13, '#1a1a1a');   // Tlaloc's shrine
+    soR(x + 6, g - 101, 20, 20, '#a83a2a'); soP('#8a2a1e', [x + 4, g - 101, x + 16, g - 110, x + 28, g - 101]); soR(x + 13, g - 94, 6, 13, '#1a1a1a');   // Huitzilopochtli's shrine
+    soR(x - 4, g - 89, 8, 8, '#5a4a3a'); soGlow(x, g - 96, 40, '255,170,80', 0.5); soFire(x, g - 89, 1);
+  },
+  gr(x, g) {   // a white marble beacon tower on a rocky cape: a fluted column drum on a stepped base, an Ionic cap, a bronze fire bowl
+    soP('#6a6a62', [x - 52, g + 2, x - 36, g - 14, x - 10, g - 18, x + 26, g - 15, x + 50, g + 2]);
+    for (let i = 0; i < 3; i++) soR(x - 34 + i * 6, g - 22 - i * 5, 68 - i * 12, 5, i % 2 ? '#e6e0d2' : '#f2ede2');
+    soR(x - 15, g - 92, 30, 56, '#f0ebde'); for (let k = -12; k <= 12; k += 4) soR(x + k - 0.5, g - 92, 1, 56, '#d2cbb8');   // the fluted drum
+    soR(x - 19, g - 98, 38, 6, '#e6e0d2'); ctx.fillStyle = '#e6e0d2'; ctx.beginPath(); ctx.arc(x - 19, g - 95, 4, 0, 7); ctx.arc(x + 19, g - 95, 4, 0, 7); ctx.fill();   // the volutes
+    soR(x - 20, g - 101, 40, 3, '#3a6ea8'); for (let k = -18; k < 18; k += 6) { soR(x + k, g - 101, 3, 1, '#f2ede2'); soR(x + k + 2, g - 100, 1, 2, '#f2ede2'); }   // a meander band
+    soP('#a8743a', [x - 11, g - 104, x + 11, g - 104, x + 6, g - 110, x - 6, g - 110]); soR(x - 1.5, g - 104, 3, 3, '#7a5228');   // the bronze bowl
+    soGlow(x, g - 112, 40, '255,190,100', 0.5); soFire(x, g - 109, 1);
+  },
+  ve(x, g) {   // a Venetian campanile on its piles in the lagoon: red brick shaft with white pilasters, an arched belfry loggia with the lamp, a green copper spire
+    for (let k = -22; k <= 22; k += 8) soR(x + k - 1.5, g - 6, 3, 12, '#4a3a2a'); soR(x - 26, g - 8, 52, 4, '#d8d0c0');   // piles and a stone landing
+    soR(x - 13, g - 82, 26, 74, '#a8453a'); soR(x - 13, g - 82, 3, 74, '#e6dccb'); soR(x + 10, g - 82, 3, 74, '#e6dccb'); for (let y = g - 76; y < g - 10; y += 12) soR(x - 10, y, 20, 1, '#8a3428');
+    soR(x - 15, g - 86, 30, 4, '#e6dccb'); soR(x - 14, g - 104, 28, 18, '#ece4d6'); for (const k of [-9, 0, 9]) { ctx.fillStyle = '#2a1e1a'; ctx.beginPath(); ctx.arc(x + k, g - 96, 3, Math.PI, 0); ctx.fill(); soR(x + k - 3, g - 96, 6, 8, '#2a1e1a'); }
+    soGlow(x, g - 95, 36, '255,210,130', 0.55); soR(x - 3, g - 97, 6, 6, '#ffd27a');   // the lamp in the belfry
+    soR(x - 15, g - 107, 30, 3, '#e6dccb'); soP('#5aa08a', [x - 13, g - 107, x + 13, g - 107, x, g - 132]); soR(x - 0.6, g - 138, 1.2, 6, '#c9a24a'); ctx.fillStyle = '#d8b04a'; ctx.beginPath(); ctx.arc(x, g - 139, 2, 0, 7); ctx.fill();   // the spire with a gilded angel
+  },
+  vk(x, g) {   // a Norse beacon on a rocky headland: a log tower with crossed braces, a dragon-headed gable roof, an iron fire basket on a pole
+    soP('#4a4a4e', [x - 48, g + 2, x - 30, g - 16, x - 6, g - 22, x + 22, g - 18, x + 44, g + 2]); soP('#e8eef2', [x - 34, g - 13, x - 6, g - 22, x + 18, g - 19, x + 8, g - 17, x - 12, g - 18]);   // rock with a little snow
+    for (let y = g - 20; y > g - 84; y -= 6) soR(x - 15, y - 6, 30, 5, (y / 6) % 2 ? '#6a4a2e' : '#7a5636');   // stacked logs
+    ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 15, g - 22); ctx.lineTo(x + 15, g - 82); ctx.moveTo(x + 15, g - 22); ctx.lineTo(x - 15, g - 82); ctx.stroke();
+    soP('#3a2a1c', [x - 22, g - 82, x + 22, g - 82, x, g - 100]); ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x - 6, g - 96); ctx.quadraticCurveTo(x - 14, g - 106, x - 8, g - 110); ctx.moveTo(x + 6, g - 96); ctx.quadraticCurveTo(x + 14, g - 106, x + 8, g - 110); ctx.stroke();   // carved dragon heads crossing at the ridge
+    ctx.strokeStyle = '#2a2a2e'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 18, g - 82); ctx.lineTo(x + 18, g - 104); ctx.stroke(); soP('#2a2a2e', [x + 12, g - 104, x + 24, g - 104, x + 21, g - 110, x + 15, g - 110]);   // the iron fire basket
+    soGlow(x + 18, g - 112, 36, '255,160,70', 0.5); soFire(x + 18, g - 109, 0.9);
+  },
+  wz(x, g) {   // a wizard's keep: a slender tower of grey stone with a crooked purple cone roof, round windows, a floating glowing orb and drifting stars
+    soP('#4a4652', [x - 44, g + 2, x - 26, g - 12, x + 24, g - 10, x + 42, g + 2]);
+    soP('#76727e', [x - 13, g - 10, x + 13, g - 10, x + 10, g - 86, x - 10, g - 86]); for (let y = g - 18; y > g - 86; y -= 9) soR(x - 12 + (g - y) * 0.03, y, 24 - (g - y) * 0.06, 1, '#5e5a66');
+    for (const [wx, wy] of [[0, -32], [-3, -58]]) { ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(x + wx, g + wy, 3, 0, 7); ctx.fill(); }
+    soR(x - 15, g - 90, 30, 5, '#5e5a66'); soP('#5a2e8a', [x - 17, g - 88, x + 17, g - 88, x + 8, g - 112, x + 14, g - 124]); ctx.fillStyle = '#e8c84a'; ctx.beginPath(); ctx.arc(x + 14, g - 125, 1.8, 0, 7); ctx.fill();   // the crooked roof
+    const oy = g - 104 + Math.sin(time * 1.6) * 3; soGlow(x - 2, oy, 40, '170,140,255', 0.6); ctx.fillStyle = '#e8e0ff'; ctx.beginPath(); ctx.arc(x - 2, oy, 4.2, 0, 7); ctx.fill();   // the orb
+    for (let i = 0; i < 5; i++) { const a = time * 0.8 + i * 1.256, r = 16 + (i % 2) * 6; ctx.fillStyle = `rgba(230,220,255,${0.5 + 0.4 * Math.sin(time * 3 + i)})`; ctx.fillRect(x - 2 + Math.cos(a) * r, oy + Math.sin(a) * r * 0.5, 1.6, 1.6); }
+  },
+  ot(x, g) {   // an Ottoman minaret on the Golden Horn: a slim white shaft on a square base, two balconies (the lamp burns on the upper one), a pointed lead cone and a crescent finial
+    soR(x - 30, g - 8, 60, 8, '#cfc6b4'); soR(x - 14, g - 26, 28, 18, '#e6dfd0'); soP('#cfc6b4', [x - 14, g - 26, x + 14, g - 26, x + 9, g - 32, x - 9, g - 32]);
+    soR(x - 8, g - 92, 16, 60, '#f0eadc'); for (let y = g - 84; y < g - 32; y += 10) soR(x - 8, y, 16, 1, '#d8d0c0');
+    for (const by of [g - 62, g - 92]) { soR(x - 13, by, 26, 3, '#d8d0c0'); for (let k = -12; k <= 12; k += 3) soR(x + k - 0.4, by - 5, 0.8, 5, '#b8b0a0'); soR(x - 13, by - 6, 26, 1.2, '#b8b0a0'); }
+    soR(x - 6, g - 104, 12, 12, '#f0eadc'); soGlow(x, g - 98, 34, '255,215,140', 0.55); soR(x - 2.5, g - 101, 5, 6, '#ffd27a');
+    soP('#6a7480', [x - 7, g - 104, x + 7, g - 104, x, g - 128]); ctx.fillStyle = '#d8b04a'; ctx.beginPath(); ctx.arc(x, g - 133, 3.4, 0.6, 5.7); ctx.arc(x + 1.4, g - 133, 2.5, 5.5, 0.8, true); ctx.fill();   // the crescent
+  },
+  by(x, g) {   // a Byzantine harbour tower of the sea walls: banded brick-and-stone, arched windows, a gilded dome with the beacon beneath it
+    soR(x - 36, g - 10, 72, 10, '#8a7c66'); for (let k = -36; k < 36; k += 8) soR(x + k, g - 14, 5, 4, '#8a7c66');   // a stretch of sea wall
+    soR(x - 17, g - 88, 34, 78, '#c8b89a'); for (let y = g - 80; y < g - 12; y += 12) soR(x - 17, y, 34, 3, '#a85a3a');   // stone with courses of red brick
+    for (let y = g - 68; y > g - 90; y -= 22) { ctx.fillStyle = '#2a201a'; ctx.beginPath(); ctx.arc(x, y, 4, Math.PI, 0); ctx.fill(); soR(x - 4, y, 8, 7, '#2a201a'); }
+    soR(x - 19, g - 92, 38, 4, '#a89878'); soR(x - 12, g - 104, 24, 12, '#c8b89a'); soGlow(x, g - 98, 36, '255,205,120', 0.55); soR(x - 4, g - 102, 8, 7, '#ffd27a');
+    ctx.fillStyle = '#d8b04a'; ctx.beginPath(); ctx.ellipse(x, g - 104, 13, 12, 0, Math.PI, 0); ctx.fill(); soR(x - 0.8, g - 124, 1.6, 9, '#d8b04a'); soR(x - 3.5, g - 121, 7, 1.6, '#d8b04a');   // gilded dome and cross
+  },
+  cn(x, g) {   // a corner watchtower of the Forbidden City: a grey terrace, red columns, three tiers of golden glazed roofs with upturned eaves, a lantern under the top roof
+    soR(x - 40, g - 16, 80, 16, '#8a8478'); soR(x - 42, g - 18, 84, 3, '#b8b2a6'); for (let k = -38; k < 38; k += 6) soR(x + k, g - 22, 2, 4, '#e8e4da');   // marble balustrade
+    const roof = (y, w) => { soP('#d8a630', [x - w, y, x + w, y, x + w * 0.62, y - 9, x - w * 0.62, y - 9]); soP('#d8a630', [x - w - 6, y - 4, x - w, y, x - w + 6, y]); soP('#d8a630', [x + w + 6, y - 4, x + w, y, x + w - 6, y]); soR(x - w, y, w * 2, 2, '#8a5a1a'); };
+    soR(x - 24, g - 48, 48, 26, '#a8281e'); for (let k = -20; k <= 20; k += 10) soR(x + k - 1.5, g - 48, 3, 26, '#7a1a14'); roof(g - 48, 34);
+    soR(x - 16, g - 74, 32, 17, '#a8281e'); roof(g - 74, 26);
+    soR(x - 10, g - 96, 20, 13, '#a8281e'); soGlow(x, g - 90, 34, '255,190,110', 0.55); soR(x - 4, g - 94, 8, 8, '#ffcf6a'); roof(g - 96, 19);
+    soP('#d8a630', [x - 8, g - 105, x + 8, g - 105, x, g - 114]); ctx.fillStyle = '#e8c04a'; ctx.beginPath(); ctx.arc(x, g - 116, 2.4, 0, 7); ctx.fill();
+  },
+  rb(x, g) {   // Foundry Ninety-Nine: a steel lattice mast on a riveted foundry block with a smokestack, hazard stripes, and a mechanical eye that sweeps for light
+    soR(x - 36, g - 24, 72, 24, '#4a4e54'); for (let k = -34; k < 34; k += 9) ctx.fillStyle = '#6a6e74', ctx.fillRect(x + k, g - 20, 1.5, 1.5);
+    for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#1a1a1a' : '#e8b82a'; ctx.beginPath(); ctx.moveTo(x - 36 + k * 8, g - 6); ctx.lineTo(x - 32 + k * 8, g - 6); ctx.lineTo(x - 36 + k * 8, g - 2); ctx.lineTo(x - 40 + k * 8, g - 2); ctx.fill(); }
+    soR(x + 18, g - 54, 10, 30, '#5a5e64'); soR(x + 16, g - 56, 14, 3, '#3a3e44'); for (let i = 0; i < 3; i++) { const u = (time * 0.3 + i / 3) % 1; ctx.fillStyle = `rgba(120,120,128,${0.4 * (1 - u)})`; ctx.beginPath(); ctx.arc(x + 23 + u * 6, g - 60 - u * 26, 3 + u * 7, 0, 7); ctx.fill(); }   // smokestack
+    ctx.strokeStyle = '#8a9098'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 12, g - 24); ctx.lineTo(x - 4, g - 100); ctx.moveTo(x + 12, g - 24); ctx.lineTo(x + 4, g - 100); for (let y = g - 24, i = 0; y > g - 98; y -= 12, i++) { const w1 = 12 - (g - 24 - y) * 0.105, w2 = 12 - (g - 12 - y) * 0.105; ctx.moveTo(x - w1, y); ctx.lineTo(x + w2, y - 12); } ctx.stroke();
+    soR(x - 9, g - 108, 18, 9, '#3a3e44'); const sw = Math.sin(time * 1.2) * 5; ctx.fillStyle = '#1a1c20'; ctx.beginPath(); ctx.arc(x, g - 104, 4.6, 0, 7); ctx.fill(); soGlow(x + sw, g - 104, 34, '255,70,60', 0.55); ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(x + sw * 0.4, g - 104, 2.2, 0, 7); ctx.fill();   // the sweeping red eye
+    soR(x - 0.8, g - 118, 1.6, 10, '#8a9098'); ctx.fillStyle = `rgba(255,80,60,${0.5 + 0.5 * Math.sin(time * 4)})`; ctx.beginPath(); ctx.arc(x, g - 119, 1.6, 0, 7); ctx.fill();
+  },
+  em(x, g) {   // the Ember Clan at the end of the ice age: a carved wooden totem on a snowy outcrop, an arch of mammoth tusks, hide wind-banners and a great bonfire bowl on top
+    soP('#5a5a5e', [x - 46, g + 2, x - 28, g - 14, x + 26, g - 12, x + 44, g + 2]); soP('#eef3f6', [x - 32, g - 11, x - 10, g - 15, x + 22, g - 12, x + 4, g - 10]);
+    ctx.strokeStyle = '#efe6cc'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 30, g - 12); ctx.quadraticCurveTo(x - 32, g - 60, x - 4, g - 72); ctx.moveTo(x + 30, g - 12); ctx.quadraticCurveTo(x + 32, g - 60, x + 4, g - 72); ctx.stroke(); ctx.lineCap = 'butt';   // mammoth tusks
+    soR(x - 9, g - 96, 18, 84, '#7a5434'); const faces = [[g - 36, '#c84a2a'], [g - 62, '#e8c070'], [g - 86, '#3a6a8a']];
+    for (const [fy, c] of faces) { soR(x - 9, fy - 12, 18, 2, '#4a321e'); soR(x - 6, fy - 7, 4, 3, '#1a120c'); soR(x + 2, fy - 7, 4, 3, '#1a120c'); soR(x - 4, fy, 8, 2, c); soP(c, [x - 13, fy - 4, x - 9, fy - 8, x - 9, fy]); soP(c, [x + 13, fy - 4, x + 9, fy - 8, x + 9, fy]); }   // carved faces with painted mouths and wings
+    soP('#4a321e', [x - 14, g - 96, x + 14, g - 96, x + 10, g - 104, x - 10, g - 104]); soGlow(x, g - 110, 44, '255,150,60', 0.55); soFire(x, g - 104, 1.3);
+    for (const s of [-1, 1]) { ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + s * 20, g - 14); ctx.lineTo(x + s * 20, g - 58); ctx.stroke(); const fl = Math.sin(time * 3 + s) * 2; soP('#a8805a', [x + s * 20, g - 58, x + s * (32 + fl), g - 54, x + s * 20, g - 48]); }   // hide wind-banners
+  },
+};
+const SOON_FLAG = {   // each pack's banner on the harbour pole
+  az: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#2e7a44'); ctx.fillStyle = '#8a5a2a'; ctx.beginPath(); ctx.ellipse(fx + W / 2, fy + H * 0.62, 7, 3.4, 0, 0, 7); ctx.fill(); soP('#5a9a4a', [fx + W / 2 - 3, fy + H * 0.6, fx + W / 2, fy + H * 0.25, fx + W / 2 + 3, fy + H * 0.6]); ctx.fillStyle = '#e8c070'; ctx.beginPath(); ctx.arc(fx + W / 2, fy + H * 0.24, 3, 0, 7); ctx.fill(); },   // eagle on the cactus, simplified
+  gr: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#2a5a9a'); for (let k = 0; k < W; k += 7) { soR(fx + k, fy + H - 6, 4, 1.4, '#f2ede2'); soR(fx + k + 3, fy + H - 6, 1.4, 4, '#f2ede2'); } ctx.fillStyle = '#e8c04a'; ctx.beginPath(); ctx.arc(fx + W / 2, fy + H * 0.38, 4.2, 0, 7); ctx.fill(); },
+  ve: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#9a1c22'); soP('#e8c04a', [fx + W * 0.3, fy + H * 0.75, fx + W * 0.36, fy + H * 0.3, fx + W * 0.5, fy + H * 0.22, fx + W * 0.66, fy + H * 0.34, fx + W * 0.7, fy + H * 0.75]); },   // the golden lion, simplified
+  vk: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#efe9dc'); soP('#1a1a1e', [fx + W * 0.25, fy + H * 0.7, fx + W * 0.45, fy + H * 0.3, fx + W * 0.62, fy + H * 0.36, fx + W * 0.8, fy + H * 0.22, fx + W * 0.66, fy + H * 0.6]); },   // the raven
+  wz: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#3e2370'); ctx.fillStyle = '#e8d070'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 2.4 : 6; ctx.lineTo(fx + W / 2 + Math.cos(a) * r, fy + H / 2 + Math.sin(a) * r); } ctx.fill(); },
+  ot: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#c8102e'); ctx.fillStyle = '#f2eee0'; ctx.beginPath(); ctx.arc(fx + W * 0.42, fy + H / 2, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.arc(fx + W * 0.47, fy + H / 2, 5, 0, 7); ctx.fill(); ctx.fillStyle = '#f2eee0'; ctx.beginPath(); ctx.arc(fx + W * 0.68, fy + H / 2, 2.2, 0, 7); ctx.fill(); },
+  by: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#6a1e4a'); soR(fx + W / 2 - 1.5, fy + 2, 3, H - 4, '#e8c04a'); soR(fx + 4, fy + H / 2 - 1.5, W - 8, 3, '#e8c04a'); },
+  cn: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#e8c040'); ctx.strokeStyle = '#2a5aa8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx + 4, fy + H * 0.7); ctx.quadraticCurveTo(fx + W * 0.3, fy + H * 0.1, fx + W * 0.5, fy + H * 0.5); ctx.quadraticCurveTo(fx + W * 0.7, fy + H * 0.9, fx + W - 4, fy + H * 0.3); ctx.stroke(); ctx.fillStyle = '#c8281e'; ctx.beginPath(); ctx.arc(fx + W - 6, fy + H * 0.24, 2.6, 0, 7); ctx.fill(); },   // the dragon chasing the pearl
+  rb: (fx, fy, W, H) => { for (let k = -2; k < 8; k++) { ctx.fillStyle = k % 2 ? '#1a1a1a' : '#e8b82a'; ctx.beginPath(); ctx.moveTo(fx + k * 6, fy - 4); ctx.lineTo(fx + k * 6 + 6, fy - 4); ctx.lineTo(fx + k * 6 + 6 + 12, fy + H + 4); ctx.lineTo(fx + k * 6 + 12, fy + H + 4); ctx.fill(); } ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(fx + W / 2, fy + H / 2, 6.4, 0, 7); ctx.fill(); ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(fx + W / 2, fy + H / 2, 2.4, 0, 7); ctx.fill(); },
+  em: (fx, fy, W, H) => { soR(fx, fy - 4, W, H + 8, '#a8805a'); ctx.fillStyle = '#a82a1a'; ctx.beginPath(); ctx.ellipse(fx + W / 2, fy + H * 0.58, 4.2, 5, 0, 0, 7); ctx.fill(); for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(fx + W / 2 - 4.6 + k * 2.3, fy + H * 0.3 - (k % 4 ? 1.4 : 0), 1, 3, 0, 0, 7); ctx.fill(); } },   // a red handprint on hide
+};
+function soonLH(it) {   // draws a coming-soon lighthouse and its flag at it.x
+  const g = waterY + 4, d = SOON_DRAW[it.pack]; if (!d) return;
+  ctx.save(); try { d(it.x, g); } finally { ctx.restore(); }
+  const x = it.x, y = g - 140, W = 36, H = 22, f = i => Math.sin(time * 4 + i * 0.7 + x) * (1 + i * 0.35);
+  ctx.strokeStyle = '#8a8478'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 30, g - 40); ctx.lineTo(x - 30, y - H - 2); ctx.stroke();   // the flag stands beside the building, on its own pole
+  const fx = x - 29, fy = y - H; ctx.save(); ctx.beginPath(); ctx.moveTo(fx, fy); for (let i = 1; i <= 6; i++) ctx.lineTo(fx + W * i / 6, fy + f(i)); for (let i = 6; i >= 0; i--) ctx.lineTo(fx + W * i / 6, fy + H + f(i)); ctx.closePath(); ctx.clip();
+  (SOON_FLAG[it.pack] || (() => {}))(fx, fy, W, H); ctx.restore();
+}
+/* =====================================================================
    THE HARBOUR OF LIGHTHOUSES: the start screen.
    A black sea, a faint waterline and your Dutch sailor. Level-1 lighthouses stand side by side: [your save], Zuiderzee, Feudal Japan, The Last Signal and the developer lighthouse (the original skin).
    Sail to one and tap it: Begin / Begin without tutorial for a pack, Continue for the save, the developer menu for the last one.
@@ -9083,7 +9232,9 @@ function hubSkin(pack, fn) {   // run fn with exactly one skin flag set, then pu
 function hubBuild() {
   const sv = readSave(), arr = [];
   if (sv) arr.push({ id: 'save', pack: sv.pack || 'du', name: HUB_NAME[sv.pack || 'du'], sub: 'Day ' + (sv.day + ((sv.g && sv.g.preTot) || 0) - ((sv.g && sv.g.pre) || 0) + ((sv.g && sv.g.off) || 0)), diff: (sv.g && sv.g.diff) || 'normal', lv: Math.min(3, (sv.sl && sv.sl[0] && sv.sl[0].lvl) || 1), tier: sv.g && sv.g.t3 ? 1 : (sv.g && sv.g.tier) || 1 });   // the third sea goes back to the first lighthouse: that one is the main lighthouse again
-  for (const p of ['du', 'jp', 'eg', 'sk']) arr.push({ id: p, pack: p, name: HUB_NAME[p], lv: 1, tier: 1, locked: p === 'sk', sub: p === 'sk' ? 'Coming soon!' : undefined });   // the Last Signal waits for later: darker and not clickable
+  for (const p of ['du', 'jp', 'eg']) arr.push({ id: p, pack: p, name: HUB_NAME[p], lv: 1, tier: 1 });
+  for (const s of SOON) arr.push({ id: s.id, pack: s.id, name: s.name, lv: 1, tier: 1, locked: true, soon: true, sub: 'Coming soon!' });   // the packs still to come: only their lighthouses, darker and not clickable
+  arr.push({ id: 'sk', pack: 'sk', name: HUB_NAME.sk, lv: 1, tier: 1, locked: true, sub: 'Coming soon!' });   // the Last Signal waits at the far end
   arr.push({ id: 'dev', pack: 'orig', name: 'Developer', lv: 1, tier: 1 });
   const di = arr.findIndex(a => a.id === 'du');
   arr.forEach((a, i) => { a.x = CX + (i - di) * HUB_SP; });
@@ -9105,6 +9256,7 @@ function hubFlag(x, y, pack) {   // a pole and a waving flag above the lighthous
   ctx.restore();
 }
 function hubLH(it) {
+  if (it.soon) { soonLH(it); return; }
   const lh = slots[0], lv0 = lh.lvl, t0 = G.tier;
   ctx.save();
   try { lh.lvl = it.lv; G.tier = it.tier; HUB_LHDRAW = true; ctx.translate(it.x - CX, 0); hubSkin(it.pack, () => drawLighthouse(1)); }
@@ -9736,7 +9888,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
   try {
     if (G.started && !G.over && !paused) { const n = DEVSPD ? DEVSPD * 2 : 1; for (let i = 0; i < n; i++) update(DEVSPD ? dt * 0.5 : dt); }
-    const target = Math.max(0, Math.min(WORLD - VW, (G.started ? (G.cut && G.camOv != null ? G.camOv : P.x) : hubOn() ? (HUB.choose && HUB.menu ? (HUB.stage === 'diff' || HUB.stage === 'out' ? HUB.menu.x : (HUB.menu.x + P.x) / 2) : P.x) : CX) - VW / 2));
+    const target = Math.max(0, Math.min(WORLD - VW, (G.started ? ((G.cut || G.ecut) && G.camOv != null ? G.camOv : P.x) : hubOn() ? (HUB.choose && HUB.menu ? (HUB.stage === 'diff' || HUB.stage === 'out' ? HUB.menu.x : (HUB.menu.x + P.x) / 2) : P.x) : CX) - VW / 2));
     camX += (target - camX) * Math.min(1, dt * 6);
     if (pauseShown !== paused) pauseSync();
     render();
