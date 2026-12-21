@@ -217,7 +217,7 @@ html, body { margin: 0; }
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v435</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v438</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -272,6 +272,10 @@ resize();
 /* ---------- constants ---------- */
 const WORLD = 12450, CX = 6800, SPEED = 122;
 // a skin pack with gameplay of its own (Ancient Greece) sets RULES while it runs; every other pack and the lighthouse game leave it null and play exactly as before
+// a soft round glow (a radial gradient from one colour to another) painted once into a small picture and reused: the same pixels as building
+// the gradient anew for every lamp, lantern and halo in every night frame, but without the gradient work and the garbage it leaves behind
+const GLOW_C = new Map();
+function glowImg(c0, c1, f) { const k = c0 + '|' + c1 + '|' + f; let c = GLOW_C.get(k); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 128 * f, 128, 128, 128); g.addColorStop(0, c0); g.addColorStop(1, c1); x.fillStyle = g; x.fillRect(0, 0, 256, 256); GLOW_C.set(k, c); return c; }
 const GULL_ON = {};   // per gull in the sky: is it there; a gull only arrives or leaves while it is off the side of the screen, never pops in or out in view (e.g. when night turns to morning)
 function gullOn(k, i, day, gx) { const a = GULL_ON[k] || (GULL_ON[k] = []); if (a[i] == null || gx < -24 || gx > VW + 24) a[i] = day; return a[i]; }
 let RULES = null;
@@ -522,14 +526,15 @@ function drop(x, vx, vy) { G.pickups.push({ x: Math.max(20, Math.min(WORLD - 20,
 let revIn = null, REV = false; // REV: route the next sounds through the reverb as well
 let AC = null, master = null, muted = false, ambG = null, ambF = null, humG = null, windG = null, windF = null, fireG = null;
 const lastS = {};
+// the audio context is made while the intro plays (it stays silent until the first tap), with a roomy output buffer ('playback'): the sound starts a few hundredths of a second later but never crackles when the phone is busy
+function acNew() { const A = window.AudioContext || window.webkitAudioContext; try { return new A({ latencyHint: 'playback' }); } catch (e) { return new A(); } }
+let AUD_OK = false;
 function audioInit() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  if (AUD_OK) { if (AC && AC.state === 'suspended') AC.resume(); return; }
   try {
-    AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (!AC) AC = acNew(); AUD_OK = true; if (AC.state === 'suspended') AC.resume();
     master = AC.createGain(); master.gain.value = muted ? 0 : 0.7; master.connect(AC.destination);
-    const len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
-    let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
-    noiseBuf = buf;
+    const buf = noiseB(); noiseBuf = buf;
     const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
     ambF = AC.createBiquadFilter(); ambF.type = 'lowpass'; ambF.frequency.value = 500;
     ambG = AC.createGain(); ambG.gain.value = 0;
@@ -537,7 +542,7 @@ function audioInit() {
     src.connect(ambF); ambF.connect(ambG); ambG.connect(master); src.start();
     const o1 = AC.createOscillator(), o2 = AC.createOscillator(); o1.type = o2.type = 'sine'; o1.frequency.value = 55; o2.frequency.value = 55.7;
     humG = AC.createGain(); humG.gain.value = 0; o1.connect(humG); o2.connect(humG); humG.connect(master); o1.start(); o2.start();
-    { const n = Math.floor(AC.sampleRate * 2.6), ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const dd = ir.getChannelData(c); for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+    { const ir = irRev();
       const cv2 = AC.createConvolver(); cv2.buffer = ir; revIn = AC.createGain(); revIn.gain.value = 1; const rg = AC.createGain(); rg.gain.value = 1.1; revIn.connect(cv2); cv2.connect(rg); rg.connect(master); }
     // the cold: wind with slow gusts (tier 2)
     { const ws = AC.createBufferSource(); ws.buffer = buf; ws.loop = true; ws.playbackRate.value = 1.7;
@@ -552,11 +557,16 @@ function audioInit() {
       fireG = AC.createGain(); fireG.gain.value = 0;
       const fl = AC.createOscillator(), fg = AC.createGain(); fl.frequency.value = 0.9; fg.gain.value = 0.012; fl.connect(fg); fg.connect(fireG.gain); fl.start();
       fs.connect(ff); ff.connect(fireG); fireG.connect(master); fs.start(0, 2); }
-  } catch (e) { AC = null; }
+  } catch (e) { AC = null; AUD_OK = false; }
 }
 let noiseBuf = null;
+const AUB = {};   // the long sound buffers (noise and the three reverb tails), made once
+function noiseB() { if (AUB.n) return AUB.n; const len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } return (AUB.n = buf); }
+function irRev() { if (AUB.r) return AUB.r; const n = Math.floor(AC.sampleRate * 2.6), ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const dd = ir.getChannelData(c); for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } return (AUB.r = ir); }
+function irBig() { if (AUB.b) return AUB.b; const len = AC.sampleRate * 7, ir = AC.createBuffer(2, len, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { last += 0.045 * ((Math.random() * 2 - 1) - last); d[i] = last * 5 * Math.pow(1 - i / len, 2.2); } } return (AUB.b = ir); }
+function irHall() { if (AUB.h) return AUB.h; const sr = AC.sampleRate, n = Math.floor(sr * 4.2), ir = AC.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += 0.35 * ((Math.random() * 2 - 1) - lp); d[i] = lp * 2.2 * Math.pow(1 - i / n, 3) * Math.min(1, i / (sr * 0.012)); } } return (AUB.h = ir); }
 function audioTick() {
-  if (!AC || !ambG || !G) return;
+  if (!AUD_OK || !AC || !ambG || !G) return;
   if (G.started && !audioTick.st) { audioTick.st = true; if (!G.cut) snd('start', null, 0); } else if (!G.started) audioTick.st = false;   // setting out: the fog horn (or the pack's own call)
   const night = G.phase === 'night' && G.started, t = AC.currentTime;
   const c3 = G.started && (G.t3 || (G.cut && G.cut.col)), c2 = G.started && G.tier === 2 && !c3; // cold tier 2: wind, hardly any sea; burning tier 3: sea and fire
@@ -595,7 +605,7 @@ function whoosh(dur, vol, f0, f1, delay) { // noise that swells while its band s
 }
 let bigRev = null;
 function boomTail(k) { // low rumble thrown into a long, dark reverb so the blast rolls away for seconds
-  if (!bigRev) { const len = AC.sampleRate * 7, ir = AC.createBuffer(2, len, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { last += 0.045 * ((Math.random() * 2 - 1) - last); d[i] = last * 5 * Math.pow(1 - i / len, 2.2); } } const cv = AC.createConvolver(); cv.buffer = ir; bigRev = AC.createGain(); bigRev.connect(cv); const o = AC.createGain(); o.gain.value = 1.2; cv.connect(o); o.connect(master); }
+  if (!bigRev) { const ir = irBig(); const cv = AC.createConvolver(); cv.buffer = ir; bigRev = AC.createGain(); bigRev.connect(cv); const o = AC.createGain(); o.gain.value = 1.2; cv.connect(o); o.connect(master); }
   const t = AC.currentTime;
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 260; g.gain.setValueAtTime(0.7 * k, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); s.connect(f); f.connect(g); g.connect(bigRev); s.start(t, Math.random() * 2); s.stop(t + 1.7);
   const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.4); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.6 * k, t + 0.03); og.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); o.connect(og); og.connect(bigRev); o.start(t); o.stop(t + 1.6);
@@ -654,8 +664,7 @@ let PACK_LOOK = null;   // and draw its own missiles: arrows instead of musket b
 let hallIn = null;
 function hall() { // a soft 4-second hall for the instruments: strings ring on, bells hang in the air
   if (hallIn || !AC) return hallIn;
-  const sr = AC.sampleRate, n = Math.floor(sr * 4.2), ir = AC.createBuffer(2, n, sr);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += 0.35 * ((Math.random() * 2 - 1) - lp); d[i] = lp * 2.2 * Math.pow(1 - i / n, 3) * Math.min(1, i / (sr * 0.012)); } }
+  const ir = irHall();
   const cv = AC.createConvolver(); cv.buffer = ir; hallIn = AC.createGain(); const rg = AC.createGain(); rg.gain.value = 0.6; hallIn.connect(cv); cv.connect(rg); rg.connect(master); return hallIn;
 }
 const HALL_S = {}; function sendOut(g, wet) { g.connect(master); if (wet) { const h = hall(); if (h) { const k = Math.round(wet * 20); let s = HALL_S[k]; if (!s) { s = HALL_S[k] = AC.createGain(); s.gain.value = k / 20; s.connect(h); } g.connect(s); } } }   // the hall sends are shared, so no node is left behind per note
@@ -750,7 +759,7 @@ const SND = {
 };
 function snd(name, x, gap) {
   const fn = (PACK_SND && PACK_SND[name]) || SND[name];
-  if (!AC || muted || !fn) return;
+  if (!AUD_OK || !AC || muted || !fn) return;
   if (G && G.cut && name.slice(0, 3) !== 'cut') return; // the cutscene silences everything but its own sounds
   const now = performance.now(), g = gap == null ? 70 : gap;
   if (lastS[name] && now - lastS[name] < g) return;
@@ -760,6 +769,37 @@ function snd(name, x, gap) {
 }
 function toggleMute() { muted = !muted; const mb = document.getElementById('muteBtn'); if (mb) { mb.classList.toggle('off', muted); mb.querySelector('.xx').toggleAttribute('hidden', !muted); mb.querySelector('.wv').toggleAttribute('hidden', muted); } if (master) master.gain.value = muted ? 0 : 0.7; if (G && G.started) addText(P.x, 62, muted ? 'Sound off' : 'Sound on', K.bone); }
 addEventListener('pointerdown', audioInit); addEventListener('keydown', audioInit);
+
+/* ---------- preparing the sounds while the intro plays ---------- */
+// Every sound is still made the same way when it plays; what is prepared here is the slow part behind it: the long noise and reverb buffers
+// and the plucked-string notes of the active pack (koto, harp, lyre). They are worked out a little at a time, between frames, while the
+// Dutchman Studios intro and the harbour menu are on screen, so the first dawn, the first explosion and so on never stall a frame.
+// To find exactly which notes a pack uses, its sounds are played once into a muted offline context that is never rendered.
+const AUD_PRE = { q: [], on: false, done: {} };
+function audioDry(fn) {   // run fn with every sound routed into a throw-away offline context: nothing is heard, nothing touches the real audio graph
+  const sv = { AC, master, hallIn, revIn, REV, bigRev, ambG, ambF, humG, windG, windF, fireG }, hs = Object.assign({}, HALL_S);
+  for (const k in HALL_S) delete HALL_S[k];
+  let off; try { off = new OfflineAudioContext(2, 128, sv.AC.sampleRate); } catch (e) { return; }
+  AC = off; master = off.createGain(); hallIn = null; revIn = off.createGain(); bigRev = null; ambG = ambF = humG = windG = windF = fireG = null;
+  try { fn(); } catch (e) {} finally {
+    ({ AC, master, hallIn, revIn, REV, bigRev, ambG, ambF, humG, windG, windF, fireG } = sv);
+    for (const k in HALL_S) delete HALL_S[k]; Object.assign(HALL_S, hs);
+  }
+}
+function audioPreload(pk) {
+  try { if (!AC) AC = acNew(); } catch (e) { return; }
+  const Q = AUD_PRE.q, key = pk || 'base';
+  if (!AUD_PRE.done.buf) { AUD_PRE.done.buf = 1; Q.push(() => { noiseBuf = noiseBuf || noiseB(); }, irRev, irHall, irBig); }
+  const tbl = (t, k) => { if (!t || AUD_PRE.done[k]) return; AUD_PRE.done[k] = 1; for (const n of Object.keys(t)) Q.push(() => audioDry(() => { const f = t[n]; for (let r = 0; r < (n === 'amb' || n === 'dawn' || n === 'night' ? 6 : 2); r++) { try { n === 'amb' ? f(r % 2 === 1, r % 3 === 1, r % 3 === 2) : f(0.5); } catch (e) {} } })); };
+  tbl(SND, 'base');
+  if (pk === 'du' && typeof DU_SND !== 'undefined') tbl(DU_SND, 'du');
+  if (pk === 'jp' && typeof JP_SND !== 'undefined') tbl(JP_SND, 'jp');
+  if (pk === 'eg' && typeof EG_SND !== 'undefined') tbl(EG_SND, 'eg');
+  if (pk === 'gr' && typeof GR_SND !== 'undefined') tbl(GR_SND, 'gr');
+  if (!AUD_PRE.on) { AUD_PRE.on = true; const step = () => { const t0 = performance.now(); while (Q.length && performance.now() - t0 < 6) { const f = Q.shift(); try { f(); } catch (e) {} } if (Q.length) setTimeout(step, 16); else AUD_PRE.on = false; }; setTimeout(step, 50); }
+}
+setTimeout(() => audioPreload('du'), 200);
+setTimeout(() => { try { if (typeof fogPrep === 'function' && G) fogPrep(); } catch (e) {} }, 900);   // and the fog sprites   // the intro is on: start with the buffers and the lighthouse's own sounds
 /* ---------- sea life ---------- */
 function spawnLife(kind) {
   const dir = Math.random() < 0.5 ? 1 : -1, x = camX + (dir > 0 ? -140 : VW + 140);
@@ -850,7 +890,7 @@ function nearObj(range = 36) {
 const act = (icon, cost, T, done, extra) => Object.assign({ icon, cost, T, done }, extra);
 // once the Great Light / Aurora lamp burns (every tier), musket boats and nets can be raised straight to level 2 for the two levels' cost together
 function direct2Act(s) {
-  if (s.lvl !== 0 || !G.final || (s.kind !== 'tower' && s.kind !== 'wall')) return null;
+  if (s.lvl !== 0 || s.rub || !G.final || (s.kind !== 'tower' && s.kind !== 'wall')) return null;
   const tab = costTab(s), cost = {}; for (const k in tab[1]) cost[k] = (cost[k] || 0) + tab[1][k]; for (const k in tab[2]) cost[k] = (cost[k] || 0) + tab[2][k];
   return act('up', cost, 3 + 2 * 1.2 + 1.2, () => { s.lvl = 2; s.hp = maxHp(s); s.flash = 0.3; }, { why: lhLvl() < 2 ? 'lh2' : '' });
 }
@@ -950,6 +990,7 @@ function actsFor(o) {
   if (k === 'wheel') { if (!P.carry) a.space = act('up', {}, 0, () => { P.carry = 'wheel'; o.taken = true; splash(o.x, 12); snd('relic'); spark(o.x, 24, 16, K.gold); banner('The steering wheel', 'Bring it to the Flying Dutchman.'); }, { instant: true }); return a; }
   if (k === 'dutch') { if (G.flag && G.melt >= 1) { a.space = act('up', { c: 20, s: 30, r: 12, l: 10, i: 16, b: 12, p: 6, d: 6, v: 8, t: 6 }, 0, () => giveFlagship(o), { instant: true }); return a; } if (P.carry === 'wheel' && G.melt >= 1) a.space = act('up', {}, 0, () => giveFlagship(o), { instant: true }); else a.space = admiralAct(); return a; }
   a.space = upAct(o);
+  if (o.rub && o.lvl === 0) return a;   // rubble offers one thing only: rebuild it to the level it had (its upgrades kept) for half of what it cost
   if (k === 'sal' && o.lvl > 0) a.q = convertAct(o);
   if ((BOATS.includes(k) || WORKERS.includes(k)) && !tutNoHire()) a.e = hireAct(o);
   if (k === 'wall') { a.e = guardAct(o); a.q = lampAct(o); }
@@ -3126,19 +3167,30 @@ function drawSlot(s) {
   outlined((s.t1 ? T1_NAMES : NAMES)[s.kind] + (s.lvl > 1 && s.kind !== 'lh' ? ' ' + s.lvl : ''), s.x, waterY + (s.kind === 'lh' ? 24 : 36), s.lvl ? K.bone : K.muted);
   ctx.globalAlpha = 1;
 }
-// the ruin of a destroyed building, drawn live every frame by the active skin pack (so night, the lantern and the light of the lighthouse fall on it like on any building):
-// the stump of the building still stands, broken off with a jagged top; the upper part has broken off and leans over into the water, half sunk; all of it charred, with planks and stones bobbing around
-const RUB_CV = document.createElement('canvas');
+// the ruin of a destroyed building, drawn by the active skin pack: the stump of the building still stands, broken off on a slant; the upper part has broken off and leans over into the water, half sunk; all of it charred.
+// It is painted once into its own picture and only painted again when the light on it changes a step (dusk, dawn, the lantern sailing by) — not every frame
+const RUB_C = new Map();
 function drawRubble(s) {
-  const r = s.rub, x = s.x, W = 175, TOP = 200, BOT = 50;
+  const x = s.x, W = 160, TOP = 190, BOT = 50;
   if (x + W < camX - 30 || x - W > camX + VW + 30) return;
-  const m = ctx.getTransform(), R = Math.min(3, Math.max(0.5, Math.hypot(m.a, m.b))), c = RUB_CV, cw = Math.ceil(W * 2 * R), chh = Math.ceil((TOP + BOT) * R);
+  const m = ctx.getTransform(), R = Math.min(3, Math.max(0.5, Math.hypot(m.a, m.b))), r = s.rub;
+  const L0 = G.started ? light() : 1, lit = 1 - L0 < 0.03 ? 0 : lightBox(x - 30, x + 30), lq = Math.round((L0 + (1 - L0) * lit) * 14) / 14;
+  const pk = typeof GR !== 'undefined' && GR ? 'gr' : typeof EG !== 'undefined' && EG ? 'eg' : typeof JP !== 'undefined' && JP ? 'jp' : typeof SK !== 'undefined' && SK ? 'sk' : typeof DU !== 'undefined' && DU ? 'du' : 'o';
+  const key = pk + G.tier + (G.t3 ? 3 : 0) + (s.t1 ? 't' : '') + r.lvl + (s.spec || '') + (s.spec2 || '') + '|' + R.toFixed(2) + '|' + lq;
+  let e = RUB_C.get(s);
+  if (!e) { if (RUB_C.size >= 14) RUB_C.delete(RUB_C.keys().next().value); e = { c: document.createElement('canvas'), key: '' }; RUB_C.set(s, e); }
+  if (e.key !== key) { e.key = key; rubPaint(s, e.c, R, W, TOP, BOT, lq); }
+  ctx.drawImage(e.c, x - W, waterY - TOP, W * 2, TOP + BOT);
+}
+function rubPaint(s, c, R, W, TOP, BOT, lq) {
+  const r = s.rub, x = s.x, cw = Math.ceil(W * 2 * R), chh = Math.ceil((TOP + BOT) * R);
   if (c.width !== cw || c.height !== chh) { c.width = cw; c.height = chh; }
   const x2 = c.getContext('2d'); x2.setTransform(1, 0, 0, 1, 0, 0); x2.clearRect(0, 0, cw, chh);
   const sd = slots.indexOf(s) * 7.3, h = sh(Object.assign({}, s, { lvl: r.lvl })) || 60, cut = Math.min(TOP - 20, h * 0.5 + 6), side = hsh(sd + 0.4) < 0.5 ? -1 : 1, wy0 = waterY;
   const jag = []; for (let i = 0; i <= 28; i++) { const px = x - W + i * W / 14, f = Math.max(0, Math.min(1, 0.5 - side * (px - x) / 60)); jag.push([px, wy0 - cut * (0.35 + 0.65 * f) * (0.85 + 0.15 * hsh(sd + i * 1.7)) - (i % 2 ? 0 : 3)]); }   // broken off on a slant: higher on the side away from where the top fell
   const keep = ctx, sv = { lvl: s.lvl, tm: s.tm, hp: s.hp, flash: s.flash, order: s.order, lamp: s.lamp, hired: s.hired, ready: s.ready, guards: s.guards, gready: s.gready, stock: s.stock, boats: s.boats };
   s.lvl = r.lvl; s.tm = 0; s.hp = 1e9; s.flash = 0; s.order = null; s.lamp = false; s.hired = 0; s.ready = 0; s.guards = 0; s.gready = 0; s.stock = {}; if (s.boats) s.boats = [];
+  const lf = light; light = () => lq;   // drawn in the light it stands in right now (night, the lantern, the lighthouse)
   ctx = x2; const tk = time; time = 40 + hsh(sd) * 50;   // a ruin stands still: no turning sails, no waving flags
   try {
     const base = () => { x2.setTransform(R, 0, 0, R, W * R, TOP * R); x2.translate(-x, -wy0); };
@@ -3149,12 +3201,8 @@ function drawRubble(s) {
     x2.translate(x + side * (14 + cut * 0.25), wy0 + sink); x2.rotate(tilt); x2.translate(-x, -(wy0 - cut));
     x2.beginPath(); x2.moveTo(x - W, wy0 - TOP - 300); for (const [px, py] of jag) x2.lineTo(px, py); x2.lineTo(x + W, wy0 - TOP - 300); x2.closePath(); x2.clip();
     drawSlot0(s); x2.restore();
-  } catch (e) {} finally { ctx = keep; time = tk; Object.assign(s, sv); }
+  } catch (e) {} finally { ctx = keep; time = tk; light = lf; Object.assign(s, sv); }
   x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-atop'; x2.fillStyle = 'rgba(30,22,16,0.55)'; x2.fillRect(0, 0, cw, chh); x2.globalCompositeOperation = 'source-over';   // charred
-  ctx.drawImage(c, x - W, wy0 - TOP, W * 2, TOP + BOT);
-  for (let i = 0; i < 10; i++) { const px = x + (hsh(sd + i * 2.3) - 0.5) * 90, py = waterY + wave(px) + 1 - hsh(sd + i * 3.1) * 3 + Math.sin(time * 1.3 + i) * 0.6, a = (hsh(sd + i * 4.7) - 0.5) * 2.4 + Math.sin(time * 0.9 + i * 2) * 0.05;   // planks and stones in the water, bobbing
-    ctx.save(); ctx.translate(px, py); ctx.rotate(a); if (i % 3) { ctx.fillStyle = mix('#5a4030', '#000', 0.35); ctx.fillRect(-7, -1.2, 14, 2.4); } else { ctx.fillStyle = mix('#7a756c', '#000', 0.35); ctx.beginPath(); ctx.ellipse(0, 0, 3.2, 2.2, 0, 0, 7); ctx.fill(); } ctx.restore(); }
-  const u = (time * 0.25 + hsh(sd)) % 1; ctx.fillStyle = `rgba(70,66,62,${0.14 * (1 - u)})`; ctx.beginPath(); ctx.arc(x + u * 6, waterY - cut * 0.7 - u * 28, 2 + u * 5, 0, 7); ctx.fill();   // a last thread of smoke
 }
 function drawSlot0(s) {
   const x = s.x, k = s.kind, h = sh(s);
@@ -4484,9 +4532,12 @@ function fogSprite(col) {
 }
 let FOGD = null, FOGN = null, FOGT = 0, FOGM = null; const FOG_ST = 16;
 const FOGL = [{ par: 0.22, dy: -34, sc: 2.2, n: 4, al: 0.55, sp: 3 }, { par: 0.55, dy: -10, sc: 1.7, n: 5, al: 0.6, sp: 6 }, { par: 1.0, dy: 6, sc: 1.35, n: 6, al: 0.62, sp: 11 }];
+function fogPrep() { // the fog sprites (also made ahead, while the intro plays)
+  if (!FOGD || FOGT !== G.tier) { FOGT = G.tier; FOGD = fogSprite(K.fog); FOGN = fogSprite(mix(K.fog, K['sky-n-bot'], 0.72)); FOGM = [FOGN]; for (let i = 1; i < FOG_ST; i++) FOGM.push(fogSprite(mix(mix(K.fog, K['sky-n-bot'], 0.72), K.fog, i / FOG_ST))); FOGM.push(FOGD); }   // FOGM: the same sprite in 16 colours between night and day, so dusk draws one sprite per patch instead of two
+}
 function drawFog(L) {
   const a0 = 0.1 + G.fogA * 0.9; if (G.fogA < 0.01 && L > 0.9 && false) return;
-  if (!FOGD || FOGT !== G.tier) { FOGT = G.tier; FOGD = fogSprite(K.fog); FOGN = fogSprite(mix(K.fog, K['sky-n-bot'], 0.72)); FOGM = [FOGN]; for (let i = 1; i < FOG_ST; i++) FOGM.push(fogSprite(mix(mix(K.fog, K['sky-n-bot'], 0.72), K.fog, i / FOG_ST))); FOGM.push(FOGD); }   // FOGM: the same sprite in 16 colours between night and day, so dusk draws one sprite per patch instead of two
+  fogPrep();
   const hc = mix(mix(K.fog, K['sky-n-bot'], 0.72), K.fog, L);
   let hz = null; if (G.fogA > 0.004) { hz = ctx.createLinearGradient(0, waterY - 120, 0, waterY + 110);
   hz.addColorStop(0, rgba(hc, 0)); hz.addColorStop(0.5, rgba(hc, 0.42 * G.fogA)); hz.addColorStop(1, rgba(hc, 0.12 * G.fogA)); }
@@ -5980,28 +6031,29 @@ function duFlag0(x, y, w, h, ph) { // the Dutch tricolour: red, white, blue
   for (let k = 0; k < 3; k++) { ctx.fillStyle = [DUC.red, '#f4f2ea', DUC.blue][k]; ctx.beginPath(); ctx.moveTo(x, y + k * hh); for (let i = 1; i <= 4; i++) ctx.lineTo(x + w * i / 4, y + k * hh + f(i)); for (let i = 4; i >= 0; i--) ctx.lineTo(x + w * i / 4, y + (k + 1) * hh + f(i)); ctx.closePath(); ctx.fill(); }
 }
 function duMan(x, y, o, d, flash) { // a little Dutch figure: o.hat 'hoed' | 'pet' | 'muts' | 'helm' | 'bare'; d = facing; flash = muzzle flash
+  const duLm = o.lit ? 1 : Math.round(duL() * 32) / 32, duD = duLm > 0.995 ? (c => c) : (c => duC(c, duLm));   // the figure is dimmed at night like the boat it stands on (and brighter near a light)
   const coat = o.coat || '#2e4a7a', skin = o.skin || '#d2a98a';
-  ctx.fillStyle = coat; ctx.fillRect(x - 2.6, y - 9, 5.2, 9);
-  if (o.sash) { ctx.strokeStyle = DUC.orange; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 3); ctx.stroke(); }
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
+  ctx.fillStyle = duD(coat); ctx.fillRect(x - 2.6, y - 9, 5.2, 9);
+  if (o.sash) { ctx.strokeStyle = duD(DUC.orange); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 3); ctx.stroke(); }
+  ctx.fillStyle = duD(skin); ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
   const h = o.hat || 'pet', hc = o.hc || '#1a1a20';
-  if (h === 'hoed') { ctx.fillStyle = hc; ctx.fillRect(x - 5.2, y - 14.4, 10.4, 1.6); ctx.fillRect(x - 3, y - 18.4, 6, 4.2); ctx.strokeStyle = DUC.orange; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3, y - 18.2); ctx.lineTo(x - 5.4, y - 21); ctx.stroke(); }
-  else if (h === 'pet') { ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.4, y - 13.4, 7, 1.2); ctx.fillRect(x + (d >= 0 ? 1 : -4.6), y - 13, 3.6, 1); }
-  else if (h === 'muts') { ctx.fillStyle = '#efe9da'; ctx.beginPath(); ctx.arc(x, y - 13, 3.3, Math.PI * 0.9, Math.PI * 0.1 + Math.PI); ctx.fill(); ctx.fillRect(x - 3.4, y - 13.4, 6.8, 2.4); }
-  else if (h === 'helm') { ctx.fillStyle = '#6a7078'; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.4, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 5, y - 13.4, 10, 1.2); ctx.fillRect(x - 0.6, y - 17.6, 1.2, 2); }
-  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); duFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
+  if (h === 'hoed') { ctx.fillStyle = duD(hc); ctx.fillRect(x - 5.2, y - 14.4, 10.4, 1.6); ctx.fillRect(x - 3, y - 18.4, 6, 4.2); ctx.strokeStyle = duD(DUC.orange); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3, y - 18.2); ctx.lineTo(x - 5.4, y - 21); ctx.stroke(); }
+  else if (h === 'pet') { ctx.fillStyle = duD(hc); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.4, y - 13.4, 7, 1.2); ctx.fillRect(x + (d >= 0 ? 1 : -4.6), y - 13, 3.6, 1); }
+  else if (h === 'muts') { ctx.fillStyle = duD('#efe9da'); ctx.beginPath(); ctx.arc(x, y - 13, 3.3, Math.PI * 0.9, Math.PI * 0.1 + Math.PI); ctx.fill(); ctx.fillRect(x - 3.4, y - 13.4, 6.8, 2.4); }
+  else if (h === 'helm') { ctx.fillStyle = duD('#6a7078'); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.4, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 5, y - 13.4, 10, 1.2); ctx.fillRect(x - 0.6, y - 17.6, 1.2, 2); }
+  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = duD('#14161a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); duFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
   if (o.musket) { // a proper musket: wooden stock, lock with hammer, plain steel barrel and a front sight, a hand on the fore-end
     const L = o.len || 13, bx = x - d * 4.6, by = y - 3.8, mx = x + d * 3.2, my = y - 6.4, tx = x + d * L, ty = y - 6.4 - (L - 3.2) * 0.2;
-    ctx.lineCap = 'butt'; ctx.strokeStyle = '#7a4e2a'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.stroke(); ctx.strokeStyle = '#4a2c16'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(bx, by + 1.2); ctx.lineTo(mx, my + 1.1); ctx.stroke();
-    ctx.strokeStyle = '#6a7076'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke(); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(mx, my + 0.9); ctx.lineTo(tx, ty + 0.9); ctx.stroke();
-    ctx.fillStyle = '#2a2e34'; for (const u of [0.5]) ctx.fillRect(mx + (tx - mx) * u - 0.6, my + (ty - my) * u - 1.1, 1.2, 2.2);
-    ctx.fillStyle = '#2a2e34'; ctx.fillRect(mx - d * 3.2 - 0.6, my - 2.6, 1.2, 2.2);
-    ctx.fillStyle = '#2a2e34'; ctx.fillRect(tx - 0.4, ty - 2.4, 0.9, 1.4);
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x + d * 5.2, y - 6.5 - 0.5, 1.5, 0, 7); ctx.fill(); ctx.lineCap = 'round';
+    ctx.lineCap = 'butt'; ctx.strokeStyle = duD('#7a4e2a'); ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.stroke(); ctx.strokeStyle = duD('#4a2c16'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(bx, by + 1.2); ctx.lineTo(mx, my + 1.1); ctx.stroke();
+    ctx.strokeStyle = duD('#6a7076'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke(); ctx.strokeStyle = duD('#2a2e34'); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(mx, my + 0.9); ctx.lineTo(tx, ty + 0.9); ctx.stroke();
+    ctx.fillStyle = duD('#2a2e34'); for (const u of [0.5]) ctx.fillRect(mx + (tx - mx) * u - 0.6, my + (ty - my) * u - 1.1, 1.2, 2.2);
+    ctx.fillStyle = duD('#2a2e34'); ctx.fillRect(mx - d * 3.2 - 0.6, my - 2.6, 1.2, 2.2);
+    ctx.fillStyle = duD('#2a2e34'); ctx.fillRect(tx - 0.4, ty - 2.4, 0.9, 1.4);
+    ctx.fillStyle = duD(skin); ctx.beginPath(); ctx.arc(x + d * 5.2, y - 6.5 - 0.5, 1.5, 0, 7); ctx.fill(); ctx.lineCap = 'round';
     if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8); ctx.beginPath(); ctx.arc(tx + d * 3, ty, 3.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
-  if (o.pipe) { ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x + d * 2.6, y - 11.4, d * 3, 1); ctx.fillRect(x + d * 5.4, y - 12.6, 1.6, 2.2); }
-  if (o.gun) { ctx.strokeStyle = '#1d1a18'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - d * 3, y - 5); ctx.lineTo(x + d * (o.len || 13), y - 7.2); ctx.stroke(); ctx.strokeStyle = '#7a5a38'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - d * 3.6, y - 4.8); ctx.lineTo(x + d * 2, y - 5.8); ctx.stroke();
+  if (o.pipe) { ctx.fillStyle = duD('#3a2a1a'); ctx.fillRect(x + d * 2.6, y - 11.4, d * 3, 1); ctx.fillRect(x + d * 5.4, y - 12.6, 1.6, 2.2); }
+  if (o.gun) { ctx.strokeStyle = duD('#1d1a18'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - d * 3, y - 5); ctx.lineTo(x + d * (o.len || 13), y - 7.2); ctx.stroke(); ctx.strokeStyle = duD('#7a5a38'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - d * 3.6, y - 4.8); ctx.lineTo(x + d * 2, y - 5.8); ctx.stroke();
     if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8); ctx.beginPath(); ctx.arc(x + d * ((o.len || 13) + 3), y - 7.2, 3.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
 }
 function duHull(c, hw, h, o) { // a round-bilged Dutch hull. o.stern/o.bow lift the ends, o.col / o.colD colours, o.stripe a painted band
@@ -6212,7 +6264,7 @@ function duTower(L, X, LV) {
   ctx.strokeStyle = duC('#14161a', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - gw, g - 98 - T); ctx.lineTo(x + gw, g - 98 - T); for (let i = -gw; i <= gw; i += 5) { ctx.moveTo(x + i, g - 98 - T); ctx.lineTo(x + i, g - 92 - T); } ctx.stroke();
   const lw = 8 + (lv - 1) * 2, lamp = mix('#5a5a52', '#ffe49a', 0.35 + (1 - L) * 0.65);
   duR(x - lw, g - 106 - T, lw * 2, 14, lamp); ctx.fillStyle = '#1a1612'; ctx.fillRect(x - 0.7, g - 106 - T, 1.4, 14); ctx.fillRect(x - lw, g - 100 - T, lw * 2, 1.2); ctx.fillRect(x - lw, g - 106 - T, 1.2, 14); ctx.fillRect(x + lw - 1.2, g - 106 - T, 1.2, 14);
-  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, g - 99 - T, 2, x, g - 99 - T, 38); gl.addColorStop(0, 'rgba(255,210,120,' + (0.55 * (1 - L)) + ')'); gl.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 38, g - 137 - T, 76, 76); ctx.restore(); }
+  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * (1 - L); ctx.drawImage(glowImg('rgba(255,210,120,1)', 'rgba(255,210,120,0)', 2 / 38), x - 38, g - 137 - T, 76, 76); ctx.restore(); }
   if (lv >= 3) { ctx.fillStyle = '#fff6d0'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, g - 99 - T, 4.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   ctx.fillStyle = duC(old ? '#2a2c30' : texel ? '#2f5f9a' : '#4f8a78', L); ctx.beginPath(); ctx.moveTo(x - lw - 3, g - 106 - T); ctx.quadraticCurveTo(x - lw, g - 116 - T, x, g - 119 - T); ctx.quadraticCurveTo(x + lw, g - 116 - T, x + lw + 3, g - 106 - T); ctx.closePath(); ctx.fill();
   ctx.fillStyle = duC('#cfae4a', L); ctx.fillRect(x - 0.7, g - 126 - T, 1.4, 8); ctx.beginPath(); ctx.moveTo(x - 4, g - 124 - T); ctx.lineTo(x + 4, g - 125.4 - T); ctx.lineTo(x + 2, g - 122.4 - T); ctx.closePath(); ctx.fill(); // a weathervane
@@ -6237,7 +6289,7 @@ const duHalf = s => duBw(s) / 2 + 5 + Math.max(1, s.lvl) * 6;
 function duProp(v, px, y, dir, L, sz) { // one prop standing on the boardwalk: 0 lantern post, 1 drying net, 2 crates, 3 barrel + bollard
   const wood = duC('#4a3a28', L);
   if (v === 0) { ctx.fillStyle = duC('#2a2622', L); ctx.fillRect(px - 0.8, y - 15, 1.6, 15); ctx.strokeStyle = duC('#2a2622', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, y - 15); ctx.lineTo(px + dir * 4, y - 15); ctx.stroke(); duR(px + dir * 4 - 2.4, y - 14, 4.8, 6, duLit()); duR(px + dir * 4 - 3, y - 14.8, 6, 1.2, duC('#2a2622', L));
-    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(px + dir * 4, y - 11, 1, px + dir * 4, y - 11, 22); gl.addColorStop(0, `rgba(255,200,110,${0.08 * (1 - L)})`); gl.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = gl; ctx.fillRect(px + dir * 4 - 22, y - 33, 44, 44); ctx.restore(); } }
+    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.08 * (1 - L); ctx.drawImage(glowImg('rgba(255,200,110,1)', 'rgba(255,200,110,0)', 1 / 22), px + dir * 4 - 22, y - 11 - 22, 44, 44); ctx.restore(); } }
   else if (v === 1) { const w = Math.min(12, sz); ctx.strokeStyle = wood; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px - w / 2, y); ctx.lineTo(px - w / 2, y - 17); ctx.moveTo(px + w / 2, y); ctx.lineTo(px + w / 2, y - 17); ctx.moveTo(px - w / 2 - 1, y - 16); ctx.lineTo(px + w / 2 + 1, y - 16); ctx.stroke();
     ctx.strokeStyle = duC('#8a9a8a', L); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - w / 2, y - 16); ctx.quadraticCurveTo(px, y - 5, px + w / 2, y - 16); for (let i = 1; i < 4; i++) { ctx.moveTo(px - w / 2 + i * w / 4, y - 16); ctx.lineTo(px - w / 2 + i * w / 4 + 0.6, y - 9 - Math.sin(i * 2) * 1.5); } ctx.stroke();
     ctx.fillStyle = duC('#cfd6d8', L); for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(px - 2 + i * 4, y - 13 + Math.sin(time * 1.5 + i) * 0.4, 0.9, 2.6, 0, 0, 7); ctx.fill(); } }
@@ -6447,7 +6499,7 @@ function duNetExtras(s, x, g, h, w, lv, L) {   // what the fence carries: lanter
   for (let i = 0; i < (s.gm || 0); i++) {   // the net harpooners: two stand on the fence top at its ends, the next two on the platforms
     const pf = i >= 2, px = pf ? x + (i === 2 ? out : -out) * (w / 2 + 22) : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, py = pf ? g - h + 3 : g - h - 3, dir = px > x ? 1 : -1;
     if (!pf) duR(px - 6, py, 12, 3, duC('#3a2c20', L));
-    duMan(px, py, { coat: duC('#a83a2a', L), skin: duC('#d2a98a', L), hc: duC('#1a1a20', L), hat: i % 2 ? 'pet' : 'hoed' }, dir);
+    duMan(px, py, { coat: '#a83a2a', skin: '#d2a98a', hc: '#1a1a20', hat: i % 2 ? 'pet' : 'hoed' }, dir);
     const p = s.thr > 0 && (s.gi || 0) === i ? Math.sin(Math.min(1, s.thr / 0.25) * Math.PI) : 0;
     ctx.strokeStyle = duC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
     if (p > 0.02) { const hx = px + dir * 3, hy = py - 6, ex = hx + dir * (8 + 26 * p), ey = hy + 6 + 24 * p; ctx.moveTo(hx - dir * 3, hy - 6 * (1 - p)); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = duC('#9aa4aa', L); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 3, ey - 5); ctx.lineTo(ex + dir * 2, ey - 4); ctx.closePath(); ctx.fill(); }
@@ -6517,7 +6569,7 @@ function duBoat(s) {
     ctx.globalAlpha = 1; duR(-6, -nestH - 1, 12, 3, duC('#3a2c20', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); duFlag(fx, -26, 10, 6, 0); }   // one flag for the barge: on a stick at the stern
-  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#2e3e58', fur: '#8a6a4a', skin: '#d2a98a', cap: '#5a4630', belt: DUC.orange }) : duMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));   // in the frozen sea: harpoon throwers in pea coats and fur caps
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: duC('#2e3e58', duL()), fur: duC('#8a6a4a', duL()), skin: duC('#d2a98a', duL()), cap: duC('#5a4630', duL()), belt: DUC.orange }) : duMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#2e4a7a' }, md, s.aim && (s.fl || 0));   // in the frozen sea: harpoon throwers in pea coats and fur caps
   if (s.tm >= 1) gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = duC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); duR(-12, -ph, 24, 3, duC('#3a2c20', L));
@@ -6611,7 +6663,7 @@ const duFlagship = t => duSmall(t.x, t.face >= 0 ? 1 : -1, 'tadm', { manned: tru
 
 /* ---------- enemies: the drowned of the Zuiderzee and the ghost fleet of the Republic ---------- */
 function duEyes(c, x, y, P, n) { c.fillStyle = P.glow; c.globalAlpha = 0.9; for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x + i * 3, y, 1, 0, 7); c.fill(); } c.globalAlpha = 1; }
-function duGhostMan(c, x, y, P, e, o) { duMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat }, o), 1, o.flash || 0); duEyes(c, x - 0.8, y - 12.8, P, 2); }
+function duGhostMan(c, x, y, P, e, o) { duMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat, lit: true }, o), 1, o.flash || 0); duEyes(c, x - 0.8, y - 12.8, P, 2); }
 function duEBoat(c, e, P, hw, h, o) { c.save(); c.globalAlpha = 0.28; c.fillStyle = P.glow; c.beginPath(); c.ellipse(0, 3, hw * 1.05, 3.4, 0, 0, 7); c.fill(); c.restore(); duHull(c, hw, h, Object.assign({ col: P.hull, colD: P.hullD, stripe: P.trim }, o)); }
 function duOar(c, x, y, P, ph, len) { c.strokeStyle = P.trim; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3 + Math.sin(ph) * 3, y + (len || 9)); c.stroke(); }
 function duSquare(c, x, yb, w, h, P, a) { c.save(); c.globalAlpha = a == null ? 0.85 : a; c.fillStyle = P.sail; c.beginPath(); c.moveTo(x - w / 2, yb); c.lineTo(x - w / 2 + 1, yb - h); c.lineTo(x + w / 2 - 1, yb - h); c.lineTo(x + w / 2, yb); for (let i = 5; i >= 0; i--) c.lineTo(x - w / 2 + (i + 0.5) * w / 6, yb + (i % 2 ? -2.6 : 1.2)); c.closePath(); c.fill(); c.fillStyle = P.sailD; c.fillRect(x - w / 2, yb - h, w, 1.6); c.restore(); }
@@ -6626,7 +6678,7 @@ const DUS = {
   cabin: (c, e, P) => { const ph = time * 7 + duSd(e); duEBoat(c, e, P, 9, 5); duOar(c, 1, -5, P, ph, 7); duGhostMan(c, -1, -4, P, e, { hat: 'muts' }); },
   cutlass: (c, e, P) => { duEBoat(c, e, P, 13, 6.5); duGhostMan(c, -2, -5.4, P, e, { hat: 'hoed' }); c.strokeStyle = '#d0d4d8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(1, -9); c.lineTo(e.lunge > 0 ? 15 : 9, e.lunge > 0 ? -9 : -20); c.stroke(); },
   musket: (c, e, P) => { const f = (e.fireT || 0) > 0.05; duEBoat(c, e, P, 13, 6.5); duGhostMan(c, -2, -5.4, P, e, { hat: 'helm', gun: true, len: 14, flash: f ? e.fireT : 0 }); },
-  surgeon: (c, e, P) => { duEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); duMan(-2, -6, { coat: '#1a1a20', skin: P.skin, hat: 'hoed', hc: '#14141a' }, 1, 0); c.fillStyle = '#e8e4d8'; c.fillRect(-4, -8, 4.4, 4.6); c.fillStyle = '#7a5a38'; c.fillRect(2.6, -7, 4, 3.4); duEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.fillRect(6, -15, 1.6, 5); c.fillRect(4.8, -13.4, 4, 1.6); c.globalAlpha = 1; c.restore(); }, // the chirurgijn with his bag and a healing lantern
+  surgeon: (c, e, P) => { duEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); duMan(-2, -6, { lit: true, coat: '#1a1a20', skin: P.skin, hat: 'hoed', hc: '#14141a' }, 1, 0); c.fillStyle = '#e8e4d8'; c.fillRect(-4, -8, 4.4, 4.6); c.fillStyle = '#7a5a38'; c.fillRect(2.6, -7, 4, 3.4); duEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.fillRect(6, -15, 1.6, 5); c.fillRect(4.8, -13.4, 4, 1.6); c.globalAlpha = 1; c.restore(); }, // the chirurgijn with his bag and a healing lantern
   longboat: (c, e, P, t) => { const hw = t.half - 2, ph = time * 3.4 + duSd(e); duEBoat(c, e, P, hw, 9, { bow: 1.4 });
     for (let i = 0; i < 4; i++) { const px = -hw * 0.62 + i * hw * 0.34; duOar(c, px, -8, P, ph + i * 0.2, 12); duGhostMan(c, px, -8, P, e, { hat: i % 2 ? 'pet' : 'muts' }); }
     duGhostMan(c, hw * 0.84, -9, P, e, { hat: 'helm' }); c.strokeStyle = P.metal; c.lineWidth = 1.4; c.beginPath(); c.moveTo(hw * 0.84 + 3, -14); c.lineTo(hw * 0.84 + 11, -22); c.stroke(); },
@@ -7064,34 +7116,35 @@ function jpFlag0(x, y, w, h, ph) { // a small nobori-style banner: white cloth w
   ctx.fillStyle = JPC.red; ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.5 + f(2) * 0.8, Math.min(w, h * 1.8) * 0.26, 0, 7); ctx.fill(); ctx.restore();
 }
 function jpMan(x, y, o, d, flash) { // a little Japanese figure: o.hat 'hoed' (conical straw kasa) | 'pet' (eboshi cap) | 'muts' (hachimaki headband + topknot) | 'helm' (kabuto helmet) | 'bare'; d = facing; flash = muzzle flash
+  const jpLm = o.lit ? 1 : Math.round(jpL() * 32) / 32, jpD = jpLm > 0.995 ? (c => c) : (c => jpC(c, jpLm));   // the figure is dimmed at night like the boat it stands on (and brighter near a light)
   const coat = o.coat || '#3b4a5c', skin = o.skin || '#d2a98a';
-  ctx.fillStyle = coat; ctx.fillRect(x - 2.6, y - 9, 5.2, 9);
-  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x - 2.6, y - 9, 1.2, 9); ctx.fillStyle = coat; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.lineTo(x, y - 6.2); ctx.lineTo(x + 2.6, y - 9); ctx.lineTo(x + 0.7, y - 9); ctx.lineTo(x, y - 7.6); ctx.lineTo(x - 0.7, y - 9); ctx.closePath(); ctx.fill();   // the crossed collar of a kimono
-  ctx.fillStyle = o.obi || '#e6dcc2'; ctx.fillRect(x - 2.7, y - 4.6, 5.4, 1.5);   // the obi
-  if (o.sash) { ctx.strokeStyle = JPC.red; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 3); ctx.stroke(); }
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
+  ctx.fillStyle = jpD(coat); ctx.fillRect(x - 2.6, y - 9, 5.2, 9);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x - 2.6, y - 9, 1.2, 9); ctx.fillStyle = jpD(coat); ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.lineTo(x, y - 6.2); ctx.lineTo(x + 2.6, y - 9); ctx.lineTo(x + 0.7, y - 9); ctx.lineTo(x, y - 7.6); ctx.lineTo(x - 0.7, y - 9); ctx.closePath(); ctx.fill();   // the crossed collar of a kimono
+  ctx.fillStyle = jpD(o.obi || '#e6dcc2'); ctx.fillRect(x - 2.7, y - 4.6, 5.4, 1.5);   // the obi
+  if (o.sash) { ctx.strokeStyle = jpD(JPC.red); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 3); ctx.stroke(); }
+  ctx.fillStyle = jpD(skin); ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
   const h = o.hat || 'pet', hc = o.hc || '#1a1a20';
-  if (h === 'hoed') { ctx.fillStyle = '#c9ae6a'; ctx.beginPath(); ctx.moveTo(x - 6.4, y - 13.2); ctx.lineTo(x, y - 19.6); ctx.lineTo(x + 6.4, y - 13.2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#8a7240'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x - 3.2, y - 16.4); ctx.lineTo(x + 3.2, y - 16.4); ctx.moveTo(x - 4.8, y - 14.8); ctx.lineTo(x + 4.8, y - 14.8); ctx.stroke(); }
-  else if (h === 'pet') { ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.2, y - 13.4, 6.4, 1); ctx.fillRect(x - 1.2, y - 18.6, 2.4, 3); ctx.fillRect(x - d * 3.6 - 0.5, y - 13.2, 1, 3.4); }   // an eboshi: a tall soft cap with a tail
-  else if (h === 'muts') { ctx.fillStyle = '#1c1a1c'; ctx.beginPath(); ctx.arc(x, y - 13.4, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 0.9, y - 18.2, 1.8, 2.6); ctx.fillStyle = '#efe9da'; ctx.fillRect(x - 3.2, y - 13.8, 6.4, 1.5); ctx.fillRect(x - d * 3.4 - 0.6, y - 13.4, 1.2, 3); }   // a topknot and a white hachimaki
-  else if (h === 'mong') { ctx.fillStyle = '#5a5e66'; ctx.beginPath(); ctx.moveTo(x - 3.6, y - 13.2); ctx.lineTo(x - 0.6, y - 18.8); ctx.lineTo(x + 0.6, y - 18.8); ctx.lineTo(x + 3.6, y - 13.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#4a3a2c'; ctx.fillRect(x - 4.2, y - 13.8, 8.4, 2); ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3.8, y - 12); ctx.lineTo(x - 4.4, y - 7.6); ctx.moveTo(x + 3.8, y - 12); ctx.lineTo(x + 4.4, y - 7.6); ctx.stroke(); }   // a Yuan iron cap with a fur rim and braids
-  else if (h === 'shaman') { ctx.fillStyle = '#18141c'; ctx.beginPath(); ctx.moveTo(x - 3.2, y - 13.4); ctx.lineTo(x - 2.4, y - 20.4); ctx.lineTo(x + 2.4, y - 20.4); ctx.lineTo(x + 3.2, y - 13.4); ctx.closePath(); ctx.fill(); ctx.fillStyle = JPC.red; ctx.fillRect(x - 3, y - 16.2, 6, 1.2); }   // a tall dark cap with a red band
-  else if (h === 'helm') { ctx.fillStyle = '#4a4e56'; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.5, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#2c2e34'; ctx.beginPath(); ctx.moveTo(x - 6, y - 10.8); ctx.lineTo(x - 3.4, y - 13.4); ctx.lineTo(x + 3.4, y - 13.4); ctx.lineTo(x + 6, y - 10.8); ctx.lineTo(x + 4.2, y - 10.4); ctx.lineTo(x - 4.2, y - 10.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = JPC.gold; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 16.2); ctx.lineTo(x - 5.4, y - 20.6); ctx.moveTo(x + 2.6, y - 16.2); ctx.lineTo(x + 5.4, y - 20.6); ctx.stroke(); }   // a kabuto with its shikoro neck-guard and crescent horns
-  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); jpFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
+  if (h === 'hoed') { ctx.fillStyle = jpD('#c9ae6a'); ctx.beginPath(); ctx.moveTo(x - 6.4, y - 13.2); ctx.lineTo(x, y - 19.6); ctx.lineTo(x + 6.4, y - 13.2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = jpD('#8a7240'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x - 3.2, y - 16.4); ctx.lineTo(x + 3.2, y - 16.4); ctx.moveTo(x - 4.8, y - 14.8); ctx.lineTo(x + 4.8, y - 14.8); ctx.stroke(); }
+  else if (h === 'pet') { ctx.fillStyle = jpD(hc); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.2, y - 13.4, 6.4, 1); ctx.fillRect(x - 1.2, y - 18.6, 2.4, 3); ctx.fillRect(x - d * 3.6 - 0.5, y - 13.2, 1, 3.4); }   // an eboshi: a tall soft cap with a tail
+  else if (h === 'muts') { ctx.fillStyle = jpD('#1c1a1c'); ctx.beginPath(); ctx.arc(x, y - 13.4, 3.1, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 0.9, y - 18.2, 1.8, 2.6); ctx.fillStyle = jpD('#efe9da'); ctx.fillRect(x - 3.2, y - 13.8, 6.4, 1.5); ctx.fillRect(x - d * 3.4 - 0.6, y - 13.4, 1.2, 3); }   // a topknot and a white hachimaki
+  else if (h === 'mong') { ctx.fillStyle = jpD('#5a5e66'); ctx.beginPath(); ctx.moveTo(x - 3.6, y - 13.2); ctx.lineTo(x - 0.6, y - 18.8); ctx.lineTo(x + 0.6, y - 18.8); ctx.lineTo(x + 3.6, y - 13.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = jpD('#4a3a2c'); ctx.fillRect(x - 4.2, y - 13.8, 8.4, 2); ctx.strokeStyle = jpD('#2a1e14'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3.8, y - 12); ctx.lineTo(x - 4.4, y - 7.6); ctx.moveTo(x + 3.8, y - 12); ctx.lineTo(x + 4.4, y - 7.6); ctx.stroke(); }   // a Yuan iron cap with a fur rim and braids
+  else if (h === 'shaman') { ctx.fillStyle = jpD('#18141c'); ctx.beginPath(); ctx.moveTo(x - 3.2, y - 13.4); ctx.lineTo(x - 2.4, y - 20.4); ctx.lineTo(x + 2.4, y - 20.4); ctx.lineTo(x + 3.2, y - 13.4); ctx.closePath(); ctx.fill(); ctx.fillStyle = jpD(JPC.red); ctx.fillRect(x - 3, y - 16.2, 6, 1.2); }   // a tall dark cap with a red band
+  else if (h === 'helm') { ctx.fillStyle = jpD('#4a4e56'); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.5, Math.PI, 0); ctx.fill(); ctx.fillStyle = jpD('#2c2e34'); ctx.beginPath(); ctx.moveTo(x - 6, y - 10.8); ctx.lineTo(x - 3.4, y - 13.4); ctx.lineTo(x + 3.4, y - 13.4); ctx.lineTo(x + 6, y - 10.8); ctx.lineTo(x + 4.2, y - 10.4); ctx.lineTo(x - 4.2, y - 10.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = jpD(JPC.gold); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 16.2); ctx.lineTo(x - 5.4, y - 20.6); ctx.moveTo(x + 2.6, y - 16.2); ctx.lineTo(x + 5.4, y - 20.6); ctx.stroke(); }   // a kabuto with its shikoro neck-guard and crescent horns
+  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = jpD('#14161a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); jpFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
   if (o.musket) { // a proper musket: wooden stock, lock with hammer, plain steel barrel and a front sight, a hand on the fore-end
     const L = o.len || 13, bx = x - d * 4.6, by = y - 3.8, mx = x + d * 3.2, my = y - 6.4, tx = x + d * L, ty = y - 6.4 - (L - 3.2) * 0.2;
-    ctx.lineCap = 'butt'; ctx.strokeStyle = '#7a4e2a'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.stroke(); ctx.strokeStyle = '#4a2c16'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(bx, by + 1.2); ctx.lineTo(mx, my + 1.1); ctx.stroke();
-    ctx.strokeStyle = '#6a7076'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke(); ctx.strokeStyle = '#2a2e34'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(mx, my + 0.9); ctx.lineTo(tx, ty + 0.9); ctx.stroke();
-    ctx.fillStyle = '#2a2e34'; for (const u of [0.5]) ctx.fillRect(mx + (tx - mx) * u - 0.6, my + (ty - my) * u - 1.1, 1.2, 2.2);
-    ctx.fillStyle = '#2a2e34'; ctx.fillRect(mx - d * 3.2 - 0.6, my - 2.6, 1.2, 2.2);
-    ctx.fillStyle = '#2a2e34'; ctx.fillRect(tx - 0.4, ty - 2.4, 0.9, 1.4);
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x + d * 5.2, y - 6.5 - 0.5, 1.5, 0, 7); ctx.fill(); ctx.lineCap = 'round';
+    ctx.lineCap = 'butt'; ctx.strokeStyle = jpD('#7a4e2a'); ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.stroke(); ctx.strokeStyle = jpD('#4a2c16'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(bx, by + 1.2); ctx.lineTo(mx, my + 1.1); ctx.stroke();
+    ctx.strokeStyle = jpD('#6a7076'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke(); ctx.strokeStyle = jpD('#2a2e34'); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(mx, my + 0.9); ctx.lineTo(tx, ty + 0.9); ctx.stroke();
+    ctx.fillStyle = jpD('#2a2e34'); for (const u of [0.5]) ctx.fillRect(mx + (tx - mx) * u - 0.6, my + (ty - my) * u - 1.1, 1.2, 2.2);
+    ctx.fillStyle = jpD('#2a2e34'); ctx.fillRect(mx - d * 3.2 - 0.6, my - 2.6, 1.2, 2.2);
+    ctx.fillStyle = jpD('#2a2e34'); ctx.fillRect(tx - 0.4, ty - 2.4, 0.9, 1.4);
+    ctx.fillStyle = jpD(skin); ctx.beginPath(); ctx.arc(x + d * 5.2, y - 6.5 - 0.5, 1.5, 0, 7); ctx.fill(); ctx.lineCap = 'round';
     if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8); ctx.beginPath(); ctx.arc(tx + d * 3, ty, 3.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
-  if (o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8; ctx.strokeStyle = '#3a2418'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - 7); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + 7); ctx.stroke(); ctx.strokeStyle = '#d8d0b8'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - 7); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + 7); ctx.stroke();
-    ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt'; }   // a recurved composite bow
-  if (o.pipe) { ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x + d * 2.6, y - 11.4, d * 3, 1); ctx.fillRect(x + d * 5.4, y - 12.6, 1.6, 2.2); }
-  if (o.gun) { ctx.strokeStyle = '#1d1a18'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - d * 3, y - 5); ctx.lineTo(x + d * (o.len || 13), y - 7.2); ctx.stroke(); ctx.strokeStyle = '#7a5a38'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - d * 3.6, y - 4.8); ctx.lineTo(x + d * 2, y - 5.8); ctx.stroke();
+  if (o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8; ctx.strokeStyle = jpD('#3a2418'); ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - 7); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + 7); ctx.stroke(); ctx.strokeStyle = jpD('#d8d0b8'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - 7); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + 7); ctx.stroke();
+    ctx.strokeStyle = jpD('#8a6a44'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = jpD(skin); ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt'; }   // a recurved composite bow
+  if (o.pipe) { ctx.fillStyle = jpD('#3a2a1a'); ctx.fillRect(x + d * 2.6, y - 11.4, d * 3, 1); ctx.fillRect(x + d * 5.4, y - 12.6, 1.6, 2.2); }
+  if (o.gun) { ctx.strokeStyle = jpD('#1d1a18'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - d * 3, y - 5); ctx.lineTo(x + d * (o.len || 13), y - 7.2); ctx.stroke(); ctx.strokeStyle = jpD('#7a5a38'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - d * 3.6, y - 4.8); ctx.lineTo(x + d * 2, y - 5.8); ctx.stroke();
     if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8); ctx.beginPath(); ctx.arc(x + d * ((o.len || 13) + 3), y - 7.2, 3.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
 }
 function jpHull(c, hw, h, o) { // a Japanese wooden hull (wasen / sekibune): sheer lifting to a long upswept stem, a flat transom stern, bare cypress planking and a painted vermilion band. o.col / o.colD tint the wood, o.stripe the band
@@ -7358,7 +7411,7 @@ function jpTower(L, X, LV, asMain) {
   ctx.strokeStyle = lac; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - gw, g - 98 - T); ctx.lineTo(x + gw, g - 98 - T); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); for (let i = -gw; i <= gw; i += 4.6) { ctx.moveTo(x + i, g - 98 - T); ctx.lineTo(x + i, g - 92 - T); } ctx.stroke();
   const lw = 8 + (lv - 1) * 2, lamp = mix('#6a6048', '#ffe49a', 0.3 + (1 - L) * 0.7);   // the lantern room: paper (shoji) panels in a timber lattice, lit from within
   jpR(x - lw, g - 106 - T, lw * 2, 14, lamp); ctx.fillStyle = dwood; ctx.fillRect(x - 0.7, g - 106 - T, 1.4, 14); ctx.fillRect(x - lw, g - 100 - T, lw * 2, 1.2); ctx.fillRect(x - lw, g - 106 - T, 1.4, 14); ctx.fillRect(x + lw - 1.4, g - 106 - T, 1.4, 14); ctx.fillRect(x - lw / 2 - 0.5, g - 106 - T, 1, 14); ctx.fillRect(x + lw / 2 - 0.5, g - 106 - T, 1, 14);
-  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, g - 99 - T, 2, x, g - 99 - T, 38); gl.addColorStop(0, 'rgba(255,210,120,' + (0.55 * (1 - L)) + ')'); gl.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 40, g - 140 - T, 80, 80); ctx.restore(); }
+  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * (1 - L); ctx.drawImage(glowImg('rgba(255,210,120,1)', 'rgba(255,210,120,0)', 2 / 38), x - 38, g - 137 - T, 76, 76); ctx.restore(); }
   if (lv >= 3) { ctx.fillStyle = '#fff6d0'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, g - 99 - T, 4.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   // the irimoya roof: wide eaves swept up at the corners, dark kawara tiles, a ridge with golden ornaments
   { const yt = g - 106 - T, w = lw + 9, pk = g - 119 - T;
@@ -7391,7 +7444,7 @@ const jpHalf = s => jpBw(s) / 2 + 5 + Math.max(1, s.lvl) * 6;
 function jpProp(v, px, y, dir, L, sz) { // one prop standing on the boardwalk: 0 lantern post, 1 drying net, 2 crates, 3 barrel + bollard
   const wood = jpC('#4a3a28', L);
   if (v === 0) { ctx.fillStyle = jpC('#2a2622', L); ctx.fillRect(px - 0.8, y - 15, 1.6, 15); ctx.strokeStyle = jpC('#2a2622', L); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, y - 15); ctx.lineTo(px + dir * 4, y - 15); ctx.stroke(); jpR(px + dir * 4 - 2.4, y - 14, 4.8, 6, jpLit()); jpR(px + dir * 4 - 3, y - 14.8, 6, 1.2, jpC('#2a2622', L));
-    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(px + dir * 4, y - 11, 1, px + dir * 4, y - 11, 22); gl.addColorStop(0, `rgba(255,200,110,${0.08 * (1 - L)})`); gl.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = gl; ctx.fillRect(px + dir * 4 - 22, y - 33, 44, 44); ctx.restore(); } }
+    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.08 * (1 - L); ctx.drawImage(glowImg('rgba(255,200,110,1)', 'rgba(255,200,110,0)', 1 / 22), px + dir * 4 - 22, y - 11 - 22, 44, 44); ctx.restore(); } }
   else if (v === 1) { const w = Math.min(12, sz); ctx.strokeStyle = wood; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px - w / 2, y); ctx.lineTo(px - w / 2, y - 17); ctx.moveTo(px + w / 2, y); ctx.lineTo(px + w / 2, y - 17); ctx.moveTo(px - w / 2 - 1, y - 16); ctx.lineTo(px + w / 2 + 1, y - 16); ctx.stroke();
     ctx.strokeStyle = jpC('#8a9a8a', L); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - w / 2, y - 16); ctx.quadraticCurveTo(px, y - 5, px + w / 2, y - 16); for (let i = 1; i < 4; i++) { ctx.moveTo(px - w / 2 + i * w / 4, y - 16); ctx.lineTo(px - w / 2 + i * w / 4 + 0.6, y - 9 - Math.sin(i * 2) * 1.5); } ctx.stroke();
     ctx.fillStyle = jpC('#cfd6d8', L); for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(px - 2 + i * 4, y - 13 + Math.sin(time * 1.5 + i) * 0.4, 0.9, 2.6, 0, 0, 7); ctx.fill(); } }
@@ -7611,7 +7664,7 @@ function jpNetExtras(s, x, g, h, w, lv, L) {   // what the fence carries: lanter
   for (let i = 0; i < (s.gm || 0); i++) {   // the net harpooners: two stand on the fence top at its ends, the next two on the platforms
     const pf = i >= 2, px = pf ? x + (i === 2 ? out : -out) * (w / 2 + 22) : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, py = pf ? g - h + 3 : g - h - 3, dir = px > x ? 1 : -1;
     if (!pf) jpR(px - 6, py, 12, 3, jpC('#3a2c20', L));
-    jpMan(px, py, { coat: jpC('#1f2a3a', L), obi: jpC('#7a2a24', L), skin: jpC('#d2a98a', L), hc: jpC('#1a1a20', L), hat: i % 2 ? 'pet' : 'hoed' }, dir);
+    jpMan(px, py, { coat: '#1f2a3a', obi: '#7a2a24', skin: '#d2a98a', hc: '#1a1a20', hat: i % 2 ? 'pet' : 'hoed' }, dir);
     const p = s.thr > 0 && (s.gi || 0) === i ? Math.sin(Math.min(1, s.thr / 0.25) * Math.PI) : 0;
     ctx.strokeStyle = jpC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
     if (p > 0.02) { const hx = px + dir * 3, hy = py - 6, ex = hx + dir * (8 + 26 * p), ey = hy + 6 + 24 * p; ctx.moveTo(hx - dir * 3, hy - 6 * (1 - p)); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = jpC('#9aa4aa', L); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 3, ey - 5); ctx.lineTo(ex + dir * 2, ey - 4); ctx.closePath(); ctx.fill(); }
@@ -7681,7 +7734,7 @@ function jpBoat(s) {
     ctx.globalAlpha = 1; jpR(-6, -nestH - 1, 12, 3, jpC('#3a2c20', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); jpFlag(fx, -26, 10, 6, 0); }   // one flag for the barge: on a stick at the stern
-  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#1f2a3a', fur: '#a8945e', skin: '#e0b48a', cap: '#3a2e22', belt: '#7a2a24', shaft: '#6a4a2a' }) : jpMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#1f2a3a', obi: '#7a2a24' }, md, s.aim && (s.fl || 0));   // in the frozen sea: mori harpooners in quilted indigo with straw capes
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: jpC('#1f2a3a', jpL()), fur: jpC('#a8945e', jpL()), skin: jpC('#e0b48a', jpL()), cap: jpC('#3a2e22', jpL()), belt: jpC('#7a2a24', jpL()), shaft: jpC('#6a4a2a', jpL()) }) : jpMan(ax, -ay, { gun: true, len: 13, hat: hat || 'hoed', sash: true, coat: '#1f2a3a', obi: '#7a2a24' }, md, s.aim && (s.fl || 0));   // in the frozen sea: mori harpooners in quilted indigo with straw capes
   if (s.tm >= 1) gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = jpC('#3a2c20', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); jpR(-12, -ph, 24, 3, jpC('#3a2c20', L));
@@ -7821,7 +7874,7 @@ const jpFlagship = t => jpSmall(t.x, t.face >= 0 ? 1 : -1, 'tadm', { manned: tru
 
 /* ---------- enemies: the drowned of the Zuiderzee and the ghost fleet of the Republic ---------- */
 function jpEyes(c, x, y, P, n) { c.fillStyle = P.glow; c.globalAlpha = 0.9; for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x + i * 3, y, 1, 0, 7); c.fill(); } c.globalAlpha = 1; }
-function jpGhostMan(c, x, y, P, e, o) { jpMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat }, o), 1, o.flash || 0); jpEyes(c, x - 0.8, y - 12.8, P, 2); }
+function jpGhostMan(c, x, y, P, e, o) { jpMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat, lit: true }, o), 1, o.flash || 0); jpEyes(c, x - 0.8, y - 12.8, P, 2); }
 function jpEBoat(c, e, P, hw, h, o) { c.save(); c.globalAlpha = 0.28; c.fillStyle = P.glow; c.beginPath(); c.ellipse(0, 3, hw * 1.05, 3.4, 0, 0, 7); c.fill(); c.restore(); jpHull(c, hw, h, Object.assign({ raw: true, col: P.hull, colD: P.hullD, stripe: P.trim }, o)); }
 function jpOar(c, x, y, P, ph, len) { c.strokeStyle = P.trim; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3 + Math.sin(ph) * 3, y + (len || 9)); c.stroke(); }
 function jpSquare(c, x, yb, w, h, P, a) { // a Chinese-style junk sail: horizontal bamboo battens, ragged lower edge
@@ -7839,7 +7892,7 @@ const JPS = {
   cabin: (c, e, P) => { const ph = time * 7 + jpSd(e); jpEBoat(c, e, P, 9, 5); jpOar(c, 1, -5, P, ph, 7); jpGhostMan(c, -1, -4, P, e, { hat: 'muts' }); },
   cutlass: (c, e, P) => { jpEBoat(c, e, P, 13, 6.5); jpGhostMan(c, -2, -5.4, P, e, { hat: 'mong' }); c.strokeStyle = '#d0d4d8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(1, -9); c.quadraticCurveTo(e.lunge > 0 ? 9 : 6, e.lunge > 0 ? -12 : -20, e.lunge > 0 ? 15 : 10, e.lunge > 0 ? -8 : -19); c.stroke(); },   // a curved Mongol sabre
   musket: (c, e, P) => { const f = (e.fireT || 0) > 0.05; jpEBoat(c, e, P, 13, 6.5); jpGhostMan(c, -2, -5.4, P, e, { hat: 'mong', bow: true, flash: f ? e.fireT : 0 }); },
-  surgeon: (c, e, P) => { jpEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); jpMan(-2, -6, { coat: '#1a1a20', skin: P.skin, hat: 'shaman', hc: '#14141a' }, 1, 0); c.fillStyle = '#e8e4d8'; c.fillRect(-4, -8, 4.4, 4.6); c.fillStyle = '#7a5a38'; c.fillRect(2.6, -7, 4, 3.4); jpEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.fillRect(6, -15, 1.6, 5); c.fillRect(4.8, -13.4, 4, 1.6); c.globalAlpha = 1; c.restore(); }, // the chirurgijn with his bag and a healing lantern
+  surgeon: (c, e, P) => { jpEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); jpMan(-2, -6, { lit: true, coat: '#1a1a20', skin: P.skin, hat: 'shaman', hc: '#14141a' }, 1, 0); c.fillStyle = '#e8e4d8'; c.fillRect(-4, -8, 4.4, 4.6); c.fillStyle = '#7a5a38'; c.fillRect(2.6, -7, 4, 3.4); jpEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.fillRect(6, -15, 1.6, 5); c.fillRect(4.8, -13.4, 4, 1.6); c.globalAlpha = 1; c.restore(); }, // the chirurgijn with his bag and a healing lantern
   longboat: (c, e, P, t) => { const hw = t.half - 2, ph = time * 3.4 + jpSd(e); jpEBoat(c, e, P, hw, 9, { bow: 1.4 });
     for (let i = 0; i < 4; i++) { const px = -hw * 0.62 + i * hw * 0.34; jpOar(c, px, -8, P, ph + i * 0.2, 12); jpGhostMan(c, px, -8, P, e, { hat: i % 2 ? 'pet' : 'muts' }); }
     jpGhostMan(c, hw * 0.84, -9, P, e, { hat: 'helm' }); c.strokeStyle = P.metal; c.lineWidth = 1.4; c.beginPath(); c.moveTo(hw * 0.84 + 3, -14); c.lineTo(hw * 0.84 + 11, -22); c.stroke(); },
@@ -8287,26 +8340,27 @@ function egFlag0(x, y, w, h, ph) { // a pennant on a pole: lapis cloth with a go
   ctx.beginPath(); ctx.arc(x + w * 0.4, y + h * 0.42 + f(2) * 0.8, Math.min(w, h * 1.8) * 0.2, 0, 7); ctx.fill(); ctx.fillStyle = EGC.red; ctx.beginPath(); ctx.arc(x + w * 0.4, y + h * 0.42 + f(2) * 0.8, Math.min(w, h * 1.8) * 0.09, 0, 7); ctx.fill(); ctx.restore();
 }
 function egMan(x, y, o, d, flash) { // a little Egyptian figure: o.hat 'hoed' (striped linen headcloth) | 'pet' (black wig with a gold fillet) | 'muts' (shaved head, white skullcap) | 'mong' (jackal mask of Anubis) | 'shaman' (priest: tall white crown, leopard-skin) | 'helm' (bronze helmet with a blue-crown cap) | 'bare'; d = facing; flash = the bow being drawn. o.bow / o.gun / o.musket all draw a bow (no firearms in this age)
+  const egLm = o.lit ? 1 : Math.round(egL() * 32) / 32, egD = egLm > 0.995 ? (c => c) : (c => egC(c, egLm));   // the figure is dimmed at night like the boat it stands on (and brighter near a light)
   const coat = o.coat || '#efe6cc', skin = o.skin || '#b88050';
-  ctx.fillStyle = skin; ctx.fillRect(x - 2.4, y - 9, 4.8, 5.4);   // bare chest
+  ctx.fillStyle = egD(skin); ctx.fillRect(x - 2.4, y - 9, 4.8, 5.4);   // bare chest
   ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x - 2.4, y - 9, 1.1, 5.4);
-  ctx.fillStyle = EGC.lapis; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.quadraticCurveTo(x, y - 5.6, x + 2.6, y - 9); ctx.lineTo(x + 1.6, y - 9); ctx.quadraticCurveTo(x, y - 7.2, x - 1.6, y - 9); ctx.closePath(); ctx.fill(); ctx.fillStyle = EGC.gold; ctx.fillRect(x - 0.8, y - 6.6, 1.6, 0.8);   // the broad collar
-  ctx.fillStyle = coat; ctx.beginPath(); ctx.moveTo(x - 2.8, y - 4.4); ctx.lineTo(x + 2.8, y - 4.4); ctx.lineTo(x + 3.4, y); ctx.lineTo(x - 3.4, y); ctx.closePath(); ctx.fill();   // the kilt (shendyt)
-  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x - 3.1, y - 3, 1.1, 3); ctx.fillStyle = EGC.gold; ctx.fillRect(x - 2.8, y - 4.6, 5.6, 0.9);
-  if (o.sash) { ctx.strokeStyle = EGC.red; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 4.4); ctx.stroke(); }
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#14100c'; ctx.fillRect(x + d * 1.2 - 0.4, y - 13, 0.9, 0.9);   // head and a dark eye line
+  ctx.fillStyle = egD(EGC.lapis); ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.quadraticCurveTo(x, y - 5.6, x + 2.6, y - 9); ctx.lineTo(x + 1.6, y - 9); ctx.quadraticCurveTo(x, y - 7.2, x - 1.6, y - 9); ctx.closePath(); ctx.fill(); ctx.fillStyle = egD(EGC.gold); ctx.fillRect(x - 0.8, y - 6.6, 1.6, 0.8);   // the broad collar
+  ctx.fillStyle = egD(coat); ctx.beginPath(); ctx.moveTo(x - 2.8, y - 4.4); ctx.lineTo(x + 2.8, y - 4.4); ctx.lineTo(x + 3.4, y); ctx.lineTo(x - 3.4, y); ctx.closePath(); ctx.fill();   // the kilt (shendyt)
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x - 3.1, y - 3, 1.1, 3); ctx.fillStyle = egD(EGC.gold); ctx.fillRect(x - 2.8, y - 4.6, 5.6, 0.9);
+  if (o.sash) { ctx.strokeStyle = egD(EGC.red); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 8.6); ctx.lineTo(x + 2.6, y - 4.4); ctx.stroke(); }
+  ctx.fillStyle = egD(skin); ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill(); ctx.fillStyle = egD('#14100c'); ctx.fillRect(x + d * 1.2 - 0.4, y - 13, 0.9, 0.9);   // head and a dark eye line
   const h = o.hat || 'pet', hc = o.hc || '#1a1a20';
-  if (h === 'hoed') { ctx.fillStyle = '#f2ead0'; ctx.beginPath(); ctx.arc(x, y - 13.4, 3.5, Math.PI, 0); ctx.lineTo(x + 3.6, y - 9.4); ctx.lineTo(x + 2.4, y - 9.4); ctx.lineTo(x + 2.2, y - 12); ctx.lineTo(x - 2.2, y - 12); ctx.lineTo(x - 2.4, y - 9.4); ctx.lineTo(x - 3.6, y - 9.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = EGC.lapis; ctx.lineWidth = 0.7; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(x - 3.2, y - 15 + i * 1.3); ctx.lineTo(x + 3.2, y - 15 + i * 1.3); } ctx.stroke(); }   // the nemes headcloth with its lappets
-  else if (h === 'pet') { ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(x, y - 13, 3.5, Math.PI, 0); ctx.lineTo(x + 3.5, y - 9.8); ctx.lineTo(x + 2.4, y - 9.8); ctx.lineTo(x + 2.4, y - 12.4); ctx.lineTo(x - 2.4, y - 12.4); ctx.lineTo(x - 2.4, y - 9.8); ctx.lineTo(x - 3.5, y - 9.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = EGC.gold; ctx.fillRect(x - 3.4, y - 14.4, 6.8, 0.9); }   // a heavy black wig with a gold fillet
-  else if (h === 'muts') { ctx.fillStyle = '#f4efe0'; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.2, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.2, y - 13.6, 6.4, 0.9); }   // a shaved head under a plain linen cap
-  else if (h === 'mong') { ctx.fillStyle = '#18161a'; ctx.beginPath(); ctx.arc(x, y - 12.6, 3.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 2.2, y - 14.6); ctx.lineTo(x - 2.8, y - 21); ctx.lineTo(x - 0.6, y - 15.6); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 0.6, y - 15.6); ctx.lineTo(x + 2.2, y - 21.4); ctx.lineTo(x + 2.6, y - 14.4); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + d * 2.4, y - 13.6); ctx.lineTo(x + d * 7, y - 11.4); ctx.lineTo(x + d * 2.4, y - 10); ctx.closePath(); ctx.fill(); ctx.fillStyle = EGC.gold; ctx.fillRect(x - 3, y - 11, 6, 0.9); ctx.fillStyle = '#ffd05a'; ctx.fillRect(x + d * 1.2 - 0.5, y - 13.4, 1, 1); }   // a jackal-headed mask, long ears and a snout
-  else if (h === 'shaman') { ctx.fillStyle = '#f4efe0'; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 14); ctx.quadraticCurveTo(x - 3.4, y - 19, x, y - 22.4); ctx.quadraticCurveTo(x + 3.4, y - 19, x + 2.6, y - 14); ctx.closePath(); ctx.fill(); ctx.fillStyle = EGC.gold; ctx.beginPath(); ctx.arc(x, y - 19, 1, 0, 7); ctx.fill(); ctx.fillStyle = '#a07040'; ctx.fillRect(x - 3, y - 9, 2, 3.4); ctx.fillStyle = '#2a1e14'; for (const [px, py] of [[-2.4, -8], [-1.6, -6.4]]) ctx.fillRect(x + px, y + py, 0.8, 0.8); }   // a priest: tall white crown, a leopard-skin over one shoulder
-  else if (h === 'helm') { ctx.fillStyle = '#25508c'; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.5, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 2.6, y - 15.6); ctx.quadraticCurveTo(x - 1.6, y - 19.4, x + 0.4, y - 20.6); ctx.lineTo(x + 2.6, y - 15.6); ctx.closePath(); ctx.fill(); ctx.fillStyle = EGC.gold; ctx.fillRect(x - 3.5, y - 13.4, 7, 0.9); ctx.beginPath(); ctx.arc(x + d * 1.6, y - 14.2, 0.9, 0, 7); ctx.fill(); ctx.strokeStyle = EGC.gold; ctx.lineWidth = 0.5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 0.2, y - 17.4 + i * 0.1, 0.6, 0, 7); } }   // a blue war crown (khepresh) with the gold uraeus
-  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); egFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
-  if (o.musket || o.gun || o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8, bl = Math.min(9, 5 + (o.len || 13) * 0.22); ctx.lineCap = 'round'; ctx.strokeStyle = '#4a2c14'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + bl); ctx.stroke(); ctx.strokeStyle = '#d8d0b8'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + bl); ctx.stroke();
-    ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = '#b08a3a'; ctx.beginPath(); ctx.moveTo(bx + d * 8, by); ctx.lineTo(bx + d * 6, by - 1); ctx.lineTo(bx + d * 6, by + 1); ctx.fill(); ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt';
+  if (h === 'hoed') { ctx.fillStyle = egD('#f2ead0'); ctx.beginPath(); ctx.arc(x, y - 13.4, 3.5, Math.PI, 0); ctx.lineTo(x + 3.6, y - 9.4); ctx.lineTo(x + 2.4, y - 9.4); ctx.lineTo(x + 2.2, y - 12); ctx.lineTo(x - 2.2, y - 12); ctx.lineTo(x - 2.4, y - 9.4); ctx.lineTo(x - 3.6, y - 9.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = egD(EGC.lapis); ctx.lineWidth = 0.7; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(x - 3.2, y - 15 + i * 1.3); ctx.lineTo(x + 3.2, y - 15 + i * 1.3); } ctx.stroke(); }   // the nemes headcloth with its lappets
+  else if (h === 'pet') { ctx.fillStyle = egD(hc); ctx.beginPath(); ctx.arc(x, y - 13, 3.5, Math.PI, 0); ctx.lineTo(x + 3.5, y - 9.8); ctx.lineTo(x + 2.4, y - 9.8); ctx.lineTo(x + 2.4, y - 12.4); ctx.lineTo(x - 2.4, y - 12.4); ctx.lineTo(x - 2.4, y - 9.8); ctx.lineTo(x - 3.5, y - 9.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = egD(EGC.gold); ctx.fillRect(x - 3.4, y - 14.4, 6.8, 0.9); }   // a heavy black wig with a gold fillet
+  else if (h === 'muts') { ctx.fillStyle = egD('#f4efe0'); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.2, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.2, y - 13.6, 6.4, 0.9); }   // a shaved head under a plain linen cap
+  else if (h === 'mong') { ctx.fillStyle = egD('#18161a'); ctx.beginPath(); ctx.arc(x, y - 12.6, 3.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 2.2, y - 14.6); ctx.lineTo(x - 2.8, y - 21); ctx.lineTo(x - 0.6, y - 15.6); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 0.6, y - 15.6); ctx.lineTo(x + 2.2, y - 21.4); ctx.lineTo(x + 2.6, y - 14.4); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + d * 2.4, y - 13.6); ctx.lineTo(x + d * 7, y - 11.4); ctx.lineTo(x + d * 2.4, y - 10); ctx.closePath(); ctx.fill(); ctx.fillStyle = egD(EGC.gold); ctx.fillRect(x - 3, y - 11, 6, 0.9); ctx.fillStyle = egD('#ffd05a'); ctx.fillRect(x + d * 1.2 - 0.5, y - 13.4, 1, 1); }   // a jackal-headed mask, long ears and a snout
+  else if (h === 'shaman') { ctx.fillStyle = egD('#f4efe0'); ctx.beginPath(); ctx.moveTo(x - 2.6, y - 14); ctx.quadraticCurveTo(x - 3.4, y - 19, x, y - 22.4); ctx.quadraticCurveTo(x + 3.4, y - 19, x + 2.6, y - 14); ctx.closePath(); ctx.fill(); ctx.fillStyle = egD(EGC.gold); ctx.beginPath(); ctx.arc(x, y - 19, 1, 0, 7); ctx.fill(); ctx.fillStyle = egD('#a07040'); ctx.fillRect(x - 3, y - 9, 2, 3.4); ctx.fillStyle = egD('#2a1e14'); for (const [px, py] of [[-2.4, -8], [-1.6, -6.4]]) ctx.fillRect(x + px, y + py, 0.8, 0.8); }   // a priest: tall white crown, a leopard-skin over one shoulder
+  else if (h === 'helm') { ctx.fillStyle = egD('#25508c'); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.5, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 2.6, y - 15.6); ctx.quadraticCurveTo(x - 1.6, y - 19.4, x + 0.4, y - 20.6); ctx.lineTo(x + 2.6, y - 15.6); ctx.closePath(); ctx.fill(); ctx.fillStyle = egD(EGC.gold); ctx.fillRect(x - 3.5, y - 13.4, 7, 0.9); ctx.beginPath(); ctx.arc(x + d * 1.6, y - 14.2, 0.9, 0, 7); ctx.fill(); ctx.strokeStyle = egD(EGC.gold); ctx.lineWidth = 0.5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 0.2, y - 17.4 + i * 0.1, 0.6, 0, 7); } }   // a blue war crown (khepresh) with the gold uraeus
+  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = egD('#4a3220'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); egFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
+  if (o.musket || o.gun || o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8, bl = Math.min(9, 5 + (o.len || 13) * 0.22); ctx.lineCap = 'round'; ctx.strokeStyle = egD('#4a2c14'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + bl); ctx.stroke(); ctx.strokeStyle = egD('#d8d0b8'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + bl); ctx.stroke();
+    ctx.strokeStyle = egD('#8a6a44'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = egD('#b08a3a'); ctx.beginPath(); ctx.moveTo(bx + d * 8, by); ctx.lineTo(bx + d * 6, by - 1); ctx.lineTo(bx + d * 6, by + 1); ctx.fill(); ctx.fillStyle = egD(skin); ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt';
     if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8) * 0.6; ctx.beginPath(); ctx.arc(bx + d * 9, by, 2.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }   // a recurved composite bow, the arrow nocked
-  if (o.pipe) { ctx.strokeStyle = '#7a5a34'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + d * 2, y - 4); ctx.lineTo(x + d * 7, y - 14); ctx.stroke(); ctx.fillStyle = '#d8d0b8'; ctx.fillRect(x + d * 6, y - 15, 2.4, 1.2); }   // a herdsman's staff
+  if (o.pipe) { ctx.strokeStyle = egD('#7a5a34'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + d * 2, y - 4); ctx.lineTo(x + d * 7, y - 14); ctx.stroke(); ctx.fillStyle = egD('#d8d0b8'); ctx.fillRect(x + d * 6, y - 15, 2.4, 1.2); }   // a herdsman's staff
 }
 function egHull(c, hw, h, o) { // an Egyptian Nile hull: a crescent of lashed papyrus bundles (or cedar planks) with both ends swept high, the prow and stern finishing in a flared papyrus umbel; a steering oar hangs over the stern. o.col / o.colD tint the body, o.stripe the painted band
   o = o || {}; const bow = o.bow == null ? 1.18 : o.bow, st = o.stern == null ? 1.04 : o.stern, wood = k => o.raw ? k : mix(k, '#b89a58', 0.55);
@@ -8594,7 +8648,7 @@ function egTower(L, X, LV, asMain) {
   egR(x - lw, g - 106 - T, lw * 2, 14, lamp);
   { const mx = x, my = g - 99 - T, mr = 3.8 + (lv - 1) * 0.5; const mg = ctx.createRadialGradient(mx - 1, my - 1, 0.5, mx, my, mr); mg.addColorStop(0, mix('#fff0b8', '#ffffff', 0.5)); mg.addColorStop(0.6, '#e8c058'); mg.addColorStop(1, '#a8802a'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); ctx.strokeStyle = egC('#7a5a1a', L); ctx.lineWidth = 0.7; ctx.stroke(); }   // the polished mirror that throws the beam
   for (const cx of [-lw, -lw / 3, lw / 3, lw]) { const px = x + cx; ctx.fillStyle = egC('#c8b888', L); ctx.fillRect(px - 1.5, g - 105 - T, 3, 13); ctx.fillStyle = egC('#6a9a58', L); ctx.fillRect(px - 2, g - 106 - T, 4, 2.4); ctx.fillRect(px - 2, g - 93 - T, 4, 1.6); ctx.strokeStyle = egC('#9a8a64', L); ctx.lineWidth = 0.5; ctx.beginPath(); for (const yy of [-102, -98, -95]) { ctx.moveTo(px - 1.5, g + yy - T); ctx.lineTo(px + 1.5, g + yy - T); } ctx.stroke(); }
-  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, g - 99 - T, 2, x, g - 99 - T, 38); gl.addColorStop(0, 'rgba(255,210,120,' + (0.55 * (1 - L)) + ')'); gl.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 40, g - 140 - T, 80, 80); ctx.restore(); }
+  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * (1 - L); ctx.drawImage(glowImg('rgba(255,210,120,1)', 'rgba(255,210,120,0)', 2 / 38), x - 38, g - 137 - T, 76, 76); ctx.restore(); }
   if (lv >= 3) { ctx.fillStyle = '#fff6d0'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, g - 99 - T, 5.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   // the roof: a cavetto cornice (the flared Egyptian "gorge") under a gilded pyramidion that flashes in the sun
   { const yt = g - 106 - T, w = lw + 6, pk = g - 119 - T, cg = ctx.createLinearGradient(x - lw, 0, x + lw, 0); cg.addColorStop(0, goldD); cg.addColorStop(0.35, mix(EGC.gold, '#fff4c0', 0.45 + (L > 0.7 ? 0.2 * Math.sin(time * 1.6) : 0))); cg.addColorStop(1, goldD);
@@ -8629,7 +8683,7 @@ function egProp(v, px, y, dir, L, sz) { // one prop standing on the quay: 0 oil 
   const wood = egC('#5a4028', L);
   if (v === 0) { ctx.fillStyle = egC('#5a4028', L); ctx.fillRect(px - 0.8, y - 14, 1.6, 14); egR(px - 2.6, y - 1.6, 5.2, 1.6, egC('#7a5a34', L)); ctx.fillStyle = egC('#a8743a', L); ctx.beginPath(); ctx.moveTo(px - 3.4, y - 14); ctx.lineTo(px + 3.4, y - 14); ctx.lineTo(px + 2, y - 11); ctx.lineTo(px - 2, y - 11); ctx.closePath(); ctx.fill();   // a clay bowl on a pole
     const fl = Math.sin(time * 9 + px) * 0.8; ctx.fillStyle = egLit(); ctx.beginPath(); ctx.moveTo(px - 1.6, y - 14); ctx.quadraticCurveTo(px - 1.8, y - 17, px + fl * 0.4, y - 19.4); ctx.quadraticCurveTo(px + 1.8, y - 17, px + 1.6, y - 14); ctx.fill();
-    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(px, y - 16, 1, px, y - 16, 22); gl.addColorStop(0, `rgba(255,200,110,${0.1 * (1 - L)})`); gl.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = gl; ctx.fillRect(px - 22, y - 38, 44, 44); ctx.restore(); } }
+    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.1 * (1 - L); ctx.drawImage(glowImg('rgba(255,200,110,1)', 'rgba(255,200,110,0)', 1 / 22), px - 22, y - 16 - 22, 44, 44); ctx.restore(); } }
   else if (v === 1) { const w = Math.min(12, sz); ctx.strokeStyle = wood; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px - w / 2, y); ctx.lineTo(px - w / 2, y - 17); ctx.moveTo(px + w / 2, y); ctx.lineTo(px + w / 2, y - 17); ctx.moveTo(px - w / 2 - 1, y - 16); ctx.lineTo(px + w / 2 + 1, y - 16); ctx.stroke();
     ctx.strokeStyle = egC('#c8b890', L); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - w / 2, y - 16); ctx.quadraticCurveTo(px, y - 5, px + w / 2, y - 16); for (let i = 1; i < 4; i++) { ctx.moveTo(px - w / 2 + i * w / 4, y - 16); ctx.lineTo(px - w / 2 + i * w / 4 + 0.6, y - 9 - Math.sin(i * 2) * 1.5); } ctx.stroke();
     ctx.fillStyle = egC('#9aa890', L); for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(px - 2 + i * 4, y - 13 + Math.sin(time * 1.5 + i) * 0.4, 0.9, 2.6, 0, 0, 7); ctx.fill(); } }
@@ -8847,7 +8901,7 @@ function egNetExtras(s, x, g, h, w, lv, L) {   // what the fence carries: lanter
   for (let i = 0; i < (s.gm || 0); i++) {   // the net harpooners: two stand on the fence top at its ends, the next two on the platforms
     const pf = i >= 2, px = pf ? x + (i === 2 ? out : -out) * (w / 2 + 22) : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, py = pf ? g - h + 3 : g - h - 3, dir = px > x ? 1 : -1;
     if (!pf) egR(px - 6, py, 12, 3, egC('#3a2c20', L));
-    egMan(px, py, { coat: egC('#efe6cc', L), skin: egC('#b88050', L), hc: egC('#1a1a20', L), hat: i % 2 ? 'pet' : 'hoed' }, dir);
+    egMan(px, py, { coat: '#efe6cc', skin: '#b88050', hc: '#1a1a20', hat: i % 2 ? 'pet' : 'hoed' }, dir);
     const p = s.thr > 0 && (s.gi || 0) === i ? Math.sin(Math.min(1, s.thr / 0.25) * Math.PI) : 0;
     ctx.strokeStyle = egC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
     if (p > 0.02) { const hx = px + dir * 3, hy = py - 6, ex = hx + dir * (8 + 26 * p), ey = hy + 6 + 24 * p; ctx.moveTo(hx - dir * 3, hy - 6 * (1 - p)); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = egC('#b08a3a', L); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 3, ey - 5); ctx.lineTo(ex + dir * 2, ey - 4); ctx.closePath(); ctx.fill(); }
@@ -8919,7 +8973,7 @@ function egBoat(s) {
     ctx.globalAlpha = 1; egR(-6, -nestH - 1, 12, 3, egC('#5a4028', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); egFlag(fx, -26, 10, 6, 0); }   // one pennant for the boat: on a pole at the stern
-  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#f2ecda', fur: '#c8b48a', skin: '#b88050', cap: '#e2d4b0', belt: EGC.red, head: '#c8883a' }) : egMan(ax, -ay, { bow: true, len: 13, hat: hat || 'hoed', coat: '#f2ecda', sash: true, skin: '#b88050' }, md, s.aim && (s.fl || 0));   // in the night of cold: harpoon throwers in heavy wool cloaks and sheepskin, copper-headed harpoons (no bows)
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: egC('#f2ecda', egL()), fur: egC('#c8b48a', egL()), skin: egC('#b88050', egL()), cap: egC('#e2d4b0', egL()), belt: egC(EGC.red, egL()), head: egC('#c8883a', egL()) }) : egMan(ax, -ay, { bow: true, len: 13, hat: hat || 'hoed', coat: '#f2ecda', sash: true, skin: '#b88050' }, md, s.aim && (s.fl || 0));   // in the night of cold: harpoon throwers in heavy wool cloaks and sheepskin, copper-headed harpoons (no bows)
   if (s.tm >= 1) gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = egC('#4a3220', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); egR(-12, -ph, 24, 3, egC('#5a4028', L));
@@ -9057,7 +9111,7 @@ const egFlagship = t => egSmall(t.x, t.face >= 0 ? 1 : -1, 'tadm', { manned: tru
 
 /* ---------- enemies: the cursed army of sand-wraiths rising from the river, and the Necropolis Barge ---------- */
 function egEyes(c, x, y, P, n) { c.fillStyle = P.glow; c.globalAlpha = 0.9; for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x + i * 3, y, 1, 0, 7); c.fill(); } c.globalAlpha = 1; }
-function egGhostMan(c, x, y, P, e, o) { egMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat }, o), 1, o.flash || 0); egEyes(c, x - 0.8, y - 12.8, P, 2); }
+function egGhostMan(c, x, y, P, e, o) { egMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat, lit: true }, o), 1, o.flash || 0); egEyes(c, x - 0.8, y - 12.8, P, 2); }
 function egEBoat(c, e, P, hw, h, o) { c.save(); c.globalAlpha = 0.28; c.fillStyle = P.glow; c.beginPath(); c.ellipse(0, 3, hw * 1.05, 3.4, 0, 0, 7); c.fill(); c.restore(); egHull(c, hw, h, Object.assign({ raw: true, col: P.hull, colD: P.hullD, stripe: P.trim }, o)); }
 function egOar(c, x, y, P, ph, len) { c.strokeStyle = P.trim; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3 + Math.sin(ph) * 3, y + (len || 9)); c.stroke(); }
 function egSquare(c, x, yb, w, h, P, a) { // a broad Egyptian linen sail: a wide rectangle between a yard and a boom, ragged and tattered at the lower corners, with a faint hem band
@@ -9076,7 +9130,7 @@ const EGS = {
   cabin: (c, e, P) => { const ph = time * 7 + egSd(e); egEBoat(c, e, P, 9, 5); egOar(c, 1, -5, P, ph, 7); egGhostMan(c, -1, -4, P, e, { hat: 'mong' }); },   // Jackal Scout: a jackal-masked paddler
   cutlass: (c, e, P) => { egEBoat(c, e, P, 13, 6.5); egGhostMan(c, -2, -5.4, P, e, { hat: 'helm' }); const l = e.lunge > 0; c.strokeStyle = '#c8a050'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(1, -9); c.lineTo(l ? 8 : 5, l ? -10 : -17); c.quadraticCurveTo(l ? 15 : 10, l ? -13 : -23, l ? 17 : 12, l ? -6 : -16); c.stroke(); c.lineCap = 'butt'; },   // a Khopesh Raider: the sickle sword
   musket: (c, e, P) => { const f = (e.fireT || 0) > 0.05; egEBoat(c, e, P, 13, 6.5); egGhostMan(c, -2, -5.4, P, e, { hat: 'hoed', bow: true, flash: f ? e.fireT : 0 }); },   // Wraith Archer Barge
-  surgeon: (c, e, P) => { egEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); egMan(-2, -6, { coat: '#e8dcb8', skin: P.skin, hat: 'shaman' }, 1, 0); c.fillStyle = '#b08a3a'; c.fillRect(-5, -8, 3.4, 4.4); c.fillStyle = '#6a4a28'; c.fillRect(-5.6, -8.8, 4.6, 1.2); egEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.beginPath(); c.arc(6.6, -14.6, 1.6, 0, 7); c.fill(); c.fillRect(6, -13, 1.2, 5); c.fillRect(4.6, -11.6, 4, 1.2); c.globalAlpha = 1; c.restore(); },   // the Embalmer: a canopic jar and a glowing ankh
+  surgeon: (c, e, P) => { egEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); egMan(-2, -6, { lit: true, coat: '#e8dcb8', skin: P.skin, hat: 'shaman' }, 1, 0); c.fillStyle = '#b08a3a'; c.fillRect(-5, -8, 3.4, 4.4); c.fillStyle = '#6a4a28'; c.fillRect(-5.6, -8.8, 4.6, 1.2); egEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.beginPath(); c.arc(6.6, -14.6, 1.6, 0, 7); c.fill(); c.fillRect(6, -13, 1.2, 5); c.fillRect(4.6, -11.6, 4, 1.2); c.globalAlpha = 1; c.restore(); },   // the Embalmer: a canopic jar and a glowing ankh
   longboat: (c, e, P, t) => { const hw = t.half - 2, ph = time * 3.4 + egSd(e); egEBoat(c, e, P, hw, 9, { bow: 1.4 });   // Boarding Reed Barge
     for (let i = 0; i < 4; i++) { const px = -hw * 0.62 + i * hw * 0.34; egOar(c, px, -8, P, ph + i * 0.2, 12); egGhostMan(c, px, -8, P, e, { hat: i % 2 ? 'pet' : 'muts' }); }
     egGhostMan(c, hw * 0.84, -9, P, e, { hat: 'helm' }); c.strokeStyle = '#b08a3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(hw * 0.84 + 3, -14); c.lineTo(hw * 0.84 + 11, -22); c.stroke(); c.fillStyle = '#b08a3a'; c.beginPath(); c.moveTo(hw * 0.84 + 12, -23); c.lineTo(hw * 0.84 + 8, -22); c.lineTo(hw * 0.84 + 10, -19); c.fill(); },
@@ -9559,28 +9613,29 @@ function grFlag0(x, y, w, h, ph) { // the pack's flag on a pole: Aegean blue wit
   grSun(x + w * 0.42, y + h * 0.4 + f(2) * 0.8, Math.min(w, h * 1.6) * 0.3); ctx.restore();
 }
 function grMan(x, y, o, d, flash) { // a little Greek figure in a chiton: o.hat 'hoed' (petasos, the wide sun hat) | 'pet' (dark curls with a fillet) | 'muts' (pilos, the felt sailor's cap) | 'mong' (a shade of Hades: a skull face under a black-crested helmet) | 'shaman' (a priest: laurel wreath and a himation) | 'helm' (bronze Corinthian helmet with a red crest) | 'bare'; d = facing; flash = the bow being drawn
+  const grLm = o.lit ? 1 : Math.round(grL() * 32) / 32, grD = grLm > 0.995 ? (c => c) : (c => grC(c, grLm));   // the figure is dimmed at night like the boat it stands on (and brighter near a light)
   const coat = o.coat || '#efe8d8', skin = o.skin || '#c89060', shade = o.hat === 'mong';
-  ctx.fillStyle = coat; ctx.beginPath(); ctx.moveTo(x - 2.8, y - 9.4); ctx.lineTo(x + 2.8, y - 9.4); ctx.lineTo(x + 3.4, y - 1.2); ctx.lineTo(x - 3.4, y - 1.2); ctx.closePath(); ctx.fill();   // the chiton, belted, to the knee
+  ctx.fillStyle = grD(coat); ctx.beginPath(); ctx.moveTo(x - 2.8, y - 9.4); ctx.lineTo(x + 2.8, y - 9.4); ctx.lineTo(x + 3.4, y - 1.2); ctx.lineTo(x - 3.4, y - 1.2); ctx.closePath(); ctx.fill();   // the chiton, belted, to the knee
   ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x - 3.1, y - 9, 1.1, 7.8); ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(x - 0.4, y - 5.8, 0.8, 4.6);   // folds
-  ctx.fillStyle = shade ? '#3a3a44' : '#2a5a8a'; ctx.fillRect(x - 3.4, y - 2, 6.8, 0.9); ctx.fillStyle = shade ? '#1a1a20' : '#8a5a2a'; ctx.fillRect(x - 2.8, y - 6.2, 5.6, 0.9);   // a coloured hem and the belt
-  ctx.fillStyle = skin; ctx.fillRect(x - 2.2, y - 1.2, 1.4, 1.2); ctx.fillRect(x + 0.8, y - 1.2, 1.4, 1.2);   // bare legs
-  if (o.sash) { ctx.strokeStyle = '#b8562e'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.lineTo(x + 2.6, y - 5); ctx.stroke(); }
-  ctx.fillStyle = shade ? '#d8d4c8' : skin; ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
-  if (shade) { ctx.fillStyle = '#14141a'; ctx.fillRect(x + d * 0.6 - 1.4, y - 13.4, 1.2, 1.2); ctx.fillRect(x + d * 0.6 + 0.6, y - 13.4, 1.2, 1.2); ctx.fillRect(x + d * 0.8 - 1, y - 11, 2.4, 0.6); ctx.fillStyle = o.eye || '#7ae0ff'; ctx.fillRect(x + d * 0.6 - 1.1, y - 13.1, 0.6, 0.6); ctx.fillRect(x + d * 0.6 + 0.9, y - 13.1, 0.6, 0.6); }   // the skull of a shade with cold eye-lights
-  else { ctx.fillStyle = '#14100c'; ctx.fillRect(x + d * 1.2 - 0.4, y - 13, 0.9, 0.9); }
+  ctx.fillStyle = grD(shade ? '#3a3a44' : '#2a5a8a'); ctx.fillRect(x - 3.4, y - 2, 6.8, 0.9); ctx.fillStyle = grD(shade ? '#1a1a20' : '#8a5a2a'); ctx.fillRect(x - 2.8, y - 6.2, 5.6, 0.9);   // a coloured hem and the belt
+  ctx.fillStyle = grD(skin); ctx.fillRect(x - 2.2, y - 1.2, 1.4, 1.2); ctx.fillRect(x + 0.8, y - 1.2, 1.4, 1.2);   // bare legs
+  if (o.sash) { ctx.strokeStyle = grD('#b8562e'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 2.6, y - 9); ctx.lineTo(x + 2.6, y - 5); ctx.stroke(); }
+  ctx.fillStyle = grD(shade ? '#d8d4c8' : skin); ctx.beginPath(); ctx.arc(x, y - 12.4, 3, 0, 7); ctx.fill();
+  if (shade) { ctx.fillStyle = grD('#14141a'); ctx.fillRect(x + d * 0.6 - 1.4, y - 13.4, 1.2, 1.2); ctx.fillRect(x + d * 0.6 + 0.6, y - 13.4, 1.2, 1.2); ctx.fillRect(x + d * 0.8 - 1, y - 11, 2.4, 0.6); ctx.fillStyle = grD(o.eye || '#7ae0ff'); ctx.fillRect(x + d * 0.6 - 1.1, y - 13.1, 0.6, 0.6); ctx.fillRect(x + d * 0.6 + 0.9, y - 13.1, 0.6, 0.6); }   // the skull of a shade with cold eye-lights
+  else { ctx.fillStyle = grD('#14100c'); ctx.fillRect(x + d * 1.2 - 0.4, y - 13, 0.9, 0.9); }
   const h = o.hat || 'pet', hc = o.hc || '#2a1e16';
-  if (h === 'hoed') { ctx.fillStyle = '#c8a868'; ctx.beginPath(); ctx.ellipse(x, y - 14.6, 5.4, 1.3, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x, y - 14.8, 2.6, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#a8884a'; ctx.fillRect(x - 2.6, y - 15.2, 5.2, 0.6); }   // the petasos
-  else if (h === 'pet') { ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(x, y - 13.4, 3.3, Math.PI * 1.05, -0.05); ctx.fill(); for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(x + i * 2.2, y - 15.4, 1.1, 0, 7); ctx.fill(); } ctx.fillStyle = '#e8e0c8'; ctx.fillRect(x - 3, y - 14.4, 6, 0.6); }   // dark curls and a white fillet
-  else if (h === 'muts') { ctx.fillStyle = '#a86a3a'; ctx.beginPath(); ctx.moveTo(x - 3.2, y - 13.6); ctx.lineTo(x, y - 19.4); ctx.lineTo(x + 3.2, y - 13.6); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#8a5430'; ctx.fillRect(x - 3.2, y - 14.2, 6.4, 0.8); }   // the pilos, a felt cap
-  else if (h === 'mong') { ctx.fillStyle = '#2a2a32'; ctx.beginPath(); ctx.arc(x, y - 13.4, 3.5, Math.PI, 0); ctx.fill(); ctx.fillRect(x - d * 3.5, y - 13.6, 1.4, 3.8); ctx.fillStyle = '#121216'; ctx.beginPath(); ctx.moveTo(x - 3.4, y - 16.2); ctx.quadraticCurveTo(x - d * 1, y - 21.6, x + 3.8 * -d, y - 18.4); ctx.quadraticCurveTo(x + 4 * d, y - 21, x + 3.4, y - 16.2); ctx.closePath(); ctx.fill(); }   // a black bronze helmet with a horsehair crest
-  else if (h === 'shaman') { ctx.fillStyle = '#e8e2d4'; ctx.fillRect(x - 3, y - 9.4, 2.4, 8); ctx.strokeStyle = '#5a8a3a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(x, y - 13, 3.3, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke(); ctx.fillStyle = '#7aa848'; for (let i = 0; i < 5; i++) { const a = Math.PI * (0.95 + i * 0.27); ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 3.4, y - 13 + Math.sin(a) * 3.4, 1, 0.5, a, 0, 7); ctx.fill(); } }   // a laurel wreath and a himation over one shoulder
-  else if (h === 'helm') { ctx.fillStyle = '#b8863a'; ctx.beginPath(); ctx.arc(x, y - 13.2, 3.6, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.6, y - 13.4, 7.2, 3); ctx.fillStyle = '#14100c'; ctx.fillRect(x + d * 0.4 - 0.4, y - 13, d * 3.2, 1); ctx.fillRect(x + d * 1.2 - 0.4, y - 12.4, 0.9, 2.6);   // the Corinthian helmet: a bronze bowl, cheek-pieces, the T-shaped opening
-    ctx.fillStyle = '#b83a22'; ctx.beginPath(); ctx.moveTo(x - 3.4 * d, y - 15.6); ctx.quadraticCurveTo(x, y - 21, x + 3.6 * d, y - 16.4); ctx.lineTo(x + 2.4 * d, y - 15.6); ctx.quadraticCurveTo(x, y - 18.6, x - 2.4 * d, y - 15.2); ctx.closePath(); ctx.fill(); }   // the red horsehair crest
-  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); grFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
-  if (o.musket || o.gun || o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8, bl = Math.min(9, 5 + (o.len || 13) * 0.22); ctx.lineCap = 'round'; ctx.strokeStyle = shade ? '#2a2a30' : '#5a3a1c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + bl); ctx.stroke(); ctx.strokeStyle = '#d8d0b8'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + bl); ctx.stroke();
-    ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = '#9a9a9a'; ctx.beginPath(); ctx.moveTo(bx + d * 8, by); ctx.lineTo(bx + d * 6, by - 1); ctx.lineTo(bx + d * 6, by + 1); ctx.fill(); ctx.fillStyle = shade ? '#d8d4c8' : skin; ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt';
+  if (h === 'hoed') { ctx.fillStyle = grD('#c8a868'); ctx.beginPath(); ctx.ellipse(x, y - 14.6, 5.4, 1.3, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x, y - 14.8, 2.6, Math.PI, 0); ctx.fill(); ctx.fillStyle = grD('#a8884a'); ctx.fillRect(x - 2.6, y - 15.2, 5.2, 0.6); }   // the petasos
+  else if (h === 'pet') { ctx.fillStyle = grD(hc); ctx.beginPath(); ctx.arc(x, y - 13.4, 3.3, Math.PI * 1.05, -0.05); ctx.fill(); for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(x + i * 2.2, y - 15.4, 1.1, 0, 7); ctx.fill(); } ctx.fillStyle = grD('#e8e0c8'); ctx.fillRect(x - 3, y - 14.4, 6, 0.6); }   // dark curls and a white fillet
+  else if (h === 'muts') { ctx.fillStyle = grD('#a86a3a'); ctx.beginPath(); ctx.moveTo(x - 3.2, y - 13.6); ctx.lineTo(x, y - 19.4); ctx.lineTo(x + 3.2, y - 13.6); ctx.closePath(); ctx.fill(); ctx.fillStyle = grD('#8a5430'); ctx.fillRect(x - 3.2, y - 14.2, 6.4, 0.8); }   // the pilos, a felt cap
+  else if (h === 'mong') { ctx.fillStyle = grD('#2a2a32'); ctx.beginPath(); ctx.arc(x, y - 13.4, 3.5, Math.PI, 0); ctx.fill(); ctx.fillRect(x - d * 3.5, y - 13.6, 1.4, 3.8); ctx.fillStyle = grD('#121216'); ctx.beginPath(); ctx.moveTo(x - 3.4, y - 16.2); ctx.quadraticCurveTo(x - d * 1, y - 21.6, x + 3.8 * -d, y - 18.4); ctx.quadraticCurveTo(x + 4 * d, y - 21, x + 3.4, y - 16.2); ctx.closePath(); ctx.fill(); }   // a black bronze helmet with a horsehair crest
+  else if (h === 'shaman') { ctx.fillStyle = grD('#e8e2d4'); ctx.fillRect(x - 3, y - 9.4, 2.4, 8); ctx.strokeStyle = grD('#5a8a3a'); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(x, y - 13, 3.3, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke(); ctx.fillStyle = grD('#7aa848'); for (let i = 0; i < 5; i++) { const a = Math.PI * (0.95 + i * 0.27); ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 3.4, y - 13 + Math.sin(a) * 3.4, 1, 0.5, a, 0, 7); ctx.fill(); } }   // a laurel wreath and a himation over one shoulder
+  else if (h === 'helm') { ctx.fillStyle = grD('#b8863a'); ctx.beginPath(); ctx.arc(x, y - 13.2, 3.6, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 3.6, y - 13.4, 7.2, 3); ctx.fillStyle = grD('#14100c'); ctx.fillRect(x + d * 0.4 - 0.4, y - 13, d * 3.2, 1); ctx.fillRect(x + d * 1.2 - 0.4, y - 12.4, 0.9, 2.6);   // the Corinthian helmet: a bronze bowl, cheek-pieces, the T-shaped opening
+    ctx.fillStyle = grD('#b83a22'); ctx.beginPath(); ctx.moveTo(x - 3.4 * d, y - 15.6); ctx.quadraticCurveTo(x, y - 21, x + 3.6 * d, y - 16.4); ctx.lineTo(x + 2.4 * d, y - 15.6); ctx.quadraticCurveTo(x, y - 18.6, x - 2.4 * d, y - 15.2); ctx.closePath(); ctx.fill(); }   // the red horsehair crest
+  if (o.flag) { const xp = x - d * 3.6; ctx.strokeStyle = grD('#4a3220'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(xp, y - 5); ctx.lineTo(xp, y - 25); ctx.stroke(); ctx.save(); ctx.translate(xp, 0); ctx.scale(-d, 1); grFlag(0, y - 25, 8.5, 5.1, xp * 0.05); ctx.restore(); }
+  if (o.musket || o.gun || o.bow) { const pull = flash > 0 ? 3.2 : 0, bx = x + d * 6, by = y - 8, bl = Math.min(9, 5 + (o.len || 13) * 0.22); ctx.lineCap = 'round'; ctx.strokeStyle = grD(shade ? '#2a2a30' : '#5a3a1c'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.quadraticCurveTo(bx + d * 5, by, bx - d * 1.4, by + bl); ctx.stroke(); ctx.strokeStyle = grD('#d8d0b8'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(bx - d * 1.4, by - bl); ctx.lineTo(bx - d * pull, by); ctx.lineTo(bx - d * 1.4, by + bl); ctx.stroke();
+    ctx.strokeStyle = grD('#8a6a44'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx - d * pull, by); ctx.lineTo(bx + d * 8, by); ctx.stroke(); ctx.fillStyle = grD('#9a9a9a'); ctx.beginPath(); ctx.moveTo(bx + d * 8, by); ctx.lineTo(bx + d * 6, by - 1); ctx.lineTo(bx + d * 6, by + 1); ctx.fill(); ctx.fillStyle = grD(shade ? '#d8d4c8' : skin); ctx.beginPath(); ctx.arc(x + d * 3.6, y - 8, 1.4, 0, 7); ctx.fill(); ctx.lineCap = 'butt';
     if (flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.globalAlpha = Math.min(1, flash * 8) * 0.6; ctx.beginPath(); ctx.arc(bx + d * 9, by, 2.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }   // a horn-and-wood recurve bow, the arrow nocked
-  if (o.pipe) { ctx.strokeStyle = '#7a5a34'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + d * 2, y - 4); ctx.lineTo(x + d * 7, y - 14); ctx.stroke(); }   // a staff
+  if (o.pipe) { ctx.strokeStyle = grD('#7a5a34'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + d * 2, y - 4); ctx.lineTo(x + d * 7, y - 14); ctx.stroke(); }   // a staff
 }
 function grHull(c, hw, h, o) { // a Greek galley: a long low hull of pitch-black timber, a bronze ram at the waterline, a painted eye on the bow, the stern sweeping up into a curl, a row of oar ports. o.col / o.colD tint the body, o.stripe the painted band
   o = o || {}; const bow = o.bow == null ? 1.18 : o.bow, st = o.stern == null ? 1.04 : o.stern, wood = k => o.raw ? k : mix(k, '#3a2a1e', 0.35);
@@ -9885,7 +9940,7 @@ function grTower(L, X, LV, asMain) {
   grR(x - lw, g - 106 - T, lw * 2, 14, lamp);
   { const mx = x, my = g - 99 - T, mr = 3.8 + (lv - 1) * 0.5; const mg = ctx.createRadialGradient(mx - 1, my - 1, 0.5, mx, my, mr); mg.addColorStop(0, mix('#fff0b8', '#ffffff', 0.5)); mg.addColorStop(0.6, '#e8c058'); mg.addColorStop(1, '#a8802a'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); ctx.strokeStyle = grC('#7a5a1a', L); ctx.lineWidth = 0.7; ctx.stroke(); }   // the polished mirror that throws the beam
   for (const cx of [-lw, -lw / 3, lw / 3, lw]) { const px = x + cx; ctx.fillStyle = grC('#f0ebde', L); ctx.fillRect(px - 1.5, g - 105 - T, 3, 13); ctx.fillStyle = grC('#d8d0bc', L); ctx.fillRect(px - 2, g - 106 - T, 4, 2.4); ctx.fillRect(px - 2, g - 93 - T, 4, 1.6); ctx.strokeStyle = grC('#a8a090', L); ctx.lineWidth = 0.5; ctx.beginPath(); for (const yy of [-102, -98, -95]) { ctx.moveTo(px - 1.5, g + yy - T); ctx.lineTo(px + 1.5, g + yy - T); } ctx.stroke(); }
-  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, g - 99 - T, 2, x, g - 99 - T, 38); gl.addColorStop(0, 'rgba(255,210,120,' + (0.55 * (1 - L)) + ')'); gl.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = gl; ctx.fillRect(x - 40, g - 140 - T, 80, 80); ctx.restore(); }
+  if (L < 0.9 && !main) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * (1 - L); ctx.drawImage(glowImg('rgba(255,210,120,1)', 'rgba(255,210,120,0)', 2 / 38), x - 38, g - 137 - T, 76, 76); ctx.restore(); }
   if (lv >= 3) { ctx.fillStyle = '#fff6d0'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, g - 99 - T, 5.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   // the roof: a cavetto cornice (the flared Egyptian "gorge") under a gilded pyramidion that flashes in the sun
   { const yt = g - 106 - T, w = lw + 6, pk = g - 119 - T, cg = ctx.createLinearGradient(x - lw, 0, x + lw, 0); cg.addColorStop(0, goldD); cg.addColorStop(0.35, mix(GRC.gold, '#fff4c0', 0.45 + (L > 0.7 ? 0.2 * Math.sin(time * 1.6) : 0))); cg.addColorStop(1, goldD);
@@ -9924,7 +9979,7 @@ function grProp(v, px, y, dir, L, sz) { // one prop standing on the quay: 0 oil 
   const wood = grC('#5a4028', L);
   if (v === 0) { ctx.fillStyle = grC('#5a4028', L); ctx.fillRect(px - 0.8, y - 14, 1.6, 14); grR(px - 2.6, y - 1.6, 5.2, 1.6, grC('#7a5a34', L)); ctx.fillStyle = grC('#a8743a', L); ctx.beginPath(); ctx.moveTo(px - 3.4, y - 14); ctx.lineTo(px + 3.4, y - 14); ctx.lineTo(px + 2, y - 11); ctx.lineTo(px - 2, y - 11); ctx.closePath(); ctx.fill();   // a clay bowl on a pole
     const fl = Math.sin(time * 9 + px) * 0.8; ctx.fillStyle = grLit(); ctx.beginPath(); ctx.moveTo(px - 1.6, y - 14); ctx.quadraticCurveTo(px - 1.8, y - 17, px + fl * 0.4, y - 19.4); ctx.quadraticCurveTo(px + 1.8, y - 17, px + 1.6, y - 14); ctx.fill();
-    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(px, y - 16, 1, px, y - 16, 22); gl.addColorStop(0, `rgba(255,200,110,${0.1 * (1 - L)})`); gl.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = gl; ctx.fillRect(px - 22, y - 38, 44, 44); ctx.restore(); } }
+    if (L < 0.9) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.1 * (1 - L); ctx.drawImage(glowImg('rgba(255,200,110,1)', 'rgba(255,200,110,0)', 1 / 22), px - 22, y - 16 - 22, 44, 44); ctx.restore(); } }
   else if (v === 1) { const w = Math.min(12, sz); ctx.strokeStyle = wood; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px - w / 2, y); ctx.lineTo(px - w / 2, y - 17); ctx.moveTo(px + w / 2, y); ctx.lineTo(px + w / 2, y - 17); ctx.moveTo(px - w / 2 - 1, y - 16); ctx.lineTo(px + w / 2 + 1, y - 16); ctx.stroke();
     ctx.strokeStyle = grC('#c8b890', L); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - w / 2, y - 16); ctx.quadraticCurveTo(px, y - 5, px + w / 2, y - 16); for (let i = 1; i < 4; i++) { ctx.moveTo(px - w / 2 + i * w / 4, y - 16); ctx.lineTo(px - w / 2 + i * w / 4 + 0.6, y - 9 - Math.sin(i * 2) * 1.5); } ctx.stroke();
     ctx.fillStyle = grC('#9aa890', L); for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(px - 2 + i * 4, y - 13 + Math.sin(time * 1.5 + i) * 0.4, 0.9, 2.6, 0, 0, 7); ctx.fill(); } }
@@ -10171,7 +10226,7 @@ function grNetExtras(s, x, g, h, w, lv, L) {   // what the fence carries: lanter
   for (let i = 0; i < (s.gm || 0); i++) {   // the net harpooners: two stand on the fence top at its ends, the next two on the platforms
     const pf = i >= 2, px = pf ? x + (i === 2 ? out : -out) * (w / 2 + 22) : (i === 0 ? out > 0 : out < 0) ? xs + w : xs, py = pf ? g - h + 3 : g - h - 3, dir = px > x ? 1 : -1;
     if (!pf) grR(px - 6, py, 12, 3, grC('#3a2c20', L));
-    grMan(px, py, { coat: grC('#efe6cc', L), skin: grC('#b88050', L), hc: grC('#1a1a20', L), hat: i % 2 ? 'pet' : 'hoed' }, dir);
+    grMan(px, py, { coat: '#efe6cc', skin: '#b88050', hc: '#1a1a20', hat: i % 2 ? 'pet' : 'hoed' }, dir);
     const p = s.thr > 0 && (s.gi || 0) === i ? Math.sin(Math.min(1, s.thr / 0.25) * Math.PI) : 0;
     ctx.strokeStyle = grC('#6a4a2c', L); ctx.lineWidth = 1.2; ctx.beginPath();
     if (p > 0.02) { const hx = px + dir * 3, hy = py - 6, ex = hx + dir * (8 + 26 * p), ey = hy + 6 + 24 * p; ctx.moveTo(hx - dir * 3, hy - 6 * (1 - p)); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = grC('#b08a3a', L); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 3, ey - 5); ctx.lineTo(ex + dir * 2, ey - 4); ctx.closePath(); ctx.fill(); }
@@ -10243,7 +10298,7 @@ function grBoat(s) {
     ctx.globalAlpha = 1; grR(-6, -nestH - 1, 12, 3, grC('#5a4028', L));
   }
   { const fx = -W / 2 + 3; ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(fx, -8); ctx.lineTo(fx, -26); ctx.stroke(); grFlag(fx, -26, 10, 6, 0); }   // one pennant for the boat: on a pole at the stern
-  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: '#a8452e', fur: '#e8e0cc', skin: '#b88050', cap: '#e8e0cc', belt: '#b8562e', head: '#c8883a' }) : grMan(ax, -ay, { bow: true, len: 13, hat: hat || 'hoed', coat: '#a8452e', skin: '#b88050' }, md, s.aim && (s.fl || 0));   // in the night of cold: harpoon throwers in heavy wool cloaks and sheepskin, copper-headed harpoons (no bows)
+  const gun = (ax, ay, hat) => coldSea() ? harpMan(ax, -ay, md, s.aim && (s.fl || 0), { coat: grC('#a8452e', grL()), fur: grC('#e8e0cc', grL()), skin: grC('#b88050', grL()), cap: grC('#e8e0cc', grL()), belt: grC('#b8562e', grL()), head: grC('#c8883a', grL()) }) : grMan(ax, -ay, { bow: true, len: 13, hat: hat || 'hoed', coat: '#a8452e', skin: '#b88050' }, md, s.aim && (s.fl || 0));   // in the night of cold: harpoon throwers in heavy wool cloaks and sheepskin, copper-headed harpoons (no bows)
   if (s.tm >= 1) gun(0, nestH); if (s.tm >= 2) gun(W / 2 - 10, 8); if (s.tm >= 3) gun(-W / 2 + 10, 8, 'pet'); if (s.tm >= 4) gun(W / 2 - 22, 8, 'pet'); if (s.tm >= 5) gun(-W / 2 + 22, 8);
   if (s.spec2 === 'sniper') {
     const ph = 2 * mastH - 14; ctx.strokeStyle = grC('#4a3220', L); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-9, -nestH); ctx.lineTo(-9, -ph); ctx.moveTo(9, -nestH); ctx.lineTo(9, -ph); ctx.moveTo(-9, -ph + 10); ctx.lineTo(9, -ph); ctx.stroke(); grR(-12, -ph, 24, 3, grC('#5a4028', L));
@@ -10381,7 +10436,7 @@ const grFlagship = t => grSmall(t.x, t.face >= 0 ? 1 : -1, 'tadm', { manned: tru
 
 /* ---------- enemies: the cursed army of sand-wraiths rising from the river, and the Necropolis Barge ---------- */
 function grEyes(c, x, y, P, n) { c.fillStyle = P.glow; c.globalAlpha = 0.9; for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x + i * 3, y, 1, 0, 7); c.fill(); } c.globalAlpha = 1; }
-function grGhostMan(c, x, y, P, e, o) { grMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat }, o), 1, o.flash || 0); grEyes(c, x - 0.8, y - 12.8, P, 2); }
+function grGhostMan(c, x, y, P, e, o) { grMan(x, y, Object.assign({ coat: P.coat, skin: P.skin, hc: P.hat, lit: true }, o), 1, o.flash || 0); grEyes(c, x - 0.8, y - 12.8, P, 2); }
 function grEBoat(c, e, P, hw, h, o) { c.save(); c.globalAlpha = 0.28; c.fillStyle = P.glow; c.beginPath(); c.ellipse(0, 3, hw * 1.05, 3.4, 0, 0, 7); c.fill(); c.restore(); grHull(c, hw, h, Object.assign({ raw: true, col: P.hull, colD: P.hullD, stripe: P.trim }, o)); }
 function grOar(c, x, y, P, ph, len) { c.strokeStyle = P.trim; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3 + Math.sin(ph) * 3, y + (len || 9)); c.stroke(); }
 function grSquare(c, x, yb, w, h, P, a) { // a broad Egyptian linen sail: a wide rectangle between a yard and a boom, ragged and tattered at the lower corners, with a faint hem band
@@ -10400,7 +10455,7 @@ const GRS = {
   cabin: (c, e, P) => { const ph = time * 7 + grSd(e); grEBoat(c, e, P, 9, 5); grOar(c, 1, -5, P, ph, 7); grGhostMan(c, -1, -4, P, e, { hat: 'mong' }); },   // Jackal Scout: a jackal-masked paddler
   cutlass: (c, e, P) => { grEBoat(c, e, P, 13, 6.5); grGhostMan(c, -2, -5.4, P, e, { hat: 'helm' }); const l = e.lunge > 0; c.strokeStyle = '#c8a050'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(1, -9); c.lineTo(l ? 8 : 5, l ? -10 : -17); c.quadraticCurveTo(l ? 15 : 10, l ? -13 : -23, l ? 17 : 12, l ? -6 : -16); c.stroke(); c.lineCap = 'butt'; },   // a Khopesh Raider: the sickle sword
   musket: (c, e, P) => { const f = (e.fireT || 0) > 0.05; grEBoat(c, e, P, 13, 6.5); grGhostMan(c, -2, -5.4, P, e, { hat: 'hoed', bow: true, flash: f ? e.fireT : 0 }); },   // Wraith Archer Barge
-  surgeon: (c, e, P) => { grEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); grMan(-2, -6, { coat: '#e8dcb8', skin: P.skin, hat: 'shaman' }, 1, 0); c.fillStyle = '#b08a3a'; c.fillRect(-5, -8, 3.4, 4.4); c.fillStyle = '#6a4a28'; c.fillRect(-5.6, -8.8, 4.6, 1.2); grEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.beginPath(); c.arc(6.6, -14.6, 1.6, 0, 7); c.fill(); c.fillRect(6, -13, 1.2, 5); c.fillRect(4.6, -11.6, 4, 1.2); c.globalAlpha = 1; c.restore(); },   // the Embalmer: a canopic jar and a glowing ankh
+  surgeon: (c, e, P) => { grEBoat(c, e, P, 13, 7); c.save(); c.scale(1.25, 1.25); grMan(-2, -6, { lit: true, coat: '#e8dcb8', skin: P.skin, hat: 'shaman' }, 1, 0); c.fillStyle = '#b08a3a'; c.fillRect(-5, -8, 3.4, 4.4); c.fillStyle = '#6a4a28'; c.fillRect(-5.6, -8.8, 4.6, 1.2); grEyes(c, -2.8, -17.2, P, 2); c.fillStyle = P.glow; c.globalAlpha = 0.85; c.beginPath(); c.arc(6.6, -14.6, 1.6, 0, 7); c.fill(); c.fillRect(6, -13, 1.2, 5); c.fillRect(4.6, -11.6, 4, 1.2); c.globalAlpha = 1; c.restore(); },   // the Embalmer: a canopic jar and a glowing ankh
   longboat: (c, e, P, t) => { const hw = t.half - 2, ph = time * 3.4 + grSd(e); grEBoat(c, e, P, hw, 9, { bow: 1.4 });   // Boarding Reed Barge
     for (let i = 0; i < 4; i++) { const px = -hw * 0.62 + i * hw * 0.34; grOar(c, px, -8, P, ph + i * 0.2, 12); grGhostMan(c, px, -8, P, e, { hat: i % 2 ? 'pet' : 'muts' }); }
     grGhostMan(c, hw * 0.84, -9, P, e, { hat: 'helm' }); c.strokeStyle = '#b08a3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(hw * 0.84 + 3, -14); c.lineTo(hw * 0.84 + 11, -22); c.stroke(); c.fillStyle = '#b08a3a'; c.beginPath(); c.moveTo(hw * 0.84 + 12, -23); c.lineTo(hw * 0.84 + 8, -22); c.lineTo(hw * 0.84 + 10, -19); c.fill(); },
@@ -11032,6 +11087,7 @@ function hubApply(p) {   // switch exactly one pack on (or none): the packs' own
   else if (p === 'sk') { grOff(); egOff(); jpOff(); skOn(); }
   else if (p === 'du') { grOff(); egOff(); jpOff(); skOff(); duOn(); }
   else { grOff(); egOff(); jpOff(); skOff(); duOff(); }
+  try { audioPreload(p); } catch (e) {}   // prepare this pack's sounds in the background
 }
 function hubSkin(pack, fn) {   // run fn with exactly one skin flag set, then put the flags back
   const d = DU, j = JP, s = SK, g = EG, r = GR; DU = JP = SK = EG = GR = null;
@@ -11266,9 +11322,11 @@ function fogLayerOff() {
   if (!FOGLY.on) return; ctx = FOGLY.keep; FOGLY.on = false;
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(FOGLY.c, 0, 0, VW, VH);
 }
+let GRADE_F = '';
+function gradeCss(on) { const f = on ? 'saturate(0.8)' : ''; if (f !== GRADE_F) { GRADE_F = f; cv.style.filter = f; } }
 function render() {
   if (FOGLY.on) { ctx = FOGLY.keep; FOGLY.on = false; }   // a frame that failed half-way must not leave the fog layer as the drawing target
-  if (hubOn()) { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); hubRender(); return; }
+  if (hubOn()) { gradeCss(false); ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); hubRender(); return; }
   ntSync(); lightUpdate();
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   const L = G.started ? light() : 1;
@@ -11288,10 +11346,10 @@ function render() {
   drawLimits();
   ctx.restore();
 
-  if (SK) { ctx.fillStyle = '#1a0e08'; ctx.globalAlpha = (1 - L) * 0.38; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } else {
+  if (SK) { gradeCss(false); ctx.fillStyle = '#1a0e08'; ctx.globalAlpha = (1 - L) * 0.38; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } else {
   { const ta = (1 - L) * 0.32; if (ta > 0.003) { ctx.fillStyle = K['night-tint']; ctx.globalAlpha = ta; ctx.fillRect(0, 0, VW, VH); } ctx.globalAlpha = 1; }   // by day the tint is fully transparent: not drawn
-  ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.globalAlpha = 0.2; ctx.fillRect(0, 0, VW, VH);
-  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#98a4ab'; ctx.globalAlpha = 0.5 * L + 0.2; ctx.fillRect(0, 0, VW, VH);
+  gradeCss(true);   // the 20% desaturation is no longer a full-screen 'saturation' blend (very costly on a phone's graphics chip) but a filter on the canvas the browser applies for nearly free
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#96a4ad'; ctx.globalAlpha = 0.5 * L + 0.2; ctx.fillRect(0, 0, VW, VH);   // (a touch more blue than before: the filter now comes after the tint and takes 20% of it away again)
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   fogLayerOn();
   { const hz = ctx.createLinearGradient(0, waterY - 90, 0, waterY + 40); hz.addColorStop(0, 'rgba(150,160,165,0)'); hz.addColorStop(0.65, `rgba(150,160,165,${0.2 * L + 0.05})`); hz.addColorStop(1, 'rgba(150,160,165,0)'); ctx.fillStyle = hz; ctx.fillRect(0, waterY - 90, VW, 130); }
@@ -11333,9 +11391,7 @@ function render() {
     const beamSrc = [[CX, waterY - 97 - lhTop(), beamIdx()]]; if (G.t3 && G.lh2) beamSrc.push([DKX(), waterY - 97 - (Math.min(G.lh2, 3) - 1) * 10 - (G.lh2 >= 4 ? 8 : 0), 2]);
     ctx.globalCompositeOperation = 'lighter';
     for (const [lx, ly, bi] of beamSrc) {
-    const gl = ctx.createRadialGradient(lx, ly, 4, lx, ly, 70);
-    gl.addColorStop(0, K.lamp); gl.addColorStop(1, '#ffd27a00');
-    ctx.globalAlpha = k * 0.55; ctx.fillStyle = gl; ctx.fillRect(lx - 70, ly - 70, 140, 140);
+    ctx.globalAlpha = k * 0.55; ctx.drawImage(glowImg(K.lamp, '#ffd27a00', 4 / 70), lx - 70, ly - 70, 140, 140);
     const th = time * (reduce ? 0.12 : 0.5), reach = 900;
     for (let s2 = 0; s2 < 2; s2++) {
       const a0 = th + s2 * Math.PI, cs = Math.cos(a0), sz = Math.sin(a0), f = Math.max(0, sz);
@@ -11357,15 +11413,12 @@ function render() {
     }
     }
     if (!(G.tut && G.tut.T < 2.3)) {
-    const pl = ctx.createRadialGradient(P.x - 12 * P.face, waterY - 28, 2, P.x - 12 * P.face, waterY - 28, 46);
-    pl.addColorStop(0, K.lamp); pl.addColorStop(1, '#ffd27a00');
-    ctx.globalAlpha = (P.ship2 ? 0 : k * 0.06) * (G.tut ? tutSm(2.3, 3.6, G.tut.T) : 1); ctx.fillStyle = pl; { const px = P.x - 12 * P.face; ctx.fillRect(px - 46, waterY - 74, 92, 92); }
+    ctx.globalAlpha = (P.ship2 ? 0 : k * 0.06) * (G.tut ? tutSm(2.3, 3.6, G.tut.T) : 1); if (ctx.globalAlpha > 0) { const px = P.x - 12 * P.face; ctx.drawImage(glowImg(K.lamp, '#ffd27a00', 2 / 46), px - 46, waterY - 74, 92, 92); }
     }
-    for (const t of G.troops) if (t.kind === 'tadm') { const ag = ctx.createRadialGradient(t.x, waterY - 20, 2, t.x, waterY - 20, ADM_AURA); ag.addColorStop(0, K.lamp); ag.addColorStop(1, '#ffd27a00'); ctx.globalAlpha = k * 0.1; ctx.fillStyle = ag; ctx.fillRect(t.x - ADM_AURA, waterY - 20 - ADM_AURA, ADM_AURA * 2, ADM_AURA * 2); }
+    for (const t of G.troops) if (t.kind === 'tadm') { ctx.globalAlpha = k * 0.1; ctx.drawImage(glowImg(K.lamp, '#ffd27a00', 2 / ADM_AURA), t.x - ADM_AURA, waterY - 20 - ADM_AURA, ADM_AURA * 2, ADM_AURA * 2); }
     for (const s of slots) if (s.kind === 'wall' && s.lamp && s.lvl > 0) {
-      const ny = waterY - sh(s) - 3, ng = ctx.createRadialGradient(s.x, ny, 2, s.x, ny, 52);
-      ng.addColorStop(0, K.lamp); ng.addColorStop(1, '#ffd27a00');
-      ctx.globalAlpha = k * 0.075; ctx.fillStyle = ng; ctx.fillRect(s.x - 52, ny - 52, 104, 104);
+      const ny = waterY - sh(s) - 3;
+      ctx.globalAlpha = k * 0.075; ctx.drawImage(glowImg(K.lamp, '#ffd27a00', 2 / 52), s.x - 52, ny - 52, 104, 104);
     }
     for (const s of slots) if (s.kind === 'tower' && s.spec === 'beam' && s.lvl > 0 && s.hp > 0) {
       const d = s.side || 1, bx = s.x + d * 6, by = waterY + wave(s.x) - 78, len = 250;
@@ -11385,9 +11438,7 @@ function render() {
   if (P.ship2 || P.light) {   // the big lantern replaces the small one
     const lx2 = P.x + P.face * (P.ship2 ? 30 : 21), ly2 = waterY + wave(P.x) - (P.ship2 ? 31 : 15), rr = P.ship2 ? 90 : 34;
     ctx.globalCompositeOperation = 'lighter';
-    const lg = ctx.createRadialGradient(lx2, ly2, 2, lx2, ly2, rr);
-    lg.addColorStop(0, K.lamp); lg.addColorStop(1, '#ffd27a00');
-    ctx.globalAlpha = (P.ship2 ? 0.15 : 0.0225) * ((P.ship2 ? 0.3 : 0.18) + (1 - L) * (P.ship2 ? 0.5 : 0.25)); ctx.fillStyle = lg; ctx.fillRect(lx2 - rr, ly2 - rr, rr * 2, rr * 2);   // only a faint disk now (15%): you can still see yourself
+    ctx.globalAlpha = (P.ship2 ? 0.15 : 0.0225) * ((P.ship2 ? 0.3 : 0.18) + (1 - L) * (P.ship2 ? 0.5 : 0.25)); ctx.drawImage(glowImg(K.lamp, '#ffd27a00', 2 / rr), lx2 - rr, ly2 - rr, rr * 2, rr * 2);   // only a faint disk now (15%): you can still see yourself
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   if (G.started && !G.over && !G.storm) drawPrompts();
