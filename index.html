@@ -218,7 +218,7 @@ html, body, button, #veil, #stage { touch-action: manipulation; }   /* a quick d
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v461</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v468</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -277,6 +277,7 @@ const WORLD = 12450, CX = 6800, SPEED = 122;
 // the gradient anew for every lamp, lantern and halo in every night frame, but without the gradient work and the garbage it leaves behind
 const GLOW_C = new Map();
 function glowImg(c0, c1, f) { const k = c0 + '|' + c1 + '|' + f; let c = GLOW_C.get(k); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 128 * f, 128, 128, 128); g.addColorStop(0, c0); g.addColorStop(1, c1); x.fillStyle = g; x.fillRect(0, 0, 256, 256); GLOW_C.set(k, c); return c; }
+let GULL_Q = null;   // a pack's sky leaves its birds here, to be drawn after the far isles and landmarks, so they fly in front of them
 const GULL_ON = {};   // per gull in the sky: is it there; a gull only arrives or leaves while it is off the side of the screen, never pops in or out in view (e.g. when night turns to morning)
 function gullOn(k, i, day, gx) { const a = GULL_ON[k] || (GULL_ON[k] = []); if (a[i] == null || gx < -24 || gx > VW + 24) a[i] = day; return a[i]; }
 let RULES = null;
@@ -1159,6 +1160,7 @@ function dawn() {
     if (s.lvl > 0) s.hp = maxHp(s);
     if (NEED[s.kind] && s.kind !== 'harp') tax += s.hired * 2;
     s.boats.forEach((b, i) => {
+      if (s.kind !== 'harp' && RULES && RULES.nightSpeed && Math.abs(b.x - (s.x + DOCK[i])) > 2) { b.st = 'back'; b.cargo = null; if (b.site) { b.site.res = Math.max(0, b.site.res - 1); b.site = null; } return; }   // with a short night (Ancient Greece) a boat may still be rowing home at dawn: it rows on instead of jumping to its mooring
       if (s.kind !== 'harp') b.x = s.x + DOCK[i];
       if (s.kind === 'harp') { b.hp = 12 + (G.tech.hull ? 6 : 0); return; }
       b.st = 'dock'; b.t = 1 + i * 2; b.cargo = null; b.site = null;
@@ -1811,10 +1813,11 @@ function updateBoats(s, dt) {
   s.boats.forEach((b, i) => {
     const dock = s.x + DOCK[i], sp = spd(s.kind);
     b.anim += dt;
+    if (RULES && RULES.crewHome) { const tgt = G.phase === 'night' && b.st === 'dock' ? 1 : 0; b._in = b.st !== 'dock' ? 0 : b._in == null ? tgt : b._in + Math.sign(tgt - b._in) * Math.min(Math.abs(tgt - b._in), dt / 3); }   // a pack's crews go into the hut for the night (Ancient Greece)
     if (G.phase === 'night' && b.st !== 'dock' && b.st !== 'back') { b.st = 'back'; b.cargo = null; if (b.site) { b.site.res = Math.max(0, b.site.res - 1); b.site = null; } }
     if (b.st === 'dock') {
       b.x = dock; b.t -= dt;
-      if (b.t <= 0 && G.phase === 'day' && b.manned && stockN(s) < stockCap(s)) beginTrip(s, b, dock);
+      if (b.t <= 0 && G.phase === 'day' && b.manned && !(b._in > 0) && stockN(s) < stockCap(s)) beginTrip(s, b, dock);   // (b._in: a pack's crew still walking back from the hut in the morning; only Ancient Greece sets it)
     } else if (b.st === 'out') {
       const dir = Math.sign(b.spot - b.x) || 1; b.face = dir; b.x += dir * sp * dt;
       if ((b.spot - b.x) * dir <= 0) { b.x = b.spot; arrive(s, b, dock); }
@@ -2498,7 +2501,7 @@ function drawFishShadows(L) {
   for (const f of FISH) {
     if (G.tier === 2 && f.hi - f.lo < 100) continue;
     const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a;
-    const x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1;
+    const x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.max(-1, Math.min(1, Math.cos(ph) * 5));
     const sx = x - camX; if (sx < -20 || sx > VW + 20) continue;
     const y = waterY + f.dy + Math.sin(time + f.a) * 2;
     ctx.globalAlpha = 0.38 * (0.35 + 0.65 * L);
@@ -6105,7 +6108,7 @@ function duSky(L) {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
-  { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f5f2ea'; ctx.strokeStyle = '#f5f2ea'; ctx.lineWidth = 1.3; // gulls
+  GULL_Q = () => { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f5f2ea'; ctx.strokeStyle = '#f5f2ea'; ctx.lineWidth = 1.3; // gulls
     for (let i = 0; i < 5; i++) { const gx = ((time * (14 + i * 3) + i * 230 - camX * 0.1) % (VW + 100) + VW + 100) % (VW + 100) - 50, gy = 40 + hsh(i * 3.3) * waterY * 0.35 + Math.sin(time * 0.7 + i) * 6, fl = Math.sin(time * 6 + i * 2) * 3; if (!gullOn('du', i, day, gx)) continue; ctx.beginPath(); ctx.moveTo(gx - 6, gy - fl); ctx.quadraticCurveTo(gx - 2, gy - 3, gx, gy); ctx.quadraticCurveTo(gx + 2, gy - 3, gx + 6, gy - fl); ctx.stroke(); } }
 }
 
@@ -6208,7 +6211,7 @@ function duFish(L) {
   for (let i = 0; i < FISH.length; i++) {
     if (i % 5 === 0 || i % 5 === 3) continue;   // 40% fewer fish in the water
     const f = FISH[i], big = f.hi - f.lo >= 100; if (t === 2 && !big) continue;
-    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1, sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
+    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.max(-1, Math.min(1, Math.cos(ph) * 5)), sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
     const y = waterY + 8 + (f.dy - 14) / 62 * (duBedY(x) - waterY - 22) + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.globalAlpha = al;
     if (sp === 0) { for (let k = 0; k < 4; k++) { const ox = -k * 7 * s, oy = (k % 2 ? 3 : -2) * s + Math.sin(time * 3 + k) * 0.8; ctx.fillStyle = '#3e5460'; ctx.beginPath(); ctx.ellipse(ox, oy, 4.6 * s, 1.7 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ox - 4 * s, oy); ctx.lineTo(ox - 7.4 * s, oy - 2 * s); ctx.lineTo(ox - 7.4 * s, oy + 2 * s); ctx.fill(); ctx.fillStyle = 'rgba(214,230,236,0.6)'; ctx.fillRect(ox - 3 * s, oy + 0.3 * s, 6 * s, 0.9 * s); } } // haring: a little shoal, silver bellies
@@ -7210,7 +7213,7 @@ function jpSky(L) {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
-  { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f5f2ea'; ctx.strokeStyle = '#f5f2ea'; ctx.lineWidth = 1.3; // sea birds
+  GULL_Q = () => { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f5f2ea'; ctx.strokeStyle = '#f5f2ea'; ctx.lineWidth = 1.3; // sea birds
     for (let i = 0; i < 5; i++) { const gx = ((time * (14 + i * 3) + i * 230 - camX * 0.1) % (VW + 100) + VW + 100) % (VW + 100) - 50, gy = 40 + hsh(i * 3.3) * waterY * 0.35 + Math.sin(time * 0.7 + i) * 6, fl = Math.sin(time * 6 + i * 2) * 3; if (!gullOn('jp', i, day, gx)) continue; ctx.beginPath(); ctx.moveTo(gx - 6, gy - fl); ctx.quadraticCurveTo(gx - 2, gy - 3, gx, gy); ctx.quadraticCurveTo(gx + 2, gy - 3, gx + 6, gy - fl); ctx.stroke(); } }
 }
 
@@ -7334,7 +7337,7 @@ function jpFish(L) {
   for (let i = 0; i < FISH.length; i++) {
     if (i % 5 === 0 || i % 5 === 3) continue;   // 40% fewer fish in the water
     const f = FISH[i], big = f.hi - f.lo >= 100; if (t === 2 && !big) continue;
-    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1, sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
+    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.max(-1, Math.min(1, Math.cos(ph) * 5)), sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
     const y = waterY + 8 + (f.dy - 14) / 62 * (jpBedY(x) - waterY - 22) + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.globalAlpha = al;
     if (sp === 0) { for (let k = 0; k < 4; k++) { const ox = -k * 7 * s, oy = (k % 2 ? 3 : -2) * s + Math.sin(time * 3 + k) * 0.8; ctx.fillStyle = '#3e5460'; ctx.beginPath(); ctx.ellipse(ox, oy, 4.6 * s, 1.7 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ox - 4 * s, oy); ctx.lineTo(ox - 7.4 * s, oy - 2 * s); ctx.lineTo(ox - 7.4 * s, oy + 2 * s); ctx.fill(); ctx.fillStyle = 'rgba(214,230,236,0.6)'; ctx.fillRect(ox - 3 * s, oy + 0.3 * s, 6 * s, 0.9 * s); } } // haring: a little shoal, silver bellies
@@ -8432,7 +8435,7 @@ function egSky(L) {
   ctx.globalAlpha = 1;
   if (t === 3) { // the storm: a dull orange veil of dust drifting across the sky
     ctx.save(); const gd = ctx.createLinearGradient(0, 0, 0, waterY); gd.addColorStop(0, 'rgba(120,56,24,0.22)'); gd.addColorStop(1, 'rgba(210,120,50,0.16)'); ctx.fillStyle = gd; ctx.fillRect(0, 0, VW, waterY); ctx.restore(); }
-  { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f7f4ea'; ctx.strokeStyle = '#f7f4ea'; ctx.lineWidth = 1.2; // sacred ibis and egrets: slow wings, long necks
+  GULL_Q = () => { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f7f4ea'; ctx.strokeStyle = '#f7f4ea'; ctx.lineWidth = 1.2; // sacred ibis and egrets: slow wings, long necks
     for (let i = 0; i < 4; i++) { const gx = ((time * (12 + i * 3) + i * 260 - camX * 0.1) % (VW + 100) + VW + 100) % (VW + 100) - 50, gy = 44 + hsh(i * 3.3) * waterY * 0.32 + Math.sin(time * 0.7 + i) * 5, fl = Math.sin(time * 4 + i * 2) * 3.4; if (!gullOn('eg', i, day, gx)) continue; ctx.beginPath(); ctx.moveTo(gx - 7, gy - fl); ctx.quadraticCurveTo(gx - 3, gy - 2, gx, gy); ctx.quadraticCurveTo(gx + 3, gy - 2, gx + 7, gy - fl); ctx.stroke(); ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 5, gy + 2.4); ctx.stroke(); } }
 }
 
@@ -8570,7 +8573,7 @@ function egFish(L) {
   for (let i = 0; i < FISH.length; i++) {
     if (i % 5 === 0 || i % 5 === 3) continue;   // 40% fewer fish in the water
     const f = FISH[i], big = f.hi - f.lo >= 100; if (t === 2 && !big) continue;
-    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1, sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
+    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.max(-1, Math.min(1, Math.cos(ph) * 5)), sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
     const y = waterY + 8 + (f.dy - 14) / 62 * (egBedY(x) - waterY - 22) + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.globalAlpha = al;
     if (sp === 0) { for (let k = 0; k < 4; k++) { const ox = -k * 7 * s, oy = (k % 2 ? 3 : -2) * s + Math.sin(time * 3 + k) * 0.8; ctx.fillStyle = '#5a6a48'; ctx.beginPath(); ctx.ellipse(ox, oy, 4.4 * s, 2.3 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ox - 4 * s, oy); ctx.lineTo(ox - 7 * s, oy - 2.2 * s); ctx.lineTo(ox - 7 * s, oy + 2.2 * s); ctx.fill(); ctx.fillStyle = '#7a8a58'; ctx.beginPath(); ctx.moveTo(ox - 2.4 * s, oy - 2 * s); ctx.lineTo(ox, oy - 3.4 * s); ctx.lineTo(ox + 2.6 * s, oy - 2 * s); ctx.fill(); ctx.fillStyle = 'rgba(214,230,200,0.55)'; ctx.fillRect(ox - 3 * s, oy + 0.6 * s, 6 * s, 0.9 * s); } } // tilapia: a little shoal of deep-bodied olive fish with a long spiny fin
@@ -9721,7 +9724,7 @@ function grSky(L) {
   ctx.globalAlpha = 1;
   if (t === 3) { // the storm: a dull orange veil of dust drifting across the sky
     ctx.save(); const gd = ctx.createLinearGradient(0, 0, 0, waterY); gd.addColorStop(0, 'rgba(120,56,24,0.22)'); gd.addColorStop(1, 'rgba(210,120,50,0.16)'); ctx.fillStyle = gd; ctx.fillRect(0, 0, VW, waterY); ctx.restore(); }
-  { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f7f4ea'; ctx.strokeStyle = '#f7f4ea'; ctx.lineWidth = 1.2; // egrets and shearwaters: slow wings, long necks
+  GULL_Q = () => { const day = L > 0.45 && t !== 3; ctx.fillStyle = '#f7f4ea'; ctx.strokeStyle = '#f7f4ea'; ctx.lineWidth = 1.2; // egrets and shearwaters: slow wings, long necks
     for (let i = 0; i < 4; i++) { const gx = ((time * (12 + i * 3) + i * 260 - camX * 0.1) % (VW + 100) + VW + 100) % (VW + 100) - 50, gy = 44 + hsh(i * 3.3) * waterY * 0.32 + Math.sin(time * 0.7 + i) * 5, fl = Math.sin(time * 4 + i * 2) * 3.4; if (!gullOn('gr', i, day, gx)) continue; ctx.beginPath(); ctx.moveTo(gx - 7, gy - fl); ctx.quadraticCurveTo(gx - 3, gy - 2, gx, gy); ctx.quadraticCurveTo(gx + 3, gy - 2, gx + 7, gy - fl); ctx.stroke(); ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 5, gy + 2.4); ctx.stroke(); } }
 }
 
@@ -9927,7 +9930,7 @@ function grFish(L) {
   for (let i = 0; i < FISH.length; i++) {
     if (i % 5 === 0 || i % 5 === 3) continue;   // 40% fewer fish in the water
     const f = FISH[i], big = f.hi - f.lo >= 100; if (t === 2 && !big) continue;
-    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.cos(ph) >= 0 ? 1 : -1, sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
+    const ph = time * f.v / ((f.hi - f.lo) / 2) + f.a, x = f.lo + (f.hi - f.lo) * (0.5 + 0.5 * Math.sin(ph)), d = Math.max(-1, Math.min(1, Math.cos(ph) * 5)), sx = x - camX; if (sx < -40 || sx > VW + 40) continue;
     const y = waterY + 8 + (f.dy - 14) / 62 * (grBedY(x) - waterY - 22) + Math.sin(time + f.a) * 2, sp = i % 4, s = f.s, al = (0.55 * (0.35 + 0.65 * L));
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.globalAlpha = al;
     if (sp === 0) { for (let k = 0; k < 4; k++) { const ox = -k * 7 * s, oy = (k % 2 ? 3 : -2) * s + Math.sin(time * 3 + k) * 0.8; ctx.fillStyle = '#6a7c8a'; ctx.beginPath(); ctx.ellipse(ox, oy, 4.4 * s, 2.3 * s, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(ox - 4 * s, oy); ctx.lineTo(ox - 7 * s, oy - 2.2 * s); ctx.lineTo(ox - 7 * s, oy + 2.2 * s); ctx.fill(); ctx.fillStyle = '#8a9aa6'; ctx.beginPath(); ctx.moveTo(ox - 2.4 * s, oy - 2 * s); ctx.lineTo(ox, oy - 3.4 * s); ctx.lineTo(ox + 2.6 * s, oy - 2 * s); ctx.fill(); ctx.fillStyle = 'rgba(214,230,200,0.55)'; ctx.fillRect(ox - 3 * s, oy + 0.6 * s, 6 * s, 0.9 * s); } } // tilapia: a little shoal of deep-bodied olive fish with a long spiny fin
@@ -10464,13 +10467,18 @@ function grSwimmer(x, y, ang, k, carry) { // a Greek sponge diver: dark curls, a
 }
 function grSmall(x, face, kind, b, scl) {
   const sc = scl || 1, wy = waterY + wave(x) + 2, L = grL();
+  if (b && b.st != null) {   // at night a moored boat's crew walks along the jetty into the hut, and in the morning back out to the boat (the boat lies empty meanwhile)
+    if (b._hx == null) { const h = slots.find(o => o.boats && o.boats.includes(b)); b._hx = h ? h.x : false; }
+    if (b._hx !== false && b._in != null) { const tgt = G.phase === 'night' ? 1 : 0;   // (b._in is moved on by the boat's own update: RULES.crewHome)
+      if (b._in > 0 && b._in < 1) { const u = Math.min(1, b._in * 1.25), wx = x + (b._hx - x) * u; ctx.save(); if (b._in > 0.8) ctx.globalAlpha = Math.max(0, (1 - b._in) / 0.2);
+        grMan(wx, waterY - 8 - Math.abs(Math.sin(time * 8 + x)) * 0.8, { hat: { fish: 'pet', sal: 'pet', farm: 'muts', dive: 'pet', wood: 'pet' }[kind] || 'pet', coat: '#e8e0cc', skin: '#c08a5a' }, (Math.sign(tgt ? b._hx - x : x - b._hx) || 1), 0); ctx.restore(); } } }
   ctx.save(); ctx.translate(x, wy); ctx.rotate(Math.sin(time * 1.7 + x * 0.05) * 0.03); ctx.scale(face * sc, sc);
   const dim = b && b.manned === false; if (dim) ctx.globalAlpha = 0.45;
   const acc = { fish: '#c9a227', sal: '#7a8a6a', farm: '#4f7a45', dive: '#2a7a8a', harp: '#c04a2a', haul: '#8a5a2a', wood: '#5a7a3a', tarch: '#25508c', tmel: '#b08a3a', tcan: '#5a3a1a', tadm: '#c83a22' }[kind] || '#8a5a2a';
   const diving = kind === 'dive' && b && b.st === 'work', wk = b && b.st === 'work';
   grHull(ctx, kind === 'haul' ? 12 : 11, 7, { col: grC('#a88a48', L), colD: grC('#4a3418', L), stripe: acc, bow: 1.5, stern: 1.1 });
   const hat = { fish: 'pet', sal: 'pet', farm: 'muts', dive: 'pet', harp: 'hoed', haul: 'pet', wood: 'pet', tarch: 'hoed', tmel: 'helm', tcan: 'pet', tadm: 'hoed' }[kind] || 'pet';
-  if (!diving) grMan(-4, -6, { hat, bow: kind === 'tarch', flag: kind === 'tarch', len: 11, sash: kind === 'tarch' || kind === 'tadm', coat: ['tarch', 'tmel', 'tcan', 'tadm'].includes(kind) ? '#a8452e' : '#e8e0cc', pipe: kind === 'haul' }, 1, 0);
+  if (!diving && !(b && b._in > 0)) grMan(-4, -6, { hat, bow: kind === 'tarch', flag: kind === 'tarch', len: 11, sash: kind === 'tarch' || kind === 'tadm', coat: ['tarch', 'tmel', 'tcan', 'tadm'].includes(kind) ? '#a8452e' : '#e8e0cc', pipe: kind === 'haul' }, 1, 0);
   if (kind === 'fish' && !diving) { ctx.strokeStyle = grC('#3a2c20', L); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, -6); ctx.lineTo(3, -20); ctx.stroke(); grP(grC(GRC.sail, L), [3.6, -7, 3.6, -19, 11, -7]); // a small linen sail
     ctx.strokeStyle = '#d8cfa8'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(14, -10); if (wk) { ctx.lineTo(14, -2 + Math.sin(time * 6) * 1.2); } ctx.stroke(); }
   if ((kind === 'sal' || kind === 'farm' || kind === 'wood') && wk) { ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(4, -9); ctx.lineTo(11, -3); ctx.lineTo(11, 3 + Math.sin(time * 8) * 2); ctx.stroke(); if (kind === 'farm') { ctx.strokeStyle = '#6a8a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, 3 + Math.sin(time * 8) * 2); ctx.lineTo(14, 3 + Math.sin(time * 8) * 2); ctx.stroke(); } }
@@ -10875,6 +10883,7 @@ function grAdm(q, wy) {   // the beached wreck is the pack's own Rotting Galleon
 grWrap2('coinGlyph', grCoin); grWrap2('ntDrawWrap', grWrap); grWrap2('drawSites', grSites); grWrap2('drawReef', grReef); grWrap2('drawAdmiral', grAdm); grWrap2('ic', grIc);
 
 function grForest(q, wy) { // the woodcutters' islet (Ancient Greece, first sea): a pale limestone isle with umbrella pines and cypresses, thinning to stumps as it is cut, green again as it grows back
+  wy = waterY;   // an islet is rooted on the seabed: it does not ride the waves
   const X = q.x, fr = Math.max(0, q.stock / q.max), L = Math.max(grL(), Math.min(1, lightBox(X - 60, X + 60) * 0.9)), sd = X * 0.013;
   { const g = ctx.createLinearGradient(0, wy + 2, 0, wy + 120); g.addColorStop(0, 'rgba(40,70,60,0.35)'); g.addColorStop(1, 'rgba(20,40,60,0)'); ctx.fillStyle = g;   // its shadow under the water
     ctx.beginPath(); ctx.moveTo(X - 54, wy + 2); ctx.lineTo(X + 54, wy + 2); ctx.lineTo(X + 80, wy + 120); ctx.lineTo(X - 80, wy + 120); ctx.closePath(); ctx.fill(); }
@@ -10903,17 +10912,17 @@ function grForest(q, wy) { // the woodcutters' islet (Ancient Greece, first sea)
    - The Claw of Archimedes: a great crane on the shore that grabs the nearest ship and smashes it, every few seconds.
    - The harbour is laid out differently (from the second stretch on), and the wrecks and pearl grounds lie elsewhere.
    ===================================================================== */
-const GR_SLOTS1 = [[90, 'fish', 1], [185, 'tower', 1], [285, 'wall', 1],   // the first stretch is the same as everywhere: the tutorial points at these (every net and archer place becomes a house)
-   [390, 'olive', 2], [468, 'dive', 2], [545, 'wheat', 2], [620, 'tower', 2], [690, 'wall', 2],
-   [800, 'shop', 2], [895, 'sal', 2], [990, 'spin', 2], [1095, 'tower', 2], [1190, 'wall', 2],
-   [1320, 'temple', 3], [1415, 'olive', 3], [1495, 'tavern', 3], [1565, 'tower', 3], [1635, 'wall', 3], [1790, 'sheep', 3], [1890, 'tower', 3], [1985, 'wall', 3],
-   [2090, 'sheep', 3], [2175, 'brewery', 3], [2260, 'paper', 3], [2345, 'harbour', 3],   // (Dec 2026: an extra stretch of workshops at each end, so a whole town of level-3 houses can be supplied)
+const GR_SLOTS1 = [[90, 'fish', 1], [185, 'tower', 1], [285, 'wall', 1],   // the first stretch is the same as everywhere: the tutorial points at these (every net and archer place becomes a house; the outer house of each stretch opens the next)
+   [365, 'olive', 2], [443, 'dive', 2], [521, 'wheat', 2], [599, 'tower', 2], [671, 'wall', 2],   // (Dec 2026: evenly spaced, about 78 apart, houses a little closer)
+   [749, 'shop', 2], [827, 'sal', 2], [905, 'spin', 2], [983, 'tower', 2], [1055, 'wall', 2],
+   [1135, 'temple', 3], [1213, 'olive', 3], [1291, 'tavern', 3], [1369, 'tower', 3], [1441, 'wall', 3], [1521, 'sheep', 3], [1599, 'tower', 3], [1671, 'wall', 3],
+   [1751, 'sheep', 3], [1829, 'brewery', 3], [1907, 'paper', 3], [1985, 'harbour', 3],
    [-95, 'wh', 1], [-185, 'sal', 1], [-280, 'tower', 1], [-380, 'wall', 1],
-   [-520, 'tavern', 2], [-610, 'fish', 2], [-705, 'tower', 2], [-805, 'wall', 2],
-   [-925, 'brewery', 2], [-1015, 'bakery', 2], [-1110, 'tower', 2], [-1210, 'wall', 2],
-   [-1320, 'acad', 3], [-1405, 'paper', 3], [-1485, 'tower', 3], [-1560, 'wall', 3], [-1655, 'temple', 3], [-1730, 'books', 3], [-1805, 'tower', 3], [-1875, 'wall', 3],
-   [-1990, 'tavern', 3], [-2075, 'wheat', 3], [-2160, 'books', 3], [-2245, 'bakery', 3]];
-const GR_SITES1 = [[-420, 'tree', 750], [1040, 'tree', 750], [540, 'deep', 6], [1150, 'deep', 6], [-720, 'deep', 6], [-1100, 'deep', 6]];
+   [-460, 'tavern', 2], [-540, 'fish', 2], [-618, 'tower', 2], [-690, 'wall', 2],
+   [-770, 'brewery', 2], [-848, 'bakery', 2], [-926, 'tower', 2], [-998, 'wall', 2],
+   [-1078, 'acad', 3], [-1156, 'paper', 3], [-1234, 'tower', 3], [-1306, 'wall', 3], [-1386, 'temple', 3], [-1464, 'books', 3], [-1542, 'tower', 3], [-1614, 'wall', 3],
+   [-1694, 'tavern', 3], [-1772, 'wheat', 3], [-1850, 'books', 3], [-1928, 'bakery', 3]];
+const GR_SITES1 = [[-420, 'tree', 750], [960, 'tree', 750], [500, 'deep', 6], [1150, 'deep', 6], [-720, 'deep', 6], [-1100, 'deep', 6]];
 // From Dec 2026 Ancient Greece is turning into a resource-management game of its own: no enemies come, the night passes four times as fast,
 // and every net and archer boat place is a house place instead (placeholder houses for now, three levels). Only while this pack runs.
 const grHouseify = list => list.map(r => (r[1] === 'tower' || r[1] === 'wall') ? [r[0], 'house'].concat(r.slice(2)) : r);
@@ -10978,13 +10987,17 @@ const grHarbourAct = s => { let best = null; for (const k of GR_GOODS) if ((R[k]
   return best ? act('sell', { [best]: 3 }, 0, () => { gainCoins(3); addText(s.x, sh(s) + 24, 'Shipped out', K.gold); }, { instant: true, gain: 3 }) : null; };
 const grAgoraAct = s => act('sell', { o: 3 }, 0, () => { gainCoins(3); addText(s.x, sh(s) + 24, 'Sold at the agora', K.gold); }, { instant: true, gain: 3 });
 const GR_RULES = {
-  noEnemies: true, salWood: true, drawTree: (q, wy) => grForest(q, wy), nightSpeed: 4, lh2All: true, town: true,
+  noEnemies: true, salWood: true, crewHome: true, drawTree: (q, wy) => grForest(q, wy), nightSpeed: 4, lh2All: true, town: true,
   crewCap: () => 8 + slots.reduce((n, s) => n + (s.kind === 'house' && s.lvl > 0 ? 1 + s.lvl + (s.villa ? 3 : 0) : 0), 0),   // (a villa keeps both houses' places, and adds 3)   // the crew cap: 8 from the lighthouse, and a house holds 2 more at level 1, 3 at level 2, 4 at level 3   // the lighthouse goes to level 2 once every building of the first stretch stands
   slots1: GR_SLOTS1H, sites1: GR_SITES1, slots2: GR_SLOTS2, slots3: GR_SLOTS3,
   tr: { tmel: { c: 3, s: 2, o: 1 } }, hp: { tmel: 18 }, melD: 2,
   goods: GR_GOODS,
   maxHp: s => s.kind === 'house' ? GR_HOUSE_HP[s.lvl] || 0 : s.kind === 'claw' ? Math.round(GR_CLAW.hp[s.lvl] * (G.tech.hull ? 1.5 : 1)) : 0,
-  newGame(tier) { for (const k of GR_GOODS) R[k] = 0; if (tier === 1) { slots = slots.filter(s => !s.r3); sites = sites.filter(q => q.kind !== 'admiral'); } },   // no wreck of the Admiral (nor its salvage place) in this peaceful town: more room to build
+  newGame(tier) { for (const k of GR_GOODS) R[k] = 0; if (tier === 1) { slots = slots.filter(s => !s.r3); sites = sites.filter(q => q.kind !== 'admiral'); }
+    // the outermost house of each stretch (where the net used to stand) opens the stretch beyond it: nothing past it can be built until it stands
+    const gate = new Set((tier === 1 ? GR_SLOTS1 : SLOTS2.concat(SLOTS3)).filter(r => r[1] === 'wall').map(r => CX + r[0]));
+    for (const sd of [-1, 1]) { let lw = null; slots.filter(s => s.side === sd && s.kind !== 'lh').sort((a, b) => Math.abs(a.x - CX) - Math.abs(b.x - CX)).forEach(s => { s.dep = lw; if (gate.has(s.x)) lw = s; }); }
+  },   // no wreck of the Admiral (nor its salvage place) in this peaceful town: more room to build
   acts(o, a) { if (o.kind === 'house' && o.lvl > 0 && a.space && a.space.icon === 'up' && !o.metOk && !a.space.why) a.space.why = 'needs';   // a house is upgraded only on a day its needs were met that morning
     if (o.kind === 'olive' && o.lvl > 0 && !a.q) a.q = grAgoraAct(o); if (o.kind === 'harbour' && o.lvl > 0 && !a.q) a.q = grHarbourAct(o); },
   dawn() {
@@ -11113,7 +11126,6 @@ function grOlive(s, L) { // the olive press: a whitewashed house under red tiles
   { const px = x + w / 2 + 2, bob = Math.sin(time * 1.2 + x) * (s.wm ? 1.4 : 0); ctx.fillStyle = grC('#8a8478', L); ctx.beginPath(); ctx.ellipse(px, top - 2, 5, 2.4, 0, 0, 7); ctx.fill();   // the press: a stone basin, a long beam over it and a stone weight that rises and falls
     ctx.strokeStyle = grC('#5a4028', L); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w / 2 - 1, top - 10); ctx.lineTo(px + 12, top - 6 + bob); ctx.stroke(); grR(px + 9, top - 6 + bob, 6, 5, grC('#9a9488', L)); }
   for (let i = 0; i < 2 + lv; i++) { const ax = x - w / 2 - 2 - i * 4.4, c = grC(i % 2 ? '#b8743a' : '#a8642e', L); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(ax - 1, top - 9); ctx.quadraticCurveTo(ax - 3.4, top - 4, ax - 0.6, top); ctx.lineTo(ax + 0.6, top); ctx.quadraticCurveTo(ax + 3.4, top - 4, ax + 1, top - 9); ctx.fill(); grR(ax - 1.2, top - 10, 2.4, 1.2, c); }   // amphorae of oil
-  for (let i = 0; i < (s.wm || 0); i++) grMan(x - 4 + i * 8 + Math.sin(time * 2 + i) * 1.4, top, { coat: '#e8dcc0', hat: 'bare', skin: '#c08a5a' }, i % 2 ? -1 : 1, 0);
 }
 function grVilla(s, L) { // the villa: three designs, one chosen when it is built (s.vv); stepped storeys, colonnades, terraces, gardens with cypresses and olives
   { const B = slots.find(o => o.merged && Math.abs(o.x - s.vb) < 1); if (B) grDeck(B, L); }   // the right-hand house's boardwalk stays under the villa: its piles, and the link on to the next quay
@@ -11182,10 +11194,25 @@ function grHouse(s, L) {
   if (tree === 'vine') { ctx.fillStyle = grC('#5e7a3a', L); for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x - w / 2 + 2 + i * 2.4, top - h + 4 + (i % 2) * 2 + i * 1.6, 2, 0, 7); ctx.fill(); } }   // a vine climbing the wall
   if (tree === 'pot' || lv >= 2) { const px = tree === 'pot' ? x + doorX + 6 : x + w / 2 + 3; ctx.fillStyle = grC('#b8743a', L); ctx.beginPath(); ctx.ellipse(px, top - 3, 2.4, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = grC(vr % 2 ? '#c8407a' : '#4a7a3a', L); ctx.beginPath(); ctx.arc(px, top - 7, 2.6, 0, 7); ctx.fill(); }   // a pot of basil (or geraniums) by the door
 }
+// the workers at their posts: one place each (a second and third worker get their own as the building grows); at dusk they walk to the door and go in, at dawn they come out again
+const GR_SPOT = { wheat: [10, 18, 3], sheep: [-2, -12, -18], bakery: [22, 6, -18], brewery: [-20, 10, 18], paper: [14, 22, -20], books: [18, -16, 24], tavern: [20, 4, 14], temple: [-8, 8, 0], olive: [-14, 4, 12] };
+const GR_DOOR = { wheat: -12, sheep: 10, bakery: -6, brewery: -8, paper: -8, books: 0, tavern: -10, temple: 0, olive: 0 };
+function grCrew(s) {
+  const n = s.wm || 0, dt = Math.min(0.1, Math.max(0, time - (s._ct == null ? time : s._ct))), tgt = G.phase === 'night' ? 1 : 0; s._ct = time;
+  s._in = s._in == null ? tgt : s._in + Math.sign(tgt - s._in) * Math.min(Math.abs(tgt - s._in), dt / 3);
+  if (!n || s._in >= 1) return;
+  const sp = GR_SPOT[s.kind] || [20, -20, 27], door = s.x + (GR_DOOR[s.kind] || 0), y0 = waterY - 8, walk = s._in > 0 && s._in < 1, u = Math.min(1, s._in * 1.25);
+  const look = s.kind === 'temple' ? { coat: '#f4f0e6', hat: 'shaman', skin: '#c08a5a' } : { coat: s.kind === 'tavern' ? '#c8a878' : s.kind === 'sheep' ? '#d8c8a0' : '#e8dcc0', hat: 'bare', skin: '#c08a5a' };
+  ctx.save(); if (s._in > 0.8) ctx.globalAlpha = Math.max(0, (1 - s._in) / 0.2);   // through the door
+  for (let i = 0; i < Math.min(n, 6); i++) { const px = s.x + sp[i % 3] + Math.floor(i / 3) * 5, x = px + (door - px) * u;
+    const face = walk ? (Math.sign((tgt ? door - px : px - door)) || 1) : (i % 2 ? -1 : 1), bob = walk ? -Math.abs(Math.sin(time * 8 + i)) * 0.8 : 0;
+    grMan(x + (walk ? 0 : Math.sin(time * 2 + i * 1.7) * 1.4), y0 + bob, look, face, 0); }
+  ctx.restore();
+}
 function grEcoB(s, L) { // the town's economy: each a limewashed building under red tiles with what it makes around it
   const x = s.x, top = waterY - 8, lv = s.lvl, k = s.kind, night = G.phase === 'night', W = grC('#efe8d8', L), WD = grC('#d4cab4', L), RF = grC('#b8562e', L), BL = grC('#2a5a8a', L), WOOD = grC('#6a4a2c', L), t = time;
   const house = (cx, w, h, roofH) => { grR(cx - w / 2, top - h, w, h, W); grR(cx - w / 2, top - h, 2.2, h, WD); grP(RF, [cx - w / 2 - 3, top - h, cx + w / 2 + 3, top - h, cx + w / 2 - 3, top - h - roofH, cx - w / 2 + 3, top - h - roofH]); grR(cx - 2.6, top - 9, 5.2, 9, BL); grR(cx + w / 2 - 7, top - h + 4, 4, 4, night ? grLit() : grC('#3a2c22', L)); };
-  const worker = (wx, c) => { if (s.wm) grMan(wx, top, { coat: c || '#e8dcc0', hat: 'bare', skin: '#c08a5a' }, 1, 0); };
+  const worker = () => {};   // (the workers are drawn by grCrew: one at each post, and they go indoors at night)
   if (k === 'wheat') {   // golden rows of wheat swaying, a small threshing barn, sheaves stacked
     house(x - 12, 14 + lv * 2, 12 + lv * 2, 5); for (let i = 0; i < 4 + lv * 2; i++) { const wx = x + 2 + i * 3.4, sw = Math.sin(t * 1.4 + i) * 1.2; ctx.strokeStyle = grC(i % 2 ? '#d8b048' : '#c8a038', L); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(wx, top); ctx.lineTo(wx + sw, top - 11); ctx.stroke(); ctx.fillStyle = grC('#e0c060', L); ctx.beginPath(); ctx.ellipse(wx + sw, top - 12.5, 1.2, 2.6, sw * 0.1, 0, 7); ctx.fill(); }
     for (let i = 0; i < lv; i++) { grP(grC('#c8a038', L), [x - 24 - i * 5, top, x - 22 - i * 5, top - 8, x - 20 - i * 5, top]); } worker(x + 10);
@@ -11259,8 +11286,11 @@ function grClaw(s, L) { // the Claw of Archimedes: a stone footing, a timber mas
 { // draw them inside the pack's own building wrapper (only while GR is set; the other packs never reach this)
   const prev = drawBld;
   drawBld = function (s) {
-    if (GR && (s.kind === 'olive' || s.kind === 'claw' || s.kind === 'house' || GR_ECO.includes(s.kind))) { const L = grL(); grDeck(s, L); return s.kind === 'olive' ? grOlive(s, L) : s.kind === 'house' ? grHouse(s, L) : s.kind === 'claw' ? grClaw(s, L) : grEcoB(s, L); }
-    return prev.apply(this, arguments);
+    let r;
+    if (GR && (s.kind === 'olive' || s.kind === 'claw' || s.kind === 'house' || GR_ECO.includes(s.kind))) { const L = grL(); grDeck(s, L); r = s.kind === 'olive' ? grOlive(s, L) : s.kind === 'house' ? grHouse(s, L) : s.kind === 'claw' ? grClaw(s, L) : grEcoB(s, L); }
+    else r = prev.apply(this, arguments);
+    if (GR && s.lvl > 0 && WORKERS.includes(s.kind)) grCrew(s);
+    return r;
   };
 }
 /* ---------- the dev menu: "Ancient Greece start" under "Feudal Japan start" ---------- */
@@ -11729,6 +11759,7 @@ function render() {
   tutSnapSky();
   isles(0.2, waterY - 2, 34, mix(K['isle-far-n'], K['isle-far-d'], L));
   isles(0.5, waterY, 20, mix(K['isle-near-n'], K['isle-near-d'], L));
+  if (GULL_Q) { const q = GULL_Q; GULL_Q = null; q(); }   // the birds, in front of the hills and landmarks
   drawSea(L);
   ctx.save(); ctx.translate(-camX, 0); dimUnits(() => { drawLife(L); drawMangroveSand(); drawFishShadows(L); drawBergs(); drawT3Scenery(); drawLair(); drawGhosts(); drawSites(); });
   drawLighthouse(L);
@@ -11756,7 +11787,7 @@ function render() {
   ctx.save(); ctx.translate(-camX, 0);
   for (const p of G.pickups) {
     const sq = Math.max(0.25, Math.abs(Math.cos(time * 5 + p.x))), yy = waterY + wave(p.x) - 4 - p.y - (p.y <= 0 ? Math.sin(time * 2 + p.x) * 1 : 0);
-    ctx.fillStyle = K.gold; if (p.sk) ctx.globalAlpha = Math.max(0.15, 1 - p.sk / 9); else if (p.age > 50 && p.y <= 0) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 14); ctx.beginPath(); ctx.ellipse(p.x, yy, 4 * sq, 4, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = K.gold; if (p.sk) ctx.globalAlpha = Math.max(0.15, 1 - p.sk / 9); else if (p.age > 50 && p.y <= 0) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 14); if (DU || JP || SK || EG || GR) { ctx.save(); ctx.translate(p.x, yy); ctx.scale(sq * 0.78, 0.78); ic('c', 0, 0); ctx.restore(); } else { ctx.beginPath(); ctx.ellipse(p.x, yy, 4 * sq, 4, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;   // with a skin pack, the coins in the water are the pack's own (spinning as they float)
     if (p.y <= 0) { ctx.strokeStyle = K.bone; ctx.globalAlpha = 0.25; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, waterY + wave(p.x) + 0.5, 6, 1.6, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   }
   ctx.strokeStyle = K.bone; ctx.lineWidth = 1.6;
