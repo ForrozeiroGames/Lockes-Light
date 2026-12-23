@@ -218,7 +218,7 @@ html, body, button, #veil, #stage { touch-action: manipulation; }   /* a quick d
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v479</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v480</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -255,8 +255,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- canvas sizing ---------- */
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d', { alpha: false });
-// the game is drawn 1.5 times bigger than the first version (a view of 233 x 311 game units instead of 350 x 467; Dec 2026: 25% bigger than before), the horizon sits 52 units above the bottom (a shallower sea and a thinner seabed) so the top of the tallest lighthouse and the foot of the aurora stay in view; the lighthouse menu keeps the older, wider view (1.2, horizon 100 up); the canvas is drawn at most 1.5 device pixels per CSS pixel
-const ZOOM = 1.5, ZH = 350 / ZOOM, ZW = 467 / ZOOM, ZSEA = 52, DPR_CAP = 1.5; let RZ_HUB = null;
+// the picture is drawn 1.25 times bigger than before (a view of 280 x 374 game units instead of 350 x 467), the horizon sits 100 units above the bottom so the lighthouse top, the sky and the seabed all stay in view (Dec 2026: a closer view was tried and undone; the lighthouse menu has the same view); the canvas is drawn at most 1.5 device pixels per CSS pixel
+const ZOOM = 1.2, ZH = 350 / ZOOM, ZW = 467 / ZOOM, ZSEA = 100, DPR_CAP = 1.5; let RZ_HUB = null;
 let dpr = 1, scale = 1, VW = 520, VH = 360, waterY = 166;
 function resize() {
   const r = cv.getBoundingClientRect();
@@ -3866,8 +3866,7 @@ function drawWhales(L) {
     const cx0 = s.x + s.side * 245, sx = cx0 - camX; if (sx < -120 || sx > VW + 120) continue;
     for (let i = 0; i < 2; i++) {
       const ph = time * (0.16 + i * 0.05) + i * 2.6 + s.x * 0.01, x = cx0 + Math.sin(ph) * 46 + (i - 0.5) * 30, d = Math.max(-1, Math.min(1, Math.cos(ph) * 5));   // (they turn round over a moment instead of flipping)
-      const y = waterY + 18 + i * 11 + Math.sin(time * 0.5 + i) * 3,   // (in the shallower sea of Dec 2026)
-        sz = i ? 0.8 : 1;
+      const y = waterY + 52 + i * 26 + Math.sin(time * 0.5 + i) * 4, sz = i ? 0.8 : 1;
       ctx.save(); ctx.translate(x, y); ctx.scale(d * sz, sz); ctx.globalAlpha = 0.5 * (0.35 + 0.65 * L);
       ctx.fillStyle = '#16293b'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(-30, -2, -34, -10 + Math.sin(time * 2 + i) * 3); ctx.lineTo(-28, 1); ctx.quadraticCurveTo(-31, 8, -35, 11 + Math.sin(time * 2 + i) * 3); ctx.lineTo(-18, 2); ctx.fill();
@@ -6176,7 +6175,7 @@ function duIsles(f, base, amp, color) {
 }
 
 /* ---------- the sea: silt-green Zuiderzee water, with sandbanks (platen) and channel stakes (prikken) of the Wadden ---------- */
-const duBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const duBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function duPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = duBedY(px), L = duL(), c = duC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -7296,7 +7295,7 @@ function jpIsles(f, base, amp, color) {
   if (t === 3) { const lg = ctx.createLinearGradient(0, base - 22, 0, base + 4); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,0.3)'); ctx.fillStyle = lg; ctx.fillRect(0, base - 22, VW, 26); }
 }
 /* ---------- the sea: silt-green Zuiderzee water, with sandbanks (platen) and channel stakes (prikken) of the Wadden ---------- */
-const jpBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const jpBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function jpPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = jpBedY(px), L = jpL(), c = jpC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -8533,7 +8532,7 @@ function egIsles(f, base, amp, color) {
   if (t === 3) { const lg = ctx.createLinearGradient(0, base - 22, 0, base + 4); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,0.3)'); ctx.fillStyle = lg; ctx.fillRect(0, base - 22, VW, 26); }
 }
 /* ---------- the sea: the green-brown water of the Nile, with sandbanks, crocodiles and reed channel markers ---------- */
-const egBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const egBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function egPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = egBedY(px), L = egL(), c = egC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -9891,7 +9890,7 @@ function grTown(f, base, dY0, color, L, t) {
   }
 }
 /* ---------- the sea: the clear turquoise Aegean, with rocky skerries, monk seals and channel markers ---------- */
-const grBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const grBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function grPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = grBedY(px), L = grL(), c = grC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
