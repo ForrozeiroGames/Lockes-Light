@@ -218,7 +218,7 @@ html, body, button, #veil, #stage { touch-action: manipulation; }   /* a quick d
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v470</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v479</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -255,17 +255,17 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- canvas sizing ---------- */
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d', { alpha: false });
-// the picture is drawn 1.25 times bigger than before (a view of 280 x 374 game units instead of 350 x 467), the horizon sits 100 units above the bottom so the lighthouse top, the sky and the seabed all stay in view; the canvas is drawn at most 1.5 device pixels per CSS pixel
-const ZOOM = 1.2, ZH = 350 / ZOOM, ZW = 467 / ZOOM, ZSEA = 100, DPR_CAP = 1.5;
+// the game is drawn 1.5 times bigger than the first version (a view of 233 x 311 game units instead of 350 x 467; Dec 2026: 25% bigger than before), the horizon sits 52 units above the bottom (a shallower sea and a thinner seabed) so the top of the tallest lighthouse and the foot of the aurora stay in view; the lighthouse menu keeps the older, wider view (1.2, horizon 100 up); the canvas is drawn at most 1.5 device pixels per CSS pixel
+const ZOOM = 1.5, ZH = 350 / ZOOM, ZW = 467 / ZOOM, ZSEA = 52, DPR_CAP = 1.5; let RZ_HUB = null;
 let dpr = 1, scale = 1, VW = 520, VH = 360, waterY = 166;
 function resize() {
   const r = cv.getBoundingClientRect();
   dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
   cv.width = Math.max(1, Math.round(r.width * dpr));
   cv.height = Math.max(1, Math.round(r.height * dpr));
-  scale = Math.min(r.height / ZH, r.width / ZW) || 1;
+  let hz = false; try { hz = hubOn(); } catch (e) {} RZ_HUB = hz; scale = Math.min(r.height / (hz ? 350 / 1.2 : ZH), r.width / (hz ? 467 / 1.2 : ZW)) || 1;   // (the lighthouse menu keeps its own, wider view)
   VW = r.width / scale; VH = r.height / scale;
-  waterY = Math.round(VH - ZSEA); document.documentElement.style.setProperty("--bt", Math.round(scale * 68) + "px");
+  waterY = Math.round(VH - (hz ? 100 : ZSEA)); document.documentElement.style.setProperty("--bt", Math.round(scale * 68) + "px");
 }
 new ResizeObserver(resize).observe(cv);
 resize();
@@ -521,7 +521,7 @@ function spark(x, h, n, color) {
   for (let i = 0; i < n; i++) G.parts.push({ x, h, vx: (Math.random() - 0.5) * 140, vy: 40 + Math.random() * 110, life: 0.5 + Math.random() * 0.4, max: 0.9, color, r: 1 + Math.random() * 1.5 });
 }
 function splash(x, n) { spark(x, 2, n, K.bone); }
-const gainCoins = n => { G.coins = Math.min(G.coinCap, G.coins + n); };
+const gainCoins = n => { const v = G.coins + n; G.coins = Math.min(G.coinCap, v); if (v > G.coinCap && RULES && RULES.overflow) RULES.overflow(v - G.coinCap); };   // (a pack may keep what does not fit: the Greek bank)
 function drop(x, vx, vy) { G.pickups.push({ x: Math.max(20, Math.min(WORLD - 20, x)), vx, y: 4, vy, age: 0 }); }
 
 /* ---------- sound (synthesised, no files) ---------- */
@@ -880,6 +880,9 @@ const ruinGone = k => { const q = sites.find(r => r.kind === 'ruin' && r.k === k
 const t3Open = s => G.t3 && s.x >= DKX() - 80 && s.x <= CX + 120; // tier 3: every site between the two lighthouses is open to build, whatever stands or fell
 // a net that lies in ruins still counts as held when a net further out on the same side stands again: everything between them is inside the realm, built before or not
 const depHeld = d => slots.some(w => w.kind === 'wall' && w.lvl > 0 && w.side === d.side && !!w.t3 === !!d.t3 && Math.abs(w.x - CX) > Math.abs(d.x - CX));
+// goods still owed to building orders (a build, an upgrade or a lesson that has been ordered) come first: the workshops only use what is left over
+const ordResv = k => { let n = 0; for (const o of slots) { const od = o.order; if (od && (od.st === 'pay' || od.st === 'haul')) n += Math.max(0, (od.cost[k] || 0) - (od.got[k] || 0)); } for (const o of sites) { const od = o.order; if (od && (od.st === 'pay' || od.st === 'haul')) n += Math.max(0, (od.cost[k] || 0) - (od.got[k] || 0)); } return n; };
+const freeR = k => (R[k] || 0) - ordResv(k);
 const visible = s => !s.merged && (s.lvl > 0 || (!!s.rub && !(s.t3 && !G.t3)) || (s.kind === 'lh' && !!G.tut && !!G.tut.f.lh) || (s.req <= lhLvl() && tutVis(s) && (!s.dep || s.dep.lvl > 0 || depHeld(s.dep) || t3Open(s)) && (s.ruin == null || ruinGone(s.ruin) || t3Open(s)) && !(s.r3 && nRel() < 3) && !(s.kind === 'expl' && G.lost) && !(s.t3 && !G.t3)));
 const objs = () => slots.filter(visible).concat(sites.filter(q => (q.kind === 'villa' && !q.gone) || q.kind === 'shelter' || q.kind === 'isle' || q.kind === 'rowers' || q.kind === 'admiral' || q.kind === 'dark' || (q.kind === 'dutch' && !q.gone && !dutchOut()) || (q.kind === 'beacon' && G.t3 && !G.over) || (q.kind === 'wheel' && !q.taken && ruinGone(9) && G.t3) || (q.kind === 'dark2' && q.x >= G.front - 20) || (q.kind === 'ruin' && !q.gone && q.x >= G.front - 6 && (!q.t3 || G.t3)) || (q.kind === 'icebound' && !q.taken) || (q.kind === 'sunken' && !q.taken && ruinGone(3))));
 const whyText = w => w === 'net' ? 'Build a net first' : w === 'needs' ? 'Its needs were not met this morning' : w === 'all1' ? 'Build every building first' : w === 'carry' ? 'Bring a ship part' : w === 'crew' ? 'No free crew' : w === 'light' ? 'Bring a light' : w === 'flag' ? 'Bring the Flying Dutchman' : w === 'day' ? 'Only by day, with time left' : w === 'fight' ? 'Guardians still awake' : w === 'full' ? 'Quarters full' : '';   // the progression gates (great light, lighthouse level, relics, shipwright ...) show no text at all
@@ -973,8 +976,8 @@ function plantAct(q) {
 function fitAct(o) { return act('u', {}, 0, () => { if (P.carry === 'cannon') { P.cannon = true; banner('Cannon fitted', 'Your boat now fires cannonballs.'); } else { P.bigsail = true; banner('Great sail fitted', 'A tall mast and a big sail. You sail 10% faster.'); } P.carry = null; snd('bell'); splash(o.x, 10); spark(o.x, 30, 14, K.gold); }, { instant: true }); }
 function treeAct(p) {
   const t = TREES[p][G.tree[p]]; if (!t) return null;
-  return act(p === 'd' ? 'def' : 'eco', t.c, 2.5, () => {
-    G.tree[p]++;
+  return act(t.ic || (p === 'd' ? 'def' : 'eco'), t.c, 2.5, () => {
+    G.tree[p]++; if (t.fx) t.fx();   // (a pack's own lighthouse lessons: Ancient Greece)
     if (p === 'd' && G.tree.d === 2) { G.maxHp += 10; G.hp += 10; }
     if (p === 'd' && G.tree.d === 3) { G.maxHp += 20; G.hp += 20; }
   });
@@ -1168,7 +1171,7 @@ function dawn() {
   }
   sites.forEach(q => { q.res = 0; });
   const cold = G.cold; G.cold = false;
-  let need = Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1));
+  let need = Math.ceil(G.crew * (G.tree.e >= 2 && !(RULES && RULES.treeE) ? 0.75 : 1));
   // a normal morning: fish first (1 each), smoked fish only for those left over. After a cold night: smoked fish first (1 each), and those left over need 2 fish each
   let eat, eatM = 0, miss;
   if (cold) { eatM = Math.min(R.m || 0, need); const left = need - eatM; eat = Math.min(R.f, left * 2); miss = left * 2 - eat; }
@@ -1180,7 +1183,7 @@ function dawn() {
     G.crew -= leave;
     msg = leave ? `Hungry: ${leave} sailor${leave > 1 ? 's' : ''} left.` : 'The crew went hungry.';
   }
-  if (G.tree.e >= 3 && tax > 0 && !G.t3) { gainCoins(tax); msg += ` Harbour tax +${tax}.`; }   // no harbour tax in the burning sea: with that many workers it filled the purse every morning
+  if (G.tree.e >= 3 && tax > 0 && !G.t3 && !(RULES && RULES.treeE)) { gainCoins(tax); msg += ` Harbour tax +${tax}.`; }   // no harbour tax in the burning sea: with that many workers it filled the purse every morning
   G.hp = Math.min(G.maxHp, G.hp + 4);
   if (G.tut) G.castQ = []; else planRafts();
   banner(G.hot ? `Day ${dayShow()} - scorching dawn` : `Day ${dayShow()}`, G.pink ? 'A red dawn. The catch runs bigger today.' : msg);
@@ -1787,8 +1790,8 @@ function finishWork(s, b) {
     if (Math.random() < 0.5) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40);
     if (G.tech.dive2) { if (Math.random() < 0.25) drop(b.x, (Math.random() - 0.5) * 70, 120 + Math.random() * 40); else { const t = diveLoot(); c[t] = (c[t] || 0) + 1; } } // lucky divers: a quarter of the dives bring a coin, the rest one more item from the same loot pool
     if (Math.random() < 0.1) for (let i = 0; i < 4; i++) drop(b.x, (Math.random() - 0.5) * 90, 120 + Math.random() * 50); // a lucky dive: 4 coins
-    if (G.t3 && !G.sack2 && (G.coinCap || 0) < 45 && Math.random() < 0.05) { G.sack2 = true; G.coinCap = 45; banner('A bigger sack', 'The diver found a sturdy sack. You can now carry 45 coins.'); snd('bell'); }
-    if (G.day >= 13 && !G.sack && Math.random() < 0.01) { G.sack = true; G.coinCap = 30; banner('A sack of coins', 'The diver found a sack. You can now carry 30 coins.'); snd('bell'); }
+    if (G.t3 && !G.sack2 && (G.coinCap || 0) < 45 + (G.capB || 0) && Math.random() < 0.05) { G.sack2 = true; G.coinCap = 45 + (G.capB || 0); banner('A bigger sack', 'The diver found a sturdy sack. You can now carry 45 coins.'); snd('bell'); }
+    if (G.day >= 13 && !G.sack && Math.random() < 0.01) { G.sack = true; G.coinCap = 30 + (G.capB || 0); banner('A sack of coins', 'The diver found a sack. You can now carry 30 coins.'); snd('bell'); }
     if (Object.keys(c).length) b.cargo = c;
     splash(b.x, 6);
   }
@@ -1814,10 +1817,11 @@ function updateBoats(s, dt) {
     const dock = s.x + DOCK[i], sp = spd(s.kind);
     b.anim += dt;
     if (RULES && RULES.crewHome) { const tgt = G.phase === 'night' && b.st === 'dock' ? 1 : 0; b._in = b.st !== 'dock' ? 0 : b._in == null ? tgt : b._in + Math.sign(tgt - b._in) * Math.min(Math.abs(tgt - b._in), dt / 3); }   // a pack's crews go into the hut for the night (Ancient Greece)
-    if (G.phase === 'night' && b.st !== 'dock' && b.st !== 'back') { b.st = 'back'; b.cargo = null; if (b.site) { b.site.res = Math.max(0, b.site.res - 1); b.site = null; } }
+    if (G.phase === 'night' && b.st !== 'dock' && b.st !== 'back' && b.st !== 'del') { b.st = 'back'; b.cargo = null; if (b.site) { b.site.res = Math.max(0, b.site.res - 1); b.site = null; } }
     if (b.st === 'dock') {
       b.x = dock; b.t -= dt;
-      if (b.t <= 0 && G.phase === 'day' && b.manned && !(b._in > 0) && stockN(s) < stockCap(s)) beginTrip(s, b, dock);   // (b._in: a pack's crew still walking back from the hut in the morning; only Ancient Greece sets it)
+      if (b.delReq && b.manned && !(b._in > 0)) { b.delReq = false; const wl = slots.filter(o => o.kind === 'wh' && o.lvl > 0); b.dest = wl.length ? wl.reduce((p, o) => Math.abs(o.x - s.x) < Math.abs(p.x - s.x) ? o : p).x + 30 : CX; b.load = s.stock; s.stock = {}; b.st = 'del'; }   // (a pack's hut whose goods no hauler fetches sails them to the warehouse itself: Ancient Greece)
+      else if (b.t <= 0 && G.phase === 'day' && b.manned && !(b._in > 0) && stockN(s) < stockCap(s)) beginTrip(s, b, dock);   // (b._in: a pack's crew still walking back from the hut in the morning; only Ancient Greece sets it)
     } else if (b.st === 'out') {
       const dir = Math.sign(b.spot - b.x) || 1; b.face = dir; b.x += dir * sp * dt;
       if ((b.spot - b.x) * dir <= 0) { b.x = b.spot; arrive(s, b, dock); }
@@ -1825,6 +1829,9 @@ function updateBoats(s, dt) {
       b.t -= dt;
       if (s.kind === 'dive' && nearest(b.x, 160)) { b.st = 'back'; b.site = null; }
       else if (b.t <= 0) finishWork(s, b);
+    } else if (b.st === 'del') {
+      const dir = Math.sign(b.dest - b.x) || 1; b.face = dir; b.x += dir * sp * dt;
+      if ((b.dest - b.x) * dir <= 0) { let t = 0; for (const k in b.load || {}) { R[k] = (R[k] || 0) + b.load[k]; t += b.load[k]; } if (t) addText(b.x, 40, '+' + t, K.lamp); b.load = null; b.st = 'back'; }
     } else if (b.st === 'back') {
       const dir = Math.sign(dock - b.x) || 1; b.face = dir; b.x += dir * sp * dt;
       if ((dock - b.x) * dir <= 0) { b.x = dock; b.st = 'dock'; b.t = 1.2; unload(s, b); }
@@ -1851,7 +1858,7 @@ function harpBoats(s, dt) {
 
 function updateHaulers(dt) {
   const wh0 = slotOf('wh'), wh = { kind: 'wh', x: wh0.lvl > 0 ? wh0.x : CX, lvl: Math.max(1, wh0.lvl) };
-  const want = Math.max(0, G.idle);
+  const want = Math.max(0, G.idle) + (RULES && RULES.treeE && G.tree.e >= 2 ? 3 : 0);   // (Ancient Greece: the porters' guild of the lighthouse adds 3 haulers who need no crew)
   const whL = slots.filter(s => s.kind === 'wh' && s.lvl > 0), fl = G.troops.find(t => t.kind === 'tflag' && t.hp > 0), whX = whL.map(s => s.x).concat(fl ? [fl.x] : []), nearWh = x => whX.length ? whX.reduce((b, v) => Math.abs(v - x) < Math.abs(b - x) ? v : b) : CX;
   const nded = whL.reduce((a, s) => a + 2 * (s.whm == null ? s.lvl : s.whm), 0);
   {
@@ -1864,7 +1871,7 @@ function updateHaulers(dt) {
     while (mine() < w2) haulers.push({ x: s.x + 30, st: 'idle', job: null, cargo: null, face: 1, anim: 0, ded: true, home: s });
     for (let i = haulers.length - 1; i >= 0 && mine() > w2; i--) if (haulers[i].ded && haulers[i].home === s && haulers[i].st === 'idle') haulers.splice(i, 1);
   }
-  for (let i = haulers.length - 1; i >= 0; i--) { const h = haulers[i]; if (h.ded && h.st === 'idle' && !whL.includes(h.home)) haulers.splice(i, 1); } // a destroyed or emptied warehouse loses its haulers
+  for (let i = haulers.length - 1; i >= 0; i--) { const h = haulers[i]; if (h.ded && h.st === 'idle' && !whL.includes(h.home)) { if (h.own) h.own.away = Math.max(0, (h.own.away || 0) - 1); haulers.splice(i, 1); } }   // (h.own: a pack's worker who walked to the warehouse himself goes back to work) // a destroyed or emptied warehouse loses its haulers
   jobs = jobs.filter(j => j.kind !== 'supply' || (j.obj.order && j.obj.order.st === 'haul'));
   const flying = (o, k) => jobs.filter(j => j.kind === 'supply' && j.obj === o && j.k === k).length
     + haulers.filter(h => h.job && h.job.kind === 'supply' && h.job.obj === o && h.job.k === k).length;
@@ -1877,8 +1884,12 @@ function updateHaulers(dt) {
       for (let n = flying(o, k); n < want2 && R[k] - queued(k) > 0; n++) jobs.push({ kind: 'supply', obj: o, k, from: nearWh(o.x), to: o.x });
     }
   }
+  if (RULES && RULES.feeds) for (const f of RULES.feeds()) {   // a pack's producers are brought their inputs, 10 at a time, from what the warehouse can spare (Ancient Greece)
+    const on = jobs.some(j => j.kind === 'feed' && j.obj === f.s && j.k === f.k) || haulers.some(h => h.job && h.job.kind === 'feed' && h.job.obj === f.s && h.job.k === f.k);
+    if (!on && freeR(f.k) >= 1) jobs.push({ kind: 'feed', obj: f.s, k: f.k, n: f.n, from: nearWh(f.s.x), to: f.s.x });
+  }
   for (const s of slots) {
-    if (!CAP[s.kind]) continue;
+    if (!CAP[s.kind] && !(RULES && RULES.stocked && RULES.stocked(s))) continue;   // (a pack's producers keep their goods in the hut too: Ancient Greece)
     // 2 or more pieces waiting in a hut (at night even 1) send one hauler, who takes everything there on arrival; once he has picked up, new pieces can send the next one
     const n = stockN(s), th = G.phase === 'night' ? 1 : 2;
     const taken = jobs.some(j => j.slot === s && j.kind === 'collect') || haulers.some(h => h.job && h.job.slot === s && h.job.kind === 'collect' && h.st === 'to');
@@ -1924,7 +1935,11 @@ function updateHaulers(dt) {
     if (Math.abs(g) > 3) { h.x += Math.sign(g) * Math.min(Math.abs(g), sp * dt); h.face = Math.sign(g); continue; }
     if (h.st === 'to') {
       if (h.job.kind === 'collect') { if (!stockN(h.job.slot)) { h.job = null; h.st = 'idle'; continue; } h.cargo = h.job.slot.stock; h.job.slot.stock = {}; }
-      else if (R[h.job.k] > 0) { R[h.job.k]--; h.cargo = { [h.job.k]: 1 }; }
+      else if (h.job.kind === 'feed') { const n = Math.min(10, h.job.n, Math.floor(freeR(h.job.k))); if (n <= 0 || h.job.obj.lvl < 1) { h.job = null; h.st = 'idle'; continue; } R[h.job.k] -= n; h.cargo = { [h.job.k]: n }; }
+      else if (R[h.job.k] > 0) { const k = h.job.k, od = h.job.obj && h.job.obj.order, two = RULES && RULES.treeE && G.tree.e >= 3;   // (Ancient Greece: with yokes a hauler carries 2 at once, as long as the order still needs them)
+        const rest = od && two ? (od.cost[k] || 0) - (od.got[k] || 0) - haulers.reduce((a, o) => a + (o !== h && o.job && o.job.obj === h.job.obj && o.cargo ? (o.cargo[k] || 0) : 0), 0) : 1;
+        if (od && two && rest <= 0) { h.job = null; h.st = 'idle'; continue; }
+        const n = two ? Math.max(1, Math.min(2, R[k], od ? rest : 2)) : 1; R[k] -= n; h.cargo = { [k]: n }; }
       else { h.job = null; h.st = 'idle'; continue; }
       h.st = 'carry';
     } else {
@@ -1932,8 +1947,9 @@ function updateHaulers(dt) {
         let t = 0;
         for (const k in h.cargo) { let n = h.cargo[k]; if (k !== 'c' && dm().res > 1) { const g = G.rgain || (G.rgain = {}); g[k] = (g[k] || 0) + n * (dm().res - 1); const x = Math.floor(g[k]); g[k] -= x; n += x; } R[k] += n; t += n; }
         if (t) addText(h.x, sh(wh) + 18, `+${t}`, K.lamp);
-      } else if (h.job.obj.order) { const od = h.job.obj.order; od.got[h.job.k] = (od.got[h.job.k] || 0) + 1; }
-      else R[h.job.k]++;
+      } else if (h.job.kind === 'feed') { RULES && RULES.fed ? RULES.fed(h.job.obj, h.job.k, h.cargo[h.job.k]) : (R[h.job.k] += h.cargo[h.job.k]); }
+      else if (h.job.obj.order) { const od = h.job.obj.order; od.got[h.job.k] = (od.got[h.job.k] || 0) + ((h.cargo && h.cargo[h.job.k]) || 1); }
+      else R[h.job.k] += (h.cargo && h.cargo[h.job.k]) || 1;
       h.cargo = null; h.job = null; h.st = 'idle';
     }
   }
@@ -1953,19 +1969,19 @@ function produce(dt) {
   const shop = slotOf('shop');
   if (shop && shop.lvl > 0 && shop.wm > 0) {
     shop.pc = (shop.pc || 0) - dt;
-    if (shop.pc <= 0 && R.s >= 4) {
+    if (shop.pc <= 0 && freeR('s') >= 4) {
       const lim = 4 + shop.lvl * 2;
       if (R.d < lim && R.d <= R.h) { R.s -= 2; R.d++; shop.pc = shop.lvl >= 2 ? 7 : 10; addText(shop.x, sh(shop) + 22, '+1', K.lamp); }
       else if (R.h < lim) { R.s -= 2; R.h++; shop.pc = shop.lvl >= 2 ? 7 : 10; addText(shop.x, sh(shop) + 22, '+1', K.lamp); }
     }
   }
   const sm = slotOf('smoke');
-  if (sm && sm.lvl > 0 && sm.wm > 0) { sm.pc = (sm.pc || 0) - dt; if (sm.pc <= 0 && R.f >= 2 && R.m < 8 + sm.lvl * 8 && ((sm.fc || 0) < 5 || R.s >= 1)) { R.f--; R.m++; sm.fc = (sm.fc || 0) + 1; if (sm.fc >= 6) { sm.fc = 0; R.s--; } sm.pc = sm.lvl >= 2 ? 4 : 7; addText(sm.x, sh(sm) + 22, '+1', K.lamp); } }
+  if (sm && sm.lvl > 0 && sm.wm > 0) { sm.pc = (sm.pc || 0) - dt; if (sm.pc <= 0 && freeR('f') >= 2 && R.m < 8 + sm.lvl * 8 && ((sm.fc || 0) < 5 || freeR('s') >= 1)) { R.f--; R.m++; sm.fc = (sm.fc || 0) + 1; if (sm.fc >= 6) { sm.fc = 0; R.s--; } sm.pc = sm.lvl >= 2 ? 4 : 7; addText(sm.x, sh(sm) + 22, '+1', K.lamp); } }
   for (const [kind, out] of [['spin', 'r'], ['tan', 'l']]) {
     const s = slotOf(kind);
     if (s && s.lvl > 0 && s.wm > 0) {
       s.pc = (s.pc || 0) - dt;
-      if (s.pc <= 0 && R.w >= 1 && R[out] < 12) { R.w -= 1; R[out]++; s.pc = s.lvl >= 2 ? 3 : 5; addText(s.x, sh(s) + 22, '+1', K.lamp); }
+      if (s.pc <= 0 && freeR('w') >= 1 && R[out] < 12) { R.w -= 1; R[out]++; s.pc = s.lvl >= 2 ? 3 : 5; addText(s.x, sh(s) + 22, '+1', K.lamp); }
     }
   }
 }
@@ -3134,7 +3150,7 @@ function drawWorkBoats() {
       if (sl.load > 2) { ctx.strokeStyle = '#cfd6dc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sl.x - f * 2, wy - 5); ctx.lineTo(sl.x + f * 4, wy - 22); ctx.stroke(); ctx.fillStyle = '#cfd6dc'; ctx.beginPath(); ctx.moveTo(sl.x + f * 4, wy - 24); ctx.lineTo(sl.x + f * 2.4, wy - 20); ctx.lineTo(sl.x + f * 5.6, wy - 20); ctx.fill(); }
     }
   }
-  for (const h of haulers) { drawSmall(h.x, h.face || 1, 'haul', { cargo: h.cargo, st: h.st, manned: true }, 0.85); if (h.ded) { const hy = waterY + wave(h.x); ctx.fillStyle = K.gold; ctx.fillRect(h.x - 4, hy - 20, 8, 1.8); } }
+  for (const h of haulers) { drawSmall(h.x, h.face || 1, 'haul', { cargo: h.cargo, st: h.st, manned: true, own: h.own, ded: h.ded && !h.own }, 0.85); if (h.ded && !h.own) { const hy = waterY + wave(h.x); ctx.fillStyle = K.gold; ctx.fillRect(h.x - 4, hy - 20, 8, 1.8); } }
 }
 
 // damage states: from 75% health down, cracks, holes and torn nets; at 25% and below, fire and smoke
@@ -3237,9 +3253,9 @@ function drawSlot0(s) {
   }
   if (k === 'wall') { if (G.tier === 2) drawIceRock(s); drawNet(s); } else if (k === 'tower') { drawBoat(s); } else if (k === 'fish') drawHut(s); else if (k === 'ship' || k === 'expl') { if (G.tier === 2) (k === 'ship' ? drawIcebreaker : drawExplorer)(s); else drawShip(s); } else if (k === 'yard' && G.tier === 2) drawShipyard(s); else drawBld(s);   // (an unmanned boat is drawn whole, just without its gunners)
   if (G.tier === 2) iceTouch(s);
-  if (CAP[k]) {
-    let i = 0;
-    for (const key of Object.keys(s.stock)) for (let n = 0; n < s.stock[key]; n++, i++) { ic(key, x - 12 + i * (k === 'wood' ? 3.4 : 6), waterY - 2, 0.55); }
+  if (CAP[k] || (RULES && RULES.feeds && s.stock && Object.keys(s.stock).length)) {   // (a Greek producer's goods wait at its door too)
+    let i = 0; const st = CAP[k] ? (k === 'wood' ? 3.4 : 6) : 3;
+    for (const key of Object.keys(s.stock)) for (let n = 0; n < s.stock[key]; n++, i++) { ic(key, x - 12 + i * st, waterY - 2, 0.55); }
   }
   if (building) drawCon(s);
   else if (s.order && s.order.st === 'build') bar(x, waterY - h - 12, 24, s.order.t / s.order.a.T, K.gold);
@@ -3849,8 +3865,9 @@ function drawWhales(L) {
     if (s.kind !== 'fish' || s.lvl < 1) continue;
     const cx0 = s.x + s.side * 245, sx = cx0 - camX; if (sx < -120 || sx > VW + 120) continue;
     for (let i = 0; i < 2; i++) {
-      const ph = time * (0.16 + i * 0.05) + i * 2.6 + s.x * 0.01, x = cx0 + Math.sin(ph) * 46 + (i - 0.5) * 30, d = Math.cos(ph) >= 0 ? 1 : -1;
-      const y = waterY + 52 + i * 26 + Math.sin(time * 0.5 + i) * 4, sz = i ? 0.8 : 1;
+      const ph = time * (0.16 + i * 0.05) + i * 2.6 + s.x * 0.01, x = cx0 + Math.sin(ph) * 46 + (i - 0.5) * 30, d = Math.max(-1, Math.min(1, Math.cos(ph) * 5));   // (they turn round over a moment instead of flipping)
+      const y = waterY + 18 + i * 11 + Math.sin(time * 0.5 + i) * 3,   // (in the shallower sea of Dec 2026)
+        sz = i ? 0.8 : 1;
       ctx.save(); ctx.translate(x, y); ctx.scale(d * sz, sz); ctx.globalAlpha = 0.5 * (0.35 + 0.65 * L);
       ctx.fillStyle = '#16293b'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(-30, -2, -34, -10 + Math.sin(time * 2 + i) * 3); ctx.lineTo(-28, 1); ctx.quadraticCurveTo(-31, 8, -35, 11 + Math.sin(time * 2 + i) * 3); ctx.lineTo(-18, 2); ctx.fill();
@@ -4355,7 +4372,7 @@ function outlined(str, x, y, fill) {
 const rgba = (col, a) => { const [r, g, b] = hex(col); return `rgba(${r},${g},${b},${a})`; };
 // true when the crew would go hungry at the next dawn: fish and smoked fish together are enough on a normal morning; after a cold night smoked fish feeds one each and the rest need two fish each
 function foodShort() {
-  const need = Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1)), m = R.m || 0;
+  const need = Math.ceil(G.crew * (G.tree.e >= 2 && !(RULES && RULES.treeE) ? 0.75 : 1)), m = R.m || 0;
   if (G.cold) return R.f < (need - Math.min(m, need)) * 2;
   return R.f + m < need;
 }
@@ -4523,7 +4540,7 @@ function drawHud() {
   ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(15, 31, cw - 10, 2.4); ctx.fillStyle = fr >= 1 ? mix(K.gold, '#fff8d0', 0.4 + 0.4 * Math.sin(time * 5)) : K.gold; ctx.fillRect(15, 31, (cw - 10) * fr, 2.4);   // full: the bar glows, more coins would be wasted
   { const pl = Math.round((10 + cw + 6) * scale) + 'px', pt = Math.round(10 * scale + 13 * scale - 15) + 'px', ds = document.documentElement.style;   // the pause button sits right of the coins, at the same height
     if (drawHud.pl !== pl || drawHud.pt !== pt) { drawHud.pl = pl; drawHud.pt = pt; ds.setProperty('--pbx', pl); ds.setProperty('--pby', pt); } }
-  const need = Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1)), cr = `${G.idle}/${G.crew}`, fs = `${R.f}${R.m ? '+' + R.m : ''}`;
+  const need = Math.ceil(G.crew * (G.tree.e >= 2 && !(RULES && RULES.treeE) ? 0.75 : 1)), cr = `${G.idle}/${G.crew}`, fs = `${R.f}${R.m ? '+' + R.m : ''}`;
   ctx.font = `600 12px ${FD}`;
   const w2 = ctx.measureText(cr).width + ctx.measureText(fs).width + 56;
   // the crew and fish chip is gone: the idle crew stand around the lighthouse, the fish show above the fishers; the relics float above your ship
@@ -6159,7 +6176,7 @@ function duIsles(f, base, amp, color) {
 }
 
 /* ---------- the sea: silt-green Zuiderzee water, with sandbanks (platen) and channel stakes (prikken) of the Wadden ---------- */
-const duBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const duBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function duPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = duBedY(px), L = duL(), c = duC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -7279,7 +7296,7 @@ function jpIsles(f, base, amp, color) {
   if (t === 3) { const lg = ctx.createLinearGradient(0, base - 22, 0, base + 4); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,0.3)'); ctx.fillStyle = lg; ctx.fillRect(0, base - 22, VW, 26); }
 }
 /* ---------- the sea: silt-green Zuiderzee water, with sandbanks (platen) and channel stakes (prikken) of the Wadden ---------- */
-const jpBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const jpBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function jpPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = jpBedY(px), L = jpL(), c = jpC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -8057,7 +8074,8 @@ function jpBurnt(x, y, n, k, seed) { // charred stumps after the fire, a few tip
 // what the plants look like at a place: green in the first sea; dead and straw-brown in the frozen sea; in the burning sea dead right of the lighthouse,
 // green between the lighthouse and the old lighthouse, charred beyond it; green everywhere again after the ending
 function jpPlantZ(wx) { if (G.calm >= 1) return 'green'; if (!G.t3) return G.tier === 2 ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
-function jpGrass(x, y, n, k, seed, wx) { // a clump of tall grass (susuki): long arching blades and soft plumes, swaying (withered in the cold, charred in the fire)
+function jpGrass(x, y, n, k, seed, wx) { const d = y - waterY; if (d > 20 && d < 44) { ctx.save(); ctx.translate(0, y); ctx.scale(1, (d - 4) / 40); ctx.translate(0, -y); jpGrass0(x, y, n, k, seed, wx); ctx.restore(); } else jpGrass0(x, y, n, k, seed, wx); }   // plants rooted on the (now shallower) seabed are squeezed so they stay under the surface
+function jpGrass0(x, y, n, k, seed, wx) { // a clump of tall grass (susuki): long arching blades and soft plumes, swaying (withered in the cold, charred in the fire)
   const zn = jpPlantZ(wx == null ? x : wx); if (zn === 'burnt') { jpBurnt(x, y, n, k, seed); return; } const dead = zn === 'dead';
   for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = (22 + (j % 3) * 8 + (seed || 0) % 5) * (dead ? 0.8 : 1), sw = Math.sin(time * 1.1 + (seed || 0) + j * 1.3) * (dead ? 0.5 : 2.4), lean = (j - (n + 1) / 2) * (dead ? 2.4 : 1.6);
     ctx.strokeStyle = jpC(dead ? (j % 2 ? '#7a6a4a' : '#9a8660') : j % 2 ? '#7a9a4a' : '#9aa85a', k); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx, y); ctx.quadraticCurveTo(bx + lean + sw * 0.4, y - hh * 0.6, bx + lean * 2.4 + sw, y - hh); ctx.stroke();
@@ -8515,7 +8533,7 @@ function egIsles(f, base, amp, color) {
   if (t === 3) { const lg = ctx.createLinearGradient(0, base - 22, 0, base + 4); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,0.3)'); ctx.fillStyle = lg; ctx.fillRect(0, base - 22, VW, 26); }
 }
 /* ---------- the sea: the green-brown water of the Nile, with sandbanks, crocodiles and reed channel markers ---------- */
-const egBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const egBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function egPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = egBedY(px), L = egL(), c = egC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -9322,7 +9340,8 @@ egWrap2('drawSmall', egSmall); egWrap2('drawPlayer', egPlayerLit); egWrap2('draw
 // what the river plants look like at a place: green in the flood; dead and straw-brown in the night of cold; in the burning sea it depends on where you are:
 // right of the lighthouse is still the frozen sea (dead), between the lighthouse and the old lighthouse they grow green, beyond the old lighthouse they are charred
 function egPlantZ(wx) { if (G.calm >= 1) return 'green'; if (!G.t3) return egSn() ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
-function egGrass(x, y, n, k, seed, wx) { // a clump of papyrus: tall green stems with a feathery umbrella of fine rays on top, swaying; reeds of the Nile
+function egGrass(x, y, n, k, seed, wx) { const d = y - waterY; if (d > 20 && d < 44) { ctx.save(); ctx.translate(0, y); ctx.scale(1, (d - 4) / 40); ctx.translate(0, -y); egGrass0(x, y, n, k, seed, wx); ctx.restore(); } else egGrass0(x, y, n, k, seed, wx); }   // plants rooted on the (now shallower) seabed are squeezed so they stay under the surface
+function egGrass0(x, y, n, k, seed, wx) { // a clump of papyrus: tall green stems with a feathery umbrella of fine rays on top, swaying; reeds of the Nile
   const zn = egPlantZ(wx == null ? x : wx);
   if (zn === 'burnt') { for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 7 + (j * 5 + (seed || 0)) % 9, lean = (j - (n + 1) / 2) * 1.2; ctx.strokeStyle = egC(j % 2 ? '#1e1814' : '#2e2420', k); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + lean, y - hh); ctx.stroke(); if ((j + (seed || 0)) % 3 === 0) { ctx.fillStyle = `rgba(255,${120 + 60 * Math.sin(time * 3 + j)},40,${0.55 + 0.35 * Math.sin(time * 2.3 + j + (seed || 0))})`; ctx.fillRect(bx + lean - 0.6, y - hh - 0.6, 1.3, 1.3); } } return; }   // charred stumps, a few still glowing at the tip
   const dead = zn === 'dead';   // in the night of cold the papyrus is dead: straw-brown, stiff, the heads bent over and ragged
@@ -9872,7 +9891,7 @@ function grTown(f, base, dY0, color, L, t) {
   }
 }
 /* ---------- the sea: the clear turquoise Aegean, with rocky skerries, monk seals and channel markers ---------- */
-const grBedY = wx => VH - 34 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
+const grBedY = wx => VH - 20 + Math.sin(wx * 0.011) * 4 + Math.sin(wx * 0.037 + 1) * 2;   // the muddy seabed, always visible at the foot of the screen
 function grPile(px, g) { // a pile driven into the mud: it runs all the way down to the seabed instead of fading away
   const by = grBedY(px), L = grL(), c = grC('#2e2318', 0.5 + 0.5 * L);
   ctx.fillStyle = c; ctx.fillRect(px, g - 6, 3, by - g + 8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, g - 6, 1, by - g + 6);
@@ -10077,6 +10096,25 @@ function grTower(L, X, LV, asMain) {
   if (G.tier === 2 && G.final && main) drawAurora(x, g - 130 - T);
   if (main) lhSnow(x, g - 110 - T, g - 123 - T, lw + 2, g - 92 - T, gw, g - 11);
   if (main && G.hp < G.maxHp) bar(x, g - 132 - T, 48, G.hp / G.maxHp, K.good);
+  if (main && G.tree && (G.tree.d || G.tree.e)) grLhLessons(x, g, L);   // what the lighthouse has learnt stands on its quay
+}
+
+// the lighthouse's lessons, seen on its rock: the strongbox, the treasury and the bank (with the coins it holds) on the right; the crane, the porters' guildhouse and a rack of yokes on the left
+function grLhLessons(x, g, L0) {
+  const L = Math.max(L0, Math.min(1, lightBox(x - 80, x + 80) * 0.9)), y = g - 8, stone = grC('#efe8d8', L), stoneD = grC('#b8ae98', L), roof = grC('#b0563a', L), wood = grC('#7a5434', L), woodD = grC('#5a3c24', L), gold = grC('#d8b048', L);
+  const d = G.tree.d || 0, e = G.tree.e || 0;
+  if (e >= 2) { const X = x - 60; grR(X - 11, y - 16, 22, 16, grC('#e4d8bc', L)); ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(X - 13, y - 16); ctx.lineTo(X, y - 24); ctx.lineTo(X + 13, y - 16); ctx.closePath(); ctx.fill();   // the porters' guildhouse
+    grR(X - 3, y - 9, 6, 9, woodD); grR(X - 9, y - 12, 3, 3, grC('#3a3028', L)); grR(X + 6, y - 12, 3, 3, grC('#3a3028', L)); }
+  if (e >= 1) { const X = x - 40; ctx.strokeStyle = wood; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X, y - 30); ctx.lineTo(X - 14, y - 22); ctx.stroke();   // the dockhands' crane, a load swinging from its jib
+    ctx.lineWidth = 0.7; ctx.strokeStyle = grC('#c8b890', L); const sw = Math.sin(time * 1.3) * 1.5; ctx.beginPath(); ctx.moveTo(X - 13, y - 22); ctx.lineTo(X - 13 + sw, y - 12); ctx.stroke(); grR(X - 16 + sw, y - 12, 6, 4, grC('#a07a4a', L)); }
+  if (e >= 3) { const X = x - 26; for (let i = 0; i < 3; i++) { ctx.strokeStyle = wood; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(X, y - 3 - i * 3.2, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } }   // a rack of carrying yokes
+  if (d >= 2) { const X = x + 62; grR(X - 10, y - 4, 20, 4, stoneD); for (let i = 0; i < 4; i++) grR(X - 8 + i * 5, y - 17, 2, 13, stone);   // the treasury: a little round tholos
+    ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(X - 11, y - 17); ctx.quadraticCurveTo(X, y - 28, X + 11, y - 17); ctx.closePath(); ctx.fill(); }
+  if (d >= 3) { const X = x + GR_BANK_X; grR(X - 13, y - 3, 26, 3, stoneD); grR(X - 12, y - 19, 24, 3, stone); for (let i = 0; i < 4; i++) grR(X - 10 + i * 6.3, y - 16, 2.2, 13, stone);   // the bank: a columned hall, the coins it holds heaped on its steps
+    ctx.fillStyle = stone; ctx.beginPath(); ctx.moveTo(X - 13, y - 19); ctx.lineTo(X, y - 26); ctx.lineTo(X + 13, y - 19); ctx.closePath(); ctx.fill(); grR(X - 9, y - 15, 18, 11, grC('#5a4a38', L));
+    const n = G.bank || 0; if (n > 0) { const r = 2 + Math.sqrt(n) * 0.9; ctx.fillStyle = gold; ctx.beginPath(); ctx.ellipse(X, y - 1, r * 1.4, r * 0.6, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = grC('#f4dc80', L); ctx.beginPath(); ctx.ellipse(X - r * 0.3, y - 1 - r * 0.35, r * 0.5, r * 0.18, 0, 0, 7); ctx.fill();
+      ctx.font = `700 8px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined(String(n), X, y - 32, K.gold); } }
+  if (d >= 1) { const X = x + 26; grR(X - 5, y - 6, 10, 6, wood); grR(X - 5, y - 7, 10, 1.8, woodD); grR(X - 5.5, y - 4.5, 11, 1, gold); grR(X - 1, y - 5, 2, 2.4, gold); }   // the strongbox of the larger purse
 }
 
 const grMax = s => { try { return s.lvl > 0 && s.lvl >= maxLvl(s); } catch (e) { return false; } };
@@ -10478,7 +10516,8 @@ function grSmall(x, face, kind, b, scl) {
   const diving = kind === 'dive' && b && b.st === 'work', wk = b && b.st === 'work';
   grHull(ctx, kind === 'haul' ? 12 : 11, 7, { col: grC('#a88a48', L), colD: grC('#4a3418', L), stripe: acc, bow: 1.5, stern: 1.1 });
   const hat = { fish: 'pet', sal: 'pet', farm: 'muts', dive: 'pet', harp: 'hoed', haul: 'pet', wood: 'pet', tarch: 'hoed', tmel: 'helm', tcan: 'pet', tadm: 'hoed' }[kind] || 'pet';
-  if (!diving && !(b && b._in > 0)) grMan(-4, -6, { hat, bow: kind === 'tarch', flag: kind === 'tarch', len: 11, sash: kind === 'tarch' || kind === 'tadm', coat: ['tarch', 'tmel', 'tcan', 'tadm'].includes(kind) ? '#a8452e' : '#e8e0cc', pipe: kind === 'haul' }, 1, 0);
+  if (b && b.own) grMan(-4, -6, Object.assign({ len: 11 }, grWorkLook(b.own)), 1, 0);   // a building's own worker, rowing its goods himself: in his working clothes, not a hauler's
+  else if (!diving && !(b && b._in > 0)) grMan(-4, -6, { hat, bow: kind === 'tarch', flag: kind === 'tarch', len: 11, sash: kind === 'tarch' || kind === 'tadm', coat: ['tarch', 'tmel', 'tcan', 'tadm'].includes(kind) ? '#a8452e' : b && b.ded ? '#c4ad80' : '#e8e0cc', pipe: kind === 'haul' && !(b && b.ded) }, 1, 0);   // (a warehouse's own hauler wears an ochre tunic, no pipe)
   if (kind === 'fish' && !diving) { ctx.strokeStyle = grC('#3a2c20', L); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, -6); ctx.lineTo(3, -20); ctx.stroke(); grP(grC(GRC.sail, L), [3.6, -7, 3.6, -19, 11, -7]); // a small linen sail
     ctx.strokeStyle = '#d8cfa8'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(14, -10); if (wk) { ctx.lineTo(14, -2 + Math.sin(time * 6) * 1.2); } ctx.stroke(); }
   if ((kind === 'sal' || kind === 'farm' || kind === 'wood') && wk) { ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(4, -9); ctx.lineTo(11, -3); ctx.lineTo(11, 3 + Math.sin(time * 8) * 2); ctx.stroke(); if (kind === 'farm') { ctx.strokeStyle = '#6a8a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, 3 + Math.sin(time * 8) * 2); ctx.lineTo(14, 3 + Math.sin(time * 8) * 2); ctx.stroke(); } }
@@ -10738,7 +10777,8 @@ grWrap2('drawSmall', grSmall); grWrap2('drawPlayer', grPlayerLit); grWrap2('draw
 // what the river plants look like at a place: green in the flood; dead and straw-brown in the night of cold; in the burning sea it depends on where you are:
 // right of the lighthouse is still the frozen sea (dead), between the lighthouse and the old lighthouse they grow green, beyond the old lighthouse they are charred
 function grPlantZ(wx) { if (G.calm >= 1) return 'green'; if (!G.t3) return grSn() ? 'dead' : 'green'; return wx > CX + 30 ? 'dead' : wx < CX - 1750 ? 'burnt' : 'green'; }
-function grGrass(x, y, n, k, seed, wx) { // a clump of Neptune grass (posidonia): long green ribbon blades swaying in the swell
+function grGrass(x, y, n, k, seed, wx) { const d = y - waterY; if (d > 20 && d < 44) { ctx.save(); ctx.translate(0, y); ctx.scale(1, (d - 4) / 40); ctx.translate(0, -y); grGrass0(x, y, n, k, seed, wx); ctx.restore(); } else grGrass0(x, y, n, k, seed, wx); }   // plants rooted on the (now shallower) seabed are squeezed so they stay under the surface
+function grGrass0(x, y, n, k, seed, wx) { // a clump of Neptune grass (posidonia): long green ribbon blades swaying in the swell
   const zn = grPlantZ(wx == null ? x : wx);
   if (zn === 'burnt') { for (let j = 0; j < n + 2; j++) { const bx = x + (j - (n + 1) / 2) * 3, hh = 7 + (j * 5 + (seed || 0)) % 9, lean = (j - (n + 1) / 2) * 1.2; ctx.strokeStyle = grC(j % 2 ? '#1e1814' : '#2e2420', k); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + lean, y - hh); ctx.stroke(); if ((j + (seed || 0)) % 3 === 0) { ctx.fillStyle = `rgba(255,${120 + 60 * Math.sin(time * 3 + j)},40,${0.55 + 0.35 * Math.sin(time * 2.3 + j + (seed || 0))})`; ctx.fillRect(bx + lean - 0.6, y - hh - 0.6, 1.3, 1.3); } } return; }   // charred stumps, a few still glowing at the tip
   const dead = zn === 'dead';   // in the night of cold the papyrus is dead: straw-brown, stiff, the heads bent over and ragged
@@ -10938,9 +10978,9 @@ const GR_HOUSE_HP = [0, 12, 18, 26];
 // keys: c drachmae, s timber, r rope, l linen, i iron, o olive oil, a wheat, n bread, u wool, e beer, x paper, k books
 const GR_PROD = {
   olive: { out: 'o', t: [16, 12, 10] },
-  wheat: { out: 'a', t: [7.2, 5.6, 3.6] },   // (two wheat farms at level 3 feed two bakeries and two breweries for a full town)
+  wheat: { out: 'a', t: [6, 4.6, 3] },   // (two wheat farms at level 3 feed two bakeries and two breweries for a full town)
   sheep: { out: 'u', t: [16, 13, 10] },
-  bakery: { out: 'n', inp: { a: 2 }, t: [14, 11, 9] },
+  bakery: { out: 'n', inp: { a: 2 }, t: [12, 9.5, 7.5] },
   brewery: { out: 'e', inp: { a: 2 }, t: [16, 13, 10] },
   paper: { out: 'x', inp: { s: 1 }, t: [16, 13, 10] },
   books: { out: 'k', inp: { x: 2, u: 1 }, t: [20, 16, 13] },
@@ -10950,6 +10990,34 @@ const GR_PROD = {
 const GR_VILLA_COST = { c: 25, s: 20, i: 4, b: 3, o: 6, u: 6, k: 2 };   // a lot of everything: drachmae, timber, iron, bronze, olive oil, wool and books
 const GR_GOODS = ['o', 'a', 'n', 'u', 'e', 'x', 'k', 'g'], GR_GOOD_CAP = 50;   // (room for a day's needs of a whole town, plus a night's for the taverns and temples)
 // the weaver (the rope walk) also weaves fine clothes from wool, and the workshop also makes sails from sea grass: a second job with its own clock
+// the producers keep their own small stores: up to 20 of each input (brought by the haulers, 10 a trip, from what the warehouse can spare after the building orders) and up to 10 of what they make (taken to the warehouse by the haulers)
+const GR_IN_CAP = 20, GR_OUT_CAP = 10, GR_DAYF = 1.3;   // (they work 30% faster by day, as they no longer work at night)
+const grInv = s => s.inv || (s.inv = {});
+const grInputs = s => { const pd = GR_PROD[s.kind], ex = GR_EXTRA[s.kind], o = {}; if (pd && !pd.svc && pd.inp) Object.assign(o, pd.inp); if (ex) Object.assign(o, ex.inp); return o; };
+// when no hauler comes for 10 seconds, a producer's worker walks to the warehouse himself (for up to 10 of an input it has run out of, or with its full store of goods), and a fisher's or woodcutter's boat sails its full catch there; the walking worker makes nothing until he is back
+const GR_WAIT = 10;
+const grTaken = (s, kind, k) => haulers.some(h => h.job && h.job.kind === kind && (kind === 'collect' ? h.job.slot === s : h.job.obj === s && h.job.k === k));
+function grCourier(s, job) { s.away = (s.away || 0) + 1; haulers.push({ x: s.x, st: 'to', job, cargo: null, face: 1, anim: 0, ded: true, home: null, own: s }); }
+function grSelfHaul(dt) {
+  for (const s of slots) s.away = 0; for (const h of haulers) if (h.own) h.own.away = (h.own.away || 0) + 1;   // (counted afresh: a worker on his way is one less at work)
+  const wl = slots.filter(o => o.kind === 'wh' && o.lvl > 0), whx = x => wl.length ? wl.reduce((p, o) => Math.abs(o.x - x) < Math.abs(p.x - x) ? o : p).x : CX;
+  for (const s of slots) { const boats = CAP[s.kind] && s.boats && s.boats.some(b => b.manned);
+    if (s.lvl < 1 || !(boats || s.wm > 0)) { s.wOut = 0; continue; }
+    const prod = (GR_PROD[s.kind] && !GR_PROD[s.kind].svc) || GR_EXTRA[s.kind];
+    if (!boats && !prod) continue;
+    const full = boats ? stockN(s) >= stockCap(s) : Object.values(s.stock).reduce((a, v) => a + v, 0) >= GR_OUT_CAP;
+    if (full && !grTaken(s, 'collect') && !(boats && s.boats.some(b => b.st === 'del' || b.delReq)) && (boats || (s.away || 0) < s.wm)) { s.wOut = (s.wOut || 0) + dt;
+      if (s.wOut >= GR_WAIT) { s.wOut = 0; const qi = jobs.findIndex(j => j.kind === 'collect' && j.slot === s); if (qi >= 0) jobs.splice(qi, 1);
+        if (boats) { const b = s.boats.find(b => b.st === 'dock' && b.manned); if (b) b.delReq = true; }
+        else grCourier(s, { kind: 'collect', slot: s, from: s.x, to: whx(s.x) }); } }
+    else s.wOut = 0;
+    if (prod && G.phase !== 'night') { const inp = grInputs(s), inv = grInv(s); s.wIn = s.wIn || {};
+      for (const k in inp) { const short = (inv[k] || 0) < inp[k] && freeR(k) >= 1 && !grTaken(s, 'feed', k) && (s.away || 0) < s.wm;
+        if (!short) { s.wIn[k] = 0; continue; } s.wIn[k] = (s.wIn[k] || 0) + dt;
+        if (s.wIn[k] >= GR_WAIT) { s.wIn[k] = 0; const qi = jobs.findIndex(j => j.kind === 'feed' && j.obj === s && j.k === k); if (qi >= 0) jobs.splice(qi, 1);
+          grCourier(s, { kind: 'feed', obj: s, k, n: GR_IN_CAP - (inv[k] || 0), from: whx(s.x), to: s.x }); } } }
+  }
+}
 const GR_EXTRA = { spin: { out: 'g', inp: { u: 1 }, t: [12, 9, 7] }, shop: { out: 'l', inp: { w: 1 }, t: [5, 3, 3], cap: 12 } };
 // what a house uses each morning, by level; met in full, it may be upgraded that day
 const GR_NEED_L = [null, { o: 1 }, { n: 1, e: 1 }, { g: 1, k: 1 }], GR_STRETCH = 350;   // what each house level adds to the morning needs
@@ -10984,10 +11052,15 @@ const GR_COSTS = {
 const GR_CLAW = { reach: [0, 95, 115, 135], dmg: [0, 4, 6, 9], cd: [0, 6.5, 5.5, 4.5], hp: [0, 14, 22, 32] };
 const GR_OIL_CAP = s => 8 + s.lvl * 6;
 const grHarbourAct = s => { let best = null; for (const k of GR_GOODS) if ((R[k] || 0) >= 3 && (!best || R[k] > R[best])) best = k;   // the harbour ships out whatever is piled highest: 3 of it for 3 drachmae
-  return best ? act('sell', { [best]: 3 }, 0, () => { gainCoins(3); addText(s.x, sh(s) + 24, 'Shipped out', K.gold); }, { instant: true, gain: 3 }) : null; };
-const grAgoraAct = s => act('sell', { o: 3 }, 0, () => { gainCoins(3); addText(s.x, sh(s) + 24, 'Sold at the agora', K.gold); }, { instant: true, gain: 3 });
+  const pr = GR_PRICE[best] || 3; return best ? act('sell', { [best]: 3 }, 0, () => { gainCoins(pr); addText(s.x, sh(s) + 24, 'Shipped out', K.gold); }, { instant: true, gain: pr }) : null; };
+const GR_PRICE = { o: 1 };   // drachmae for 3 of a good (olive oil is cheap: a house turns 1 oil and its fish into 1 drachma)
+const grAgoraAct = s => act('sell', { o: 3 }, 0, () => { gainCoins(1); addText(s.x, sh(s) + 24, 'Sold at the agora', K.gold); }, { instant: true, gain: 1 });   // 3 oil for 1 drachma
 const GR_RULES = {
-  noEnemies: true, salWood: true, crewHome: true, drawTree: (q, wy) => grForest(q, wy), nightSpeed: 4, lh2All: true, town: true,
+  noEnemies: true, salWood: true, crewHome: true, treeE: true,
+  stocked: s => s.lvl > 0 && (!!(GR_PROD[s.kind] && !GR_PROD[s.kind].svc) || !!GR_EXTRA[s.kind]) && Object.keys(s.stock).every(k => !s.stock[k] || (R[k] || 0) < (k === 'l' ? 99 : grCap())),   // a hauler fetches a producer's goods while the warehouse has room for them
+  feeds() { const o = []; for (const s of slots) if (s.lvl > 0 && s.wm > 0) { const inp = grInputs(s), inv = grInv(s); for (const k in inp) if ((inv[k] || 0) <= GR_IN_CAP - 10) o.push({ s, k, n: GR_IN_CAP - (inv[k] || 0) }); } return o; },
+  fed(s, k, n) { if (s.lvl > 0) grInv(s)[k] = (grInv(s)[k] || 0) + n; else R[k] = (R[k] || 0) + n; },
+ drawTree: (q, wy) => grForest(q, wy), nightSpeed: 4, lh2All: true, town: true,
   crewCap: () => 8 + slots.reduce((n, s) => n + (s.kind === 'house' && s.lvl > 0 ? 1 + s.lvl + (s.villa ? 3 : 0) : 0), 0),   // (a villa keeps both houses' places, and adds 3)   // the crew cap: 8 from the lighthouse, and a house holds 2 more at level 1, 3 at level 2, 4 at level 3   // the lighthouse goes to level 2 once every building of the first stretch stands
   slots1: GR_SLOTS1H, sites1: GR_SITES1, slots2: GR_SLOTS2, slots3: GR_SLOTS3,
   tr: { tmel: { c: 3, s: 2, o: 1 } }, hp: { tmel: 18 }, melD: 2,
@@ -11002,20 +11075,20 @@ const GR_RULES = {
     if (o.kind === 'olive' && o.lvl > 0 && !a.q) a.q = grAgoraAct(o); if (o.kind === 'harbour' && o.lvl > 0 && !a.q) a.q = grHarbourAct(o); },
   dawn() {
     // each morning a house is supplied level by level: level 1 needs olive oil; level 2 also bread and beer, with a tavern within 2 stretches; level 3 also fine clothes and books, with a temple within 3 stretches. It uses the goods of every level it is supplied for, pays 1 drachma per supplied level, and may be upgraded that day only if all its levels were supplied. (Fish for the crew is eaten as always.)
-    let n = 0; const fed = (R.f || 0) + (R.m || 0) >= Math.ceil(G.crew * (G.tree.e >= 2 ? 0.75 : 1));   // (the crew eats right after this: enough fish in store means every house had its fish)
+    let n = 0; const fed = (R.f || 0) + (R.m || 0) >= Math.ceil(G.crew * (G.tree.e >= 2 && !(RULES && RULES.treeE) ? 0.75 : 1));   // (the crew eats right after this: enough fish in store means every house had its fish)
     for (const s of slots) if (s.kind === 'house' && s.lvl > 0) { let m = 0;
       for (let L = 1; L <= Math.min(3, s.lvl); L++) { const nd = GR_NEED_L[L];
-        if (!Object.keys(nd).every(k => (R[k] || 0) >= nd[k]) || (L === 2 && !grNear(s, 'tavern')) || (L === 3 && !grNear(s, 'temple'))) break;
+        if (!Object.keys(nd).every(k => freeR(k) >= nd[k]) || (L === 2 && !grNear(s, 'tavern')) || (L === 3 && !grNear(s, 'temple'))) break;
         for (const k in nd) R[k] -= nd[k]; m = L; }
       s.metL = m; s.metOk = m >= s.lvl; s.pay = m || (fed && Math.random() < 0.5 ? 1 : 0); }   // a house that had only its fish still pays 1 drachma half the mornings
     for (const s of slots) if (s.kind === 'house' && s.lvl > 0 && !s.merged) { let m = s.pay; if (s.villa) { const b = slots.find(o => o.merged && o.kind === 'house' && Math.abs(o.x - s.vb) < 1); m += (b ? b.pay : 0) + (s.metOk && (!b || b.metOk) ? 1 : 0); }   // a villa pays for both its halves, plus 1 when fully supplied
       n += m; addText(s.villa ? (s.x + s.vb) / 2 : s.x, sh(s) + 22, '+' + m, m ? K.gold : '#a0a0a0'); }
-    if (n) gainCoins(n);
+    if (n) { const room = Math.max(0, G.coinCap - G.coins), p = Math.min(n, room); if (p) gainCoins(p); if (n > p && G.tree.d >= 3) { const b = Math.min(n - p, GR_BANK_CAP - (G.bank || 0)); G.bank = (G.bank || 0) + b; if (b) addText(CX + GR_BANK_X, waterY - 46, '+' + b + ' in the bank', K.gold); } }   // the tax goes into the purse; with the bank built, what the purse cannot hold goes to the bank at the lighthouse (up to 100)
   },
   noCheatCrew: true,
   dusk() {   // each staffed tavern or temple worker uses his goods (a tavern: bread and beer; a temple: a book and bread); the reach for tonight's house needs is one stretch per supplied worker (a temple one more)
     for (const s of slots) if ((s.kind === 'tavern' || s.kind === 'temple') && s.lvl > 0) { const inp = GR_PROD[s.kind].inp; let n = 0;
-      for (let i = 0; i < Math.min(s.wm || 0, s.lvl); i++) { if (!Object.keys(inp).every(k => (R[k] || 0) >= inp[k])) break; for (const k in inp) R[k] -= inp[k]; n++; }
+      for (let i = 0; i < Math.min(s.wm || 0, s.lvl); i++) { if (!Object.keys(inp).every(k => freeR(k) >= inp[k])) break; for (const k in inp) R[k] -= inp[k]; n++; }
       s.reach = n ? n + (s.kind === 'temple' ? 1 : 0) + ((s.kind === 'tavern' && G.tech.hearth) || (s.kind === 'temple' && G.tech.oracle) ? 1 : 0) : 0;
       if (visible(s)) addText(s.x, sh(s) + 22, s.reach ? 'Reach ' + s.reach : (s.wm ? 'Out of goods' : 'No staff'), s.reach ? K.lamp : '#a0a0a0'); }
   },
@@ -11023,6 +11096,10 @@ const GR_RULES = {
   siteAct(q) { const a = q.a, b = q.b; if (!a || !b || a.villa || b.merged || a.order || !a.metOk || !b.metOk) return null;   // the villa: two neighbouring level-3 houses merged into one great house, built like any building (builders, haulers, scaffolding, time)
     const v = act('up', GR_VILLA_COST, 14, () => { a.villa = true; { const used = slots.filter(o => o.villa && o !== a).map(o => o.vv); const free = [0, 1, 2].filter(k => !used.slice(-2).includes(k)); a.vv = (free.length ? free : [0, 1, 2])[Math.floor(Math.random() * (free.length || 3))]; } a.vb = b.x; b.merged = true; b.order = null; q.gone = true; a.flash = 0.4; spark((a.x + b.x) / 2, 40, 24, K.gold); addText((a.x + b.x) / 2, 70, 'A villa!', K.gold); snd('bell'); }); v.villa = true; v.vb = b.x; return v; },
   update(dt) {
+    grSelfHaul(dt);
+    if (G.bank > 0 && Math.abs(P.x - CX) < 80) { G.bankT = (G.bankT || 0) - dt;   // sailing past the lighthouse, the bank spits its coins out onto the sea, as many as the purse has room for
+      const out = G.pickups.filter(p => !p.got && Math.abs(p.x - CX) < 160).length;
+      if (G.bankT <= 0 && G.coins + out < G.coinCap) { G.bankT = 0.12; G.bank--; drop(CX + GR_BANK_X, (Math.random() - 0.5) * 140, 200 + Math.random() * 80); snd('coin', null, 30); } }
     { // a villa spot appears between two neighbouring houses that both stand at level 3 (and goes again if that stops being so)
       const row = slots.filter(s => s.kind !== 'lh' && !s.merged && (G.t3 || !s.t3)).sort((p, q) => p.x - q.x), want = new Set();
       for (let i = 0; i + 1 < row.length; i++) { const a = row[i], b = row[i + 1]; if (a.kind === 'house' && b.kind === 'house' && a.lvl >= 3 && b.lvl >= 3 && !a.villa && !b.villa && b.x - a.x < 160 && (a.x < CX) === (b.x < CX) && visible(a) && visible(b)) want.add(a); }
@@ -11030,24 +11107,18 @@ const GR_RULES = {
       for (const a of want) if (!sites.some(q => q.kind === 'villa' && q.a === a)) { const b = row[row.indexOf(a) + 1]; sites.push({ kind: 'villa', x: (a.x + b.x) / 2, a, b, temp: true, res: 0 }); }
     }
     for (const s of slots) {
-      const pd = GR_PROD[s.kind];
-      if (pd && !pd.svc && s.lvl > 0 && s.wm > 0) {   // a batch every few seconds, each worker adds his own pace; it waits (and tries again shortly) while its inputs are missing or its store is full
-        s.pc = (s.pc || 0) - dt * s.wm * grSpd(s.kind);
+      const pd = GR_PROD[s.kind], day = G.phase !== 'night';   // the workers are indoors at night: nothing is made then
+      if (s.wa) { grInv(s).a = (grInv(s).a || 0) + s.wa; s.wa = 0; }   // (wheat carried to the door in older saves)
+      if (pd && !pd.svc && s.lvl > 0 && s.wm > 0 && day) {   // a batch every few seconds, each worker adds his own pace; its inputs come from its own store (the haulers bring them, 10 at a time) and the batch waits in the hut for a hauler to take it to the warehouse (at most 10)
+        s.pc = (s.pc || 0) - dt * Math.max(0, s.wm - (s.away || 0)) * grSpd(s.kind) * GR_DAYF;
         if (s.pc <= 0) {
-          const cap = grCap(), inp = pd.inp || {}, n = (pd.n || 1) + grPlus(s.kind);
-          const own = k => k === 'a' ? (s.wa || 0) : 0, have = k => (R[k] || 0) + own(k);   // the bakery and the brewery first use the wheat carried to their own door
-          if (pd.out === 'a') {   // the farmhands carry each batch of wheat to the bakery or the brewery, half the time each (to whichever still has room); with neither, it goes to the store
-            const to = slots.filter(q => (q.kind === 'bakery' || q.kind === 'brewery') && q.lvl > 0 && (q.wa || 0) < 10);
-            const q = to.length ? to[Math.floor(Math.random() * to.length)] : null;
-            if (q) { q.wa = (q.wa || 0) + n; addText(s.x, sh(s) + 22, '+' + n, K.lamp); s.pc = pd.t[Math.min(2, s.lvl - 1)]; continue; }
-          }
-          const ok = Object.keys(inp).every(k => have(k) >= inp[k]) && (pd.out === 'c' || (R[pd.out] || 0) < cap);
-          if (ok) { for (const k in inp) { let need = inp[k]; if (k === 'a') { const u = Math.min(need, s.wa || 0); s.wa = (s.wa || 0) - u; need -= u; } R[k] -= need; } if (pd.out === 'c') gainCoins(n); else R[pd.out] = Math.min(cap, (R[pd.out] || 0) + n); addText(s.x, sh(s) + 22, '+' + n, pd.out === 'c' ? K.gold : K.lamp); s.pc = pd.t[Math.min(2, s.lvl - 1)]; }
+          const inp = pd.inp || {}, n = (pd.n || 1) + grPlus(s.kind), inv = grInv(s);
+          if (Object.keys(inp).every(k => (inv[k] || 0) >= inp[k]) && (s.stock[pd.out] || 0) + n <= GR_OUT_CAP) { for (const k in inp) inv[k] -= inp[k]; s.stock[pd.out] = (s.stock[pd.out] || 0) + n; addText(s.x, sh(s) + 22, '+' + n, K.lamp); s.pc = pd.t[Math.min(2, s.lvl - 1)]; }
           else s.pc = 2;
         }
       }
       const ex = GR_EXTRA[s.kind];
-      if (ex && s.lvl > 0 && s.wm > 0) { s.pc2 = (s.pc2 || 0) - dt * s.wm * (s.kind === 'spin' && G.tech.loom ? 1.25 : 1); if (s.pc2 <= 0) { const cap = ex.cap || grCap(), inp = ex.inp; if (Object.keys(inp).every(k => (R[k] || 0) >= inp[k]) && (R[ex.out] || 0) < cap) { for (const k in inp) R[k] -= inp[k]; R[ex.out] = (R[ex.out] || 0) + 1; addText(s.x, sh(s) + 30, '+1', K.lamp); s.pc2 = ex.t[Math.min(2, s.lvl - 1)]; } else s.pc2 = 2; } }
+      if (ex && s.lvl > 0 && s.wm > 0 && day) { s.pc2 = (s.pc2 || 0) - dt * Math.max(0, s.wm - (s.away || 0)) * (s.kind === 'spin' && G.tech.loom ? 1.25 : 1) * GR_DAYF; if (s.pc2 <= 0) { const inp = ex.inp, inv = grInv(s); if (Object.keys(inp).every(k => (inv[k] || 0) >= inp[k]) && (s.stock[ex.out] || 0) < GR_OUT_CAP) { for (const k in inp) inv[k] -= inp[k]; s.stock[ex.out] = (s.stock[ex.out] || 0) + 1; addText(s.x, sh(s) + 30, '+1', K.lamp); s.pc2 = ex.t[Math.min(2, s.lvl - 1)]; } else s.pc2 = 2; } }
       if (s.kind === 'claw') {
         if (s.grab) { s.grab.t += dt; if (s.grab.t > 1.6) s.grab = null; }
         if (s.lvl < 1 || s.hp <= 0) continue;
@@ -11071,6 +11142,7 @@ const GR_RULES = {
 const GR_ENC_OLD = [];
 
 const GR_ENC = [
+  { gr: true, n: 'Lighthouse lessons', k: 'lh', b: 'Only in Ancient Greece. Once the lighthouse is at its third level it teaches two lines of lessons. The bank: a larger purse (15 more drachmae), a treasury (25 more), and at last the bank itself, beside the lighthouse: from then on the part of the houses\' tax that does not fit in your purse goes into the bank (up to 100 drachmae), and when you sail past the lighthouse it spits the coins out onto the sea for you to pick up, as many as your purse can hold. The porters: quick dockhands (haulers 20% faster), the porters\' guild (3 more haulers who need no crew) and yokes (a hauler carries 2 goods at once to a building site). With all six, the Great Light can be built.', lv: [] },
   { gr: true, n: 'Woodcutter', k: 'sal', b: 'Only in Ancient Greece. Its woodcutters row to the wooded islet nearest the hut and fell pines for timber (sometimes bringing sea grass too). The woods hold 750 timber and grow back 30 every morning (50 with the forester from the academy); a bare islet is replanted after three mornings. Each level adds a boat.', lv: [] },
   { gr: true, n: 'Academy', k: 'acad', b: 'In Ancient Greece the academy has six levels (two for each level of the lighthouse) and teaches the town\'s crafts, two at each level: the plough (wheat farms 25% faster) and shears (sheep farms 25% faster); the oven (+1 bread a batch) and the cask (+1 beer); the loom (weavers 25% faster) and the screw press (+1 olive oil); papyrus (paper mills 25% faster) and amphorae (room for 25 more of every good); scribes (+1 book) and the hearth (taverns reach 1 stretch further); the forester (the woods grow back 50 a morning instead of 30) at level 2; at last the oracle (temples reach 1 stretch further). The old boat lessons are still taught too.', lv: [] },
   { gr: true, n: 'Weaver', k: 'spin', b: 'Only in Ancient Greece. Besides hemp rope, its weavers make fine clothes from wool. Level 3 houses need fine clothes each morning.', lv: [] },
@@ -11083,11 +11155,21 @@ const GR_ENC = [
   { gr: true, n: 'Bookbinder', k: 'books', b: 'Only in Ancient Greece. Built with timber and rope. Binders make books from 2 paper and 1 wool. The temple asks for books.', lv: [] },
   { gr: true, n: 'Tavern', k: 'tavern', b: 'Only in Ancient Greece. Under a vine pergola it serves bread and beer. Each worker you recruit there uses 1 bread and 1 beer at dusk; with its goods he serves the houses 1 stretch to each side, so a level 3 tavern with 2 supplied workers reaches 2 stretches both ways. Level 2 houses need a tavern within reach.', lv: [] },
   { gr: true, n: 'Temple', k: 'temple', b: 'Only in Ancient Greece. A Doric temple. Each priest you recruit there uses 1 book and 1 bread as offerings at dusk; a temple with 1 supplied priest reaches 2 stretches to each side, with 2 priests 3, with 3 priests 4. Level 3 houses need a temple within reach.', lv: [] },
-  { gr: true, n: 'Harbour', k: 'harbour', b: 'Only in Ancient Greece. A stone quay with a crane. Q ships out 3 of whatever good is piled highest, for 3 drachmae.', lv: [] },
+  { gr: true, n: 'Harbour', k: 'harbour', b: 'Only in Ancient Greece. A stone quay with a crane. Q ships out 3 of whatever good is piled highest, for 3 drachmae (olive oil only 1).', lv: [] },
   { gr: true, n: 'House', k: 'house', b: 'Only in Ancient Greece, for now a placeholder. A family house (oikos) of limewashed stone under a terracotta roof. Its place is where other harbours have their nets and archer boats: in this pack no enemies come, the harbour simply grows. Each morning a house is supplied level by level: olive oil for level 1; also bread and beer for level 2 (with a staffed tavern within reach); also fine clothes and books for level 3 (with a staffed temple within reach). It pays 1 drachma for each level it was supplied (a house with only its fish pays 1 drachma half the mornings), and can only be upgraded on a day all its levels were supplied.', lv: ['A small one-room house with a yard wall.', 'Two storeys, with a wooden balcony.', 'A fine town house with a columned porch and a garden.'] },
-  { gr: true, n: 'Olive press', k: 'olive', b: 'Only in Ancient Greece. Pressers turn the olives of the grove into olive oil, a resource no other harbour has. The agora buys it (Q: 3 oil for 3 drachmae), and so does the harbour.', lv: [] }
+  { gr: true, n: 'Olive press', k: 'olive', b: 'Only in Ancient Greece. Pressers turn the olives of the grove into olive oil, a resource no other harbour has. The agora buys it (Q: 3 oil for 1 drachma), and so does the harbour.', lv: [] }
 ];
+// the lighthouse's lessons in Ancient Greece (between its third level and the Great Light): a bank, and porters
+const GR_BANK_CAP = 100, GR_BANK_X = 44;
+const GR_TREES = {
+  d: [{ n: 'Larger purse', ic: 'c', c: { c: 4, s: 6 }, fx: () => { G.capB = (G.capB || 0) + 15; G.coinCap += 15; } },
+      { n: 'Treasury', ic: 'c', c: { c: 6, s: 8, x: 2 }, fx: () => { G.capB = (G.capB || 0) + 25; G.coinCap += 25; } },
+      { n: 'Bank', ic: 'c', c: { c: 8, s: 10, i: 2, k: 2 }, fx: () => { G.bank = G.bank || 0; } }],
+  e: [{ n: 'Quick dockhands', ic: 'eco', c: { c: 5, s: 3 } },
+      { n: "Porters' guild", ic: 'eco', c: { c: 6, s: 4, r: 2 } },
+      { n: 'Yokes', ic: 'eco', c: { c: 8, s: 5, b: 1, u: 3 } }] };
 function grRulesOn() {
+  if (!TREES.__gr) { TREES.__gr = { d: TREES.d, e: TREES.e }; TREES.d = GR_TREES.d; TREES.e = GR_TREES.e; }   // the lighthouse's two lines of lessons: a bank instead of defences, porters instead of the cannery
   RULES = GR_RULES;
   for (const k of GR_GOODS) { if (!KEYS.includes(k)) KEYS.push(k); if (R[k] == null) R[k] = 0; }
   for (const k of ['olive'].concat(Object.keys(GR_PROD).filter(k => k !== 'olive'))) { if (!WORKERS.includes(k)) WORKERS.push(k); HIRE[k] = { c: 2 }; NEED[k] = 1; }
@@ -11107,6 +11189,7 @@ function grRulesOff() {
   for (const k of GR_ECO) delete SH[k];
   for (let i = ENC.length - 1; i >= 0; i--) if (ENC[i].gr) ENC.splice(i, 1);
   while (GR_ENC_OLD.length) { const [i, e] = GR_ENC_OLD.pop(); ENC.splice(Math.min(i, ENC.length), 0, e); }
+  if (TREES.__gr) { TREES.d = TREES.__gr.d; TREES.e = TREES.__gr.e; delete TREES.__gr; }
   if (TECH.__gr) { const t0 = TECH.__gr; TECH.length = 0; TECH.push(...t0); delete TECH.__gr; }
   for (const tab of [T1_COSTS, COSTS]) if ('__grAcad' in tab) { tab.acad = tab.__grAcad; delete tab.__grAcad; }
   if ('__grAcad' in SH) { if (SH.__grAcad === undefined) delete SH.acad; else SH.acad = SH.__grAcad; delete SH.__grAcad; }
@@ -11197,12 +11280,13 @@ function grHouse(s, L) {
 // the workers at their posts: one place each (a second and third worker get their own as the building grows); at dusk they walk to the door and go in, at dawn they come out again
 const GR_SPOT = { wheat: [10, 18, 3], sheep: [-2, -12, -18], bakery: [22, 6, -18], brewery: [-20, 10, 18], paper: [14, 22, -20], books: [18, -16, 24], tavern: [20, 4, 14], temple: [-8, 8, 0], olive: [-14, 4, 12] };
 const GR_DOOR = { wheat: -12, sheep: 10, bakery: -6, brewery: -8, paper: -8, books: 0, tavern: -10, temple: 0, olive: 0 };
+const grWorkLook = s => s.kind === 'temple' ? { coat: '#f4f0e6', hat: 'shaman', skin: '#c08a5a' } : { coat: s.kind === 'tavern' ? '#c8a878' : s.kind === 'sheep' ? '#d8c8a0' : '#e8dcc0', hat: 'bare', skin: '#c08a5a' };   // the working clothes of a building's workers
 function grCrew(s) {
-  const n = s.wm || 0, dt = Math.min(0.1, Math.max(0, time - (s._ct == null ? time : s._ct))), tgt = G.phase === 'night' ? 1 : 0; s._ct = time;
+  const n = Math.max(0, (s.wm || 0) - (s.away || 0)), dt = Math.min(0.1, Math.max(0, time - (s._ct == null ? time : s._ct))), tgt = G.phase === 'night' ? 1 : 0; s._ct = time;
   s._in = s._in == null ? tgt : s._in + Math.sign(tgt - s._in) * Math.min(Math.abs(tgt - s._in), dt / 3);
   if (!n || s._in >= 1) return;
   const sp = GR_SPOT[s.kind] || [20, -20, 27], door = s.x + (GR_DOOR[s.kind] || 0), y0 = waterY - 8, walk = s._in > 0 && s._in < 1, u = Math.min(1, s._in * 1.25);
-  const look = s.kind === 'temple' ? { coat: '#f4f0e6', hat: 'shaman', skin: '#c08a5a' } : { coat: s.kind === 'tavern' ? '#c8a878' : s.kind === 'sheep' ? '#d8c8a0' : '#e8dcc0', hat: 'bare', skin: '#c08a5a' };
+  const look = grWorkLook(s);
   ctx.save(); if (s._in > 0.8) ctx.globalAlpha = Math.max(0, (1 - s._in) / 0.2);   // through the door
   for (let i = 0; i < Math.min(n, 6); i++) { const px = s.x + sp[i % 3] + Math.floor(i / 3) * 5, x = px + (door - px) * u;
     const face = walk ? (Math.sign((tgt ? door - px : px - door)) || 1) : (i % 2 ? -1 : 1), bob = walk ? -Math.abs(Math.sin(time * 8 + i)) * 0.8 : 0;
@@ -11749,6 +11833,7 @@ let GRADE_F = '';
 function gradeCss(on) { const f = on ? 'saturate(0.8)' : ''; if (f !== GRADE_F) { GRADE_F = f; cv.style.filter = f; } }
 function render() {
   if (FOGLY.on) { ctx = FOGLY.keep; FOGLY.on = false; }   // a frame that failed half-way must not leave the fog layer as the drawing target
+  if (hubOn() !== RZ_HUB) resize();   // the menu and the game each have their own view
   if (hubOn()) { gradeCss(false); ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); hubRender(); return; }
   ntSync(); lightUpdate();
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
