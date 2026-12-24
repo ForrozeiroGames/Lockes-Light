@@ -218,7 +218,7 @@ html, body, button, #veil, #stage { touch-action: manipulation; }   /* a quick d
       <button class="btn dv" id="vDev" type="button">Dev speed</button>
     </div>
   </div>
-<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v490</div>
+<button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><g class="pp"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g><path class="pl" d="M7 5l12 7-12 7z" hidden/></svg></button><button id="muteBtn" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="xx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><div id="diffMenu" hidden><div class="dm"><h3>Choose difficulty</h3><button class="btn" type="button" data-d="easy">Beginner<small>Less enemies, more resources.</small></button><button class="btn" type="button" data-d="normal">Normal<small>The game as designed.</small></button><button class="btn" type="button" data-d="hard">Expert<small>More enemies.</small></button><button class="btn" type="button" data-d="insane" hidden>Insane<small>Far more enemies. Opens after beating the game.</small></button></div></div><button id="encBtn" type="button" aria-label="Encyclopedia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg></button><div id="enc" hidden><div class="el"></div><div class="ep"></div><button class="ex" type="button" aria-label="Close">×</button></div><button id="devSpd" type="button" hidden>Speed x2.5: off</button><div id="ver">v496</div>
 </main>
 
 <div class="pad" aria-label="Touch controls">
@@ -1138,7 +1138,7 @@ const t1cmp = n => n <= 20 ? n : 20 + (n - 20) * 0.6;
 const edRaw = () => G.sp && !G.testEnv ? guardEd(G.sp.tag, G.sp.k) : G.t3 && !G.testEnv ? Math.max(1, (G.day - (G.t3day || 1) + 1) * 1.2) : G.tier === 2 && !G.testEnv && !G.t3 ? Math.max(1, G.day * 24 / 55) : G.tier === 1 && !G.testEnv && !G.t3 ? Math.max(1, 0.75 * (G.day + (G.preTot || 0)) - (G.preTot || 0) - 0.75 * (dayN() - t1cmp(dayN()))) : G.day;
 // the night difficulty keeps growing as before until night 30 (tier 1 and 2) or night 10 of the third sea; after that it climbs at only 0.1x the old rate (about one night harder every ten)
 const nEffN = (n, cap, t2, t3) => t2 ? (n <= 30 ? n * 28 / 30 : 28 + 0.1 * (n - 30)) : t3 ? (n <= 10 ? n * 0.65 : 6.5 + 0.1 * (n - 10)) : n <= cap ? n : cap + 0.1 * (n - cap);   // the second sea is eased all the way (night 30 plays like 28, night 15 like 14); the third sea plays night 10 like night 6; after that everything climbs at 0.1x
-const ed = () => { const v = ed0(); return RULES && RULES.edK ? Math.max(1, 1 + (v - 1) * RULES.edK) : v; };   // (a pack may let the nights grow harder more slowly: Ancient Greece)
+const ed = () => { const v = ed0(); return RULES && RULES.edK && !G.sp ? Math.max(1, 1 + (v - 1) * RULES.edK) : v; };   // (a pack may let the nights grow harder more slowly: Ancient Greece; not the guardian fights)
 const ed0 = () => {
   if (G.sp || G.testEnv) return edRaw();
   const t3 = !!G.t3, n = t3 ? G.day - (G.t3day || 1) + 1 : G.tier === 2 ? G.day : dayN(), cap = t3 ? 10 : 30;
@@ -1239,6 +1239,7 @@ function giveRelic() {
 }
 function spawnGuards(tag, home, smalls, bigs, boss) {
   const gm = guardMul(tag, G.sp ? G.sp.k : 0); smalls = Math.round(smalls * gm.n); bigs = Math.round(bigs * gm.n); if (!G.testEnv) { smalls = dRound(smalls * dm().en); bigs = Math.max(bigs ? 1 : 0, dRound(bigs * dm().en)); }   // the difficulty scales the guardian fights too
+  if (RULES && RULES.guardK) { smalls = Math.round(smalls * RULES.guardK.small); bigs = Math.round(bigs * RULES.guardK.n); }   // (a pack's harder guardian fights: Ancient Greece)
   if (tag === 'adm' && G.tier === 2 && G.sp && G.sp.k >= 1) { const b8 = bigs * 0.8; bigs = Math.floor(b8) + (Math.random() < b8 - Math.floor(b8) ? 1 : 0); }   // Dutchman gates 2 and 3: 0.8x as many large ships (on average)
   const bonus = tag === 'dk' ? [3, 10] : tag === 'lair' ? [6, 16] : [0, 0], k = G.sp ? G.sp.k : 0;
   for (let i = 0; i < smalls + bigs; i++) {
@@ -4446,7 +4447,7 @@ function drawRow(x, y, r) {
   if (r.key === 'space' || TOUCH) r.key = null;
   const zs = TOUCH ? 1.15 : 1; if (zs !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(zs, zs); ctx.translate(-x, -y); }
   const kw = r.key ? 17 : 0, iw = r.icon ? 14 : 0;
-  const bw = r.why ? ctx.measureText(r.why).width + 4 : r.bar != null ? 44 : items.length * 13;
+  const bw = r.why ? ctx.measureText(r.why).width + 4 : r.bar != null ? 44 : items.reduce((a, it) => a + itemW(it), 0);
   const w = kw + iw + bw + 10, x0 = r.align === 'r' ? x - w : r.align === 'l' ? x : x - w / 2;
   pill(x0, y - 9, w, 18); if (r.tutArrow) tutArrow(x0 + w + 4, y); { const hx0 = x + (x0 - x) * zs, hx1 = x + (x0 + w - x) * zs; HITS.push({ x0: hx0, x1: hx1, y0: y - 9 * zs, y1: y + 9 * zs, key: rowKey }); }
   let cx = x0 + 5;
@@ -4454,20 +4455,25 @@ function drawRow(x, y, r) {
   if (r.icon) { ic(r.icon, cx + 6, y); cx += 14; }
   if (r.why) { ctx.fillStyle = K.foe; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(r.why, cx + 2, y + 0.5); }
   else if (r.bar != null) { ctx.fillStyle = K.ink; ctx.fillRect(cx, y - 3, 42, 6); ctx.fillStyle = K.gold; ctx.fillRect(cx, y - 3, 42 * Math.min(1, r.bar), 6); }
-  else items.forEach((it, i) => slotG(it.k, cx + 6.5 + i * 13, y, it.f));
+  else { let ix = cx; for (const it of items) { if (it.n) { const t = it.n + '\u00d7'; ctx.fillStyle = '#efe6d2'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, ix + 1, y + 0.5); const tw = ctx.measureText(t).width; slotG(it.k, ix + tw + 8.5, y, it.f); ix += tw + 15; } else { slotG(it.k, ix + 6.5, y, it.f); ix += 13; } } }
   if (zs !== 1) ctx.restore();
 }
 function itemsOf(cost, fill, instant) {
   const out = [];
   for (const k of KEYS) for (let i = 0; i < (cost[k] || 0); i++) out.push({ k, f: instant ? i < have(k) : i < (fill ? (fill[k] || 0) : 0) });
-  return out;
+  return bunch(out);
 }
+// more than 10 of one good are shown as one icon with a count ("15 x"), so long bills stay readable
+function bunch(items) { const out = [], seen = {}; for (const it of items) seen[it.k] = (seen[it.k] || 0) + 1;
+  const done = {}; for (const it of items) { if (seen[it.k] <= 10) { out.push(it); continue; } if (done[it.k]) { if (it.f) done[it.k].nf++; continue; } done[it.k] = { k: it.k, n: seen[it.k], nf: it.f ? 1 : 0 }; out.push(done[it.k]); }
+  for (const it of out) if (it.n) it.f = it.nf >= it.n; return out; }
+const itemW = it => it.n ? 15 + ctx.measureText(it.n + '\u00d7').width : 13;
 function orderRow(o) {
   const od = o.order;
   if (od.st === 'build') return od.a.icon === 'up' ? null : { icon: od.a.icon, bar: od.t / od.a.T };
   const items = [];
   for (const k of KEYS) for (let i = (k === 'c' ? od.paid.c || 0 : od.got[k] || 0); i < (od.cost[k] || 0); i++) items.push({ k, f: false });
-  return items.length ? { icon: od.a.icon, items } : null;
+  return items.length ? { icon: od.a.icon, items: bunch(items) } : null;
 }
 function drawPrompts() {
   HITS = [];
@@ -5092,7 +5098,7 @@ function ntAI(e, dt) {
   switch (t.ai) {
     case 'melee': adv(t.dmg); break;
     case 'galleon': {   // the wreck is no sitting duck: it sends swimmers out behind it every few seconds and hits hard
-      e.sw = (e.sw == null ? 3.1 : e.sw) - dt;
+      e.sw = (e.sw == null ? 3.1 : e.sw) - dt * GSR();
       if (e.sw <= 0) { e.sw = 3.5 + Math.random() * 3; const o = { skin: e.skin, child: true }; ntSpawn('swimmer', e.x - d * 80, o); ntSpawn('swimmer', e.x - d * 60, o); e.lunge = 0.25; }
       adv(t.dmg); break;
     }
@@ -5130,7 +5136,7 @@ function ntAI(e, dt) {
       else {
         if (e.cd <= 0) { e.gun = ((e.gun || 0) + 1) % 3; ntShoot(e, fl, 'cannon', t.dmg); e.hs = (e.hs || 0) + 1; e.cd = e.sg < 2 ? 3.2 : 9; }
         if (e.sg < 2 && e.hs >= 3 && e.nsp >= 1) { e.sg++; e.st = 'go'; return; }
-        e.lt -= dt; if (e.lt <= 0) {
+        e.lt -= dt * GSR(); if (e.lt <= 0) {
           e.lt = 4 + Math.random() * 3; const n = Math.max(1, dRound(dm().en * (3 + Math.floor(Math.random() * 2)) * (guardMul('dk', 2).m || 1)));   // a big batch of small and medium enemies every few seconds
           for (let i = 0; i < n; i++) { const r = Math.random(), key = r < 0.4 ? 'musket' : r < 0.6 ? 'swimmer' : r < 0.8 ? 'longboat' : 'sloop'; ntSpawn(key, e.x + d * (t.half + 12 + i * 20), { skin: e.skin, child: true }); }
           e.lunge = 0.25; e.nsp = (e.nsp || 0) + 1;
@@ -5154,9 +5160,9 @@ function ntAI(e, dt) {
         const rr = (a, b) => a + Math.random() * (b - a), sp = { skin: e.skin, child: true };
         if (ph < 2) { e.tl = Math.max(e.tl, 6); e.ts = Math.max(e.ts, 2); e.tb = Math.max(e.tb, 12); e.tm2 = Math.max(e.tm2, 3); }
         else {
-          e.tl -= dt; e.ts -= dt; e.tb -= dt; e.tm2 -= dt;
-          if (e.tl <= 0) { e.tl = rr(10, 15); if (kids < 24) ntSpawn('longboat', e.x - d * 120, sp); }
-          if (e.ts <= 0) { e.ts = rr(2, 6); if (kids < 24) ntDrop('swimmer', e.x - d * 120, 3 + Math.floor(Math.random() * 3), sp); }
+          const gr = GSR(); e.tl -= dt * gr; e.ts -= dt * gr; e.tb -= dt * gr; e.tm2 -= dt * gr;
+          if (e.tl <= 0) { e.tl = rr(10, 15); if (kids < 24 * GSR()) ntSpawn('longboat', e.x - d * 120, sp); }
+          if (e.ts <= 0) { e.ts = rr(2, 6); if (kids < 24 * GSR()) ntDrop('swimmer', e.x - d * 120, 3 + Math.floor(Math.random() * 3), sp); }
           if (ph === 2 && e.tb <= 0) { e.tb = rr(20, 25); if (kids < 24) ntSpawn('brigC', e.x - d * 125, sp); }
           if (e.tm2 <= 0) { e.tm2 = rr(3, 8); if (kids < 24) { e.rr = (e.rr || 0) + 1; const kind = ph === 3 || e.rr % 2 ? 'musket' : 'cutlass'; ntSpawn(kind, e.x - d * 120, sp); if (Math.random() < 0.5) ntSpawn(kind, e.x - d * 95, sp); } }
         }
@@ -5240,6 +5246,7 @@ function ntFrame(dt) {
   for (const f of G.ntFx) f.t += dt; G.ntFx = G.ntFx.filter(f => f.t < f.dur);
 }
 
+const GSR = () => RULES && RULES.guardK ? RULES.guardK.rate : 1;   // how fast a guardian sends out its crews (Ancient Greece: twice as fast)
 function ntGuard(e, dt) {
   // unprovoked guards idle around their gate; once the fight starts they sail for the realm like any other enemy
   const t = NT[e.nt];
@@ -5253,7 +5260,7 @@ function ntSpawnGuard(key, tag, home, x, big, bonus) {
   const e = ntSpawn(key, x, { guard: tag, home, prov: !!(G.sp && G.sp.run), seed: Math.random() * 6, bounty: big ? 1 : 0 });
   if (!t.gm) { const base = big ? 24 + 10 * n + bn[1] : 6 + 3 * n + bn[0]; e.hp = e.max = base * (big ? t.hp / 6 : t.hp) * sk.hp * ntDD() * (t.big ? 2 : 1) * 0.8; e.sp = ((big ? 36 : 50) + n * 4) * t.sp * sk.sp; }
   else e.sp = 22 * sk.sp;
-  if (G.sp && !G.testEnv) { const gm = guardMul(tag, G.sp.k); e.hp = e.max = e.hp * (t.gd ? gm.b * dm().en : gm.h); const bd = t.gd && gm.bd != null ? gm.bd : gm.d; e.df *= bd; e.dmg *= bd; }
+  if (G.sp && !G.testEnv) { const gm = guardMul(tag, G.sp.k); e.hp = e.max = e.hp * (t.gd ? gm.b * dm().en * (RULES && RULES.guardK ? RULES.guardK.boss : 1) : gm.h); const bd = t.gd && gm.bd != null ? gm.bd : gm.d; e.df *= bd; e.dmg *= bd; }
   e.cd = 0.6 + Math.random(); return e;
 }
 function ntTick(dt) {
@@ -10374,8 +10381,8 @@ function grNet(s) {
   grNetExtras(s, x, g, h, w, lv, L);
   if (xl >= 1) { ctx.fillStyle = grC('#b08a3a', L); for (let i = 0; i < 3 + lv; i++) { const px = x - w / 2 + 2 + i * (w - 4) / (2 + lv); ctx.fillRect(px - 2.1, g - h - 1.6, 4.2, 1.8); } }   // bronze caps on the posts from level 4
   if (xl >= 2) { grR(x - w / 2 - 2, g - h * 0.55, w + 4, 2.2, grC('#7a5a34', L)); grR(x - w / 2 - 2, g - h * 0.55, w + 4, 0.8, grC('#b08a3a', L)); }   // and a bronze-banded rail from level 5
-  if (xl >= 3) { const d = s.baim || (s.side || 1), by = g - h - 4, rc = (s.bf || 0) > 0 ? Math.min(3, s.bf * 12) : 0;   // the ballista on top (level 6): a heavy crossbow on a turntable
-    grR(x - 7, by - 3, 14, 3, grC('#5a4028', L)); ctx.save(); ctx.translate(x, by - 6); ctx.scale(d, 1);
+  if (xl >= 3) { const d = s.baim || (s.side || 1), by = g - h - 12, rc = (s.bf || 0) > 0 ? Math.min(3, s.bf * 12) : 0;   // the ballista on top (level 6): a heavy crossbow on a turntable, standing on a little stone platform above the posts
+    grR(x - 10, by, 20, 12, grC('#cdbf98', L)); grR(x - 10, by, 20, 1.5, grC('#e4dcc4', L)); grR(x - 8, by - 3, 16, 3, grC('#5a4028', L)); ctx.save(); ctx.translate(x, by - 7); ctx.scale(d * 1.5, 1.5);
     grR(-8 - rc, -1.4, 18, 2.8, grC('#6a4a2c', L)); ctx.strokeStyle = grC('#4a3420', L); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(7, -7); ctx.quadraticCurveTo(3, 0, 7, 7); ctx.stroke();
     ctx.strokeStyle = grC('#d8d0b8', L); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(7, -7); ctx.lineTo(-5 - rc, 0); ctx.lineTo(7, 7); ctx.stroke(); if (!(s.bf > 0)) grR(-4, -0.6, 14, 1.2, grC('#3a3a40', L)); ctx.restore(); }
 }
@@ -10421,9 +10428,9 @@ function grBackWall() {
   const dt = Math.min(0.1, Math.max(0, time - grBW.t)); grBW.t = time;
   const seen = new Set();
   for (const grp of [false, true]) {
-    const ws = slots.filter(s => (s.kind === 'wall' || grWasWall(s)) && s.lvl > 0 && !!s.t3 === grp && visible(s)).sort((a, b) => a.x - b.x);   // (a fence turned into houses still holds the back fence)
+    const ws = slots.filter(s => s.kind === 'wall' && s.lvl > 0 && !!s.t3 === grp && visible(s)).sort((a, b) => a.x - b.x);   // only real fences hold the back fence, joined fence to fence (also across houses that stand where fences were, and across the lighthouse)
     for (let i = 0; i + 1 < ws.length; i++) {
-      const a = ws[i], b = ws[i + 1]; if (b.x - a.x > 1300) continue;   // standing nets are joined behind, also across a net that lies in ruins between them
+      const a = ws[i], b = ws[i + 1]; if (b.x - a.x > (RULES && RULES.wasWall ? 99999 : 1300)) continue;   // standing nets are joined behind, also across a net that lies in ruins between them (in Ancient Greece across any distance, as inner fences become houses)
       const wl = o => o.kind === 'wall' ? (grStone(o) ? 4 : o.lvl) : 9, lv0 = Math.min(wl(a), wl(b)), lv = lv0 === 9 ? 2 : lv0, key = a.x + '|' + b.x; seen.add(key);
       const hw = o => o.kind === 'wall' ? [0, 26, 34, 44][o.lvl] / 2 : 14, xa = a.x + hw(a) - 2, xb = b.x - hw(b) + 2;
       let e = grBW.map.get(key); if (!e) { e = { k: grBW.first ? 1 : 0, lv }; grBW.map.set(key, e); }
@@ -11008,7 +11015,7 @@ const GR_GOODS = ['o', 'a', 'n', 'u', 'e', 'x', 'k', 'g'], GR_GOOD_CAP = 50;   /
 // the producers keep their own small stores: up to 20 of each input (brought by the haulers, 10 a trip, from what the warehouse can spare after the building orders) and up to 10 of what they make (taken to the warehouse by the haulers)
 const GR_IN_CAP = 20, GR_OUT_CAP = 10, GR_DAYF = 1.3;   // (they work 30% faster by day, as they no longer work at night)
 const grInv = s => s.inv || (s.inv = {});
-const grInputs = s => { const pd = GR_PROD[s.kind], ex = GR_EXTRA[s.kind], o = {}; if (pd && !pd.svc && pd.inp) Object.assign(o, pd.inp); if (ex) Object.assign(o, ex.inp); return o; };
+const grInputs = s => { const pd = GR_PROD[s.kind], ex = GR_EXTRA[s.kind], e2 = GR_EXTRA2[s.kind], o = {}; if (pd && !pd.svc && pd.inp) Object.assign(o, pd.inp); if (ex) Object.assign(o, ex.inp); if (e2) Object.assign(o, e2.inp); return o; };
 // when no hauler comes for 10 seconds, a producer's worker walks to the warehouse himself (for up to 10 of an input it has run out of, or with its full store of goods), and a fisher's or woodcutter's boat sails its full catch there; the walking worker makes nothing until he is back
 const GR_WAIT = 10;
 const grTaken = (s, kind, k) => haulers.some(h => h.job && h.job.kind === kind && (kind === 'collect' ? h.job.slot === s : h.job.obj === s && h.job.k === k));
@@ -11033,6 +11040,7 @@ function grSelfHaul(dt) {
           grCourier(s, { kind: 'feed', obj: s, k, n: GR_IN_CAP - (inv[k] || 0), from: whx(s.x), to: s.x }); } } }
   }
 }
+const GR_EXTRA2 = { shop: { out: 'r', inp: { w: 1 }, t: [16, 13, 10] } };   // (the workshop's rope: slowly, besides its rods and sails)
 const GR_EXTRA = { spin: { out: 'g', inp: { u: 1 }, t: [12, 9, 7] }, shop: { out: 'l', inp: { w: 1 }, t: [5, 3, 3], cap: 12 } };
 // what a house uses each morning, by level; met in full, it may be upgraded that day
 const GR_NEED_L = [null, { o: 1 }, { n: 1, e: 1 }, { g: 1, k: 1 }], GR_STRETCH = 350;   // what each house level adds to the morning needs
@@ -11043,13 +11051,15 @@ const grSpd = k => (k === 'wheat' && G.tech.plough) || (k === 'sheep' && G.tech.
 const grPlus = k => (k === 'bakery' && G.tech.oven) || (k === 'brewery' && G.tech.cask) || (k === 'books' && G.tech.scribes) || (k === 'olive' && G.tech.press2) ? 1 : 0;
 // the academy of Athens: six levels, two crafts to learn at each
 const GR_TECH = [
-  { id: 'plough', at: 'acad', t: 1, icon: 'a', c: { c: 4, s: 3, r: 1 }, gr: 1 }, { id: 'shears', at: 'acad', t: 1, icon: 'u', c: { c: 4, s: 3, a: 3 }, gr: 1 },
-  { id: 'oven', at: 'acad', t: 2, icon: 'n', c: { c: 6, s: 4, a: 4 }, gr: 1 }, { id: 'cask', at: 'acad', t: 2, icon: 'e', c: { c: 6, s: 4, a: 4, r: 1 }, gr: 1 },
-  { id: 'loom', at: 'acad', t: 3, icon: 'g', c: { c: 8, s: 5, u: 4, r: 2 }, gr: 1 }, { id: 'press2', at: 'acad', t: 3, icon: 'o', c: { c: 8, s: 5, o: 4 }, gr: 1 },
-  { id: 'papyrus', at: 'acad', t: 4, icon: 'x', c: { c: 10, s: 6, x: 3 }, gr: 1 }, { id: 'amph', at: 'acad', t: 4, icon: 'eco', c: { c: 10, s: 8, o: 4, e: 2 }, gr: 1 },
-  { id: 'scribes', at: 'acad', t: 5, icon: 'k', c: { c: 12, s: 6, k: 2, x: 4 }, gr: 1 }, { id: 'hearth', at: 'acad', t: 5, icon: 'lamp', c: { c: 12, s: 6, n: 4, e: 4 }, gr: 1 },
-  { id: 'replant', at: 'acad', t: 2, icon: 'tree', c: { c: 6, s: 6, a: 2 }, gr: 1 },
-  { id: 'oracle', at: 'acad', t: 6, icon: 'beam', c: { c: 15, s: 8, k: 4, g: 3 }, gr: 1 } ];
+  { id: 'plough', at: 'acad', t: 1, icon: 'a', c: { c: 4, s: 1, r: 2 }, gr: 1 }, { id: 'shears', at: 'acad', t: 1, icon: 'u', c: { c: 4, s: 1, a: 5 }, gr: 1 },
+  { id: 'oven', at: 'acad', t: 2, icon: 'n', c: { c: 6, s: 1, a: 6 }, gr: 1 }, { id: 'cask', at: 'acad', t: 2, icon: 'e', c: { c: 6, s: 1, a: 6, r: 2 }, gr: 1 },
+  { id: 'loom', at: 'acad', t: 3, icon: 'g', c: { c: 8, s: 2, u: 6, r: 3 }, gr: 1 }, { id: 'press2', at: 'acad', t: 3, icon: 'o', c: { c: 8, s: 2, o: 6 }, gr: 1 },
+  { id: 'papyrus', at: 'acad', t: 4, icon: 'x', c: { c: 10, s: 2, x: 5 }, gr: 1 }, { id: 'amph', at: 'acad', t: 4, icon: 'eco', c: { c: 10, s: 2, o: 6, e: 3 }, gr: 1 },
+  { id: 'scribes', at: 'acad', t: 5, icon: 'k', c: { c: 12, s: 2, k: 3, x: 6 }, gr: 1 }, { id: 'hearth', at: 'acad', t: 5, icon: 'lamp', c: { c: 12, s: 2, n: 6, e: 6 }, gr: 1 },
+  { id: 'patron', at: 'acad', t: 5, icon: 'c', c: { c: 15, s: 2, k: 6, g: 6, o: 8 }, gr: 1 },   // patronage: a villa pays 3 drachmae extra instead of 1
+  { id: 'replant', at: 'acad', t: 2, icon: 'tree', c: { c: 6, s: 2, a: 3 }, gr: 1 },
+  { id: 'oracle', at: 'acad', t: 6, icon: 'beam', c: { c: 15, s: 2, k: 6, g: 5 }, gr: 1 } ];
+const grLessWood = c => { const o = {}; for (const k in c) o[k] = k === 's' ? Math.max(1, Math.round(c[k] * 0.3)) : k === 'c' ? c[k] : Math.ceil(c[k] * 1.5); return o; };   // a third of the timber, half as much again of the other goods
 const GR_TECH_KEEP = ['rods', 'hooks', 'lungs', 'rods2', 'dive2'];   // of the old lessons, only the boat ones stay
 const GR_NEW = { senate: 'senate', wheat: 'wheat farm', sheep: 'sheep farm', bakery: 'bakery', brewery: 'brewery', paper: 'paper mill', books: 'bookbinder', tavern: 'tavern', temple: 'temple', harbour: 'harbour' };
 const GR_COSTS = {
@@ -11063,14 +11073,14 @@ const GR_COSTS = {
   tavern: [null, { c: 4, s: 4 }, { c: 5, s: 5, n: 2 }, { c: 7, s: 6, e: 4 }],
   temple: [null, { c: 5, s: 6 }, { c: 6, s: 8, i: 2 }, { c: 8, s: 10, k: 3 }],
   harbour: [null, { c: 4, s: 5, r: 2 }, { c: 6, s: 6, r: 3 }, { c: 8, s: 8, i: 2 }],
-  acad: [null, { c: 4, s: 5 }, { c: 6, s: 7, x: 2 }, { c: 9, s: 9, i: 2, x: 3 }, { c: 12, s: 11, i: 3, k: 2 }, { c: 16, s: 13, i: 4, k: 3, g: 2 }, { c: 22, s: 16, b: 3, k: 5, g: 4 }],
+  acad: [null, { c: 4, s: 2 }, { c: 6, s: 2, x: 3 }, { c: 9, s: 3, i: 3, x: 5 }, { c: 12, s: 3, i: 5, k: 3 }, { c: 16, s: 4, i: 6, k: 5, g: 3 }, { c: 22, s: 5, b: 5, k: 8, g: 6 }],
   house: [null, { c: 2, s: 3 }, { c: 3, s: 5 }, { c: 5, s: 8 }], olive: [null, { c: 3, s: 3 }, { c: 4, s: 5, f: 2 }], claw: [null, { c: 4, s: 5 }, { c: 5, s: 6, o: 2 }, { c: 7, s: 8, o: 3, i: 1 }] };
 // the claw yard (Dec 2026): it builds one claw barge per level; the barges row slowly out to the outermost standing fence on their side and wait just behind it, where each claw comes down hard on any ship in reach, but only every few seconds (half the blow against the big ships)
 // the fences' and archer boats' levels 4 to 6 (after the Great Light): first researched at the war council, then each fence or boat upgraded for a lot of rope, sails, timber and coin and the town's goods
-const GR_WC_COST = { c: 60, s: 40, i: 8, b: 6, k: 10, g: 6, o: 10 };
+const GR_WC_COST = { c: 60, s: 12, i: 12, b: 9, k: 15, g: 9, o: 15 };
 const GR_WC_TECH = {
-  wf: [{ c: 40, s: 40, r: 10, o: 10, a: 10 }, { c: 60, s: 50, r: 14, n: 12, e: 12, u: 10 }, { c: 90, s: 60, r: 18, g: 10, k: 10, b: 6 }],
-  wb: [{ c: 40, s: 30, l: 12, o: 10, a: 10 }, { c: 60, s: 40, l: 16, n: 12, e: 12, u: 10 }, { c: 90, s: 50, l: 20, g: 10, k: 10, b: 6 }] };
+  wf: [{ c: 40, s: 12, r: 15, o: 15, a: 15 }, { c: 60, s: 15, r: 21, n: 18, e: 18, u: 15 }, { c: 90, s: 18, r: 27, g: 15, k: 15, b: 9 }],
+  wb: [{ c: 40, s: 9, l: 18, o: 15, a: 15 }, { c: 60, s: 12, l: 24, n: 18, e: 18, u: 15 }, { c: 90, s: 15, l: 30, g: 15, k: 15, b: 9 }] };
 const GR_XL_COST = {
   wall: [{ c: 25, s: 30, r: 10, l: 4, o: 6 }, { c: 35, s: 40, r: 14, l: 6, n: 6, e: 6 }, { c: 50, s: 50, r: 18, l: 8, g: 5, k: 5, b: 3 }],
   tower: [{ c: 25, s: 20, r: 8, l: 10, o: 6 }, { c: 35, s: 28, r: 10, l: 14, n: 6, e: 6 }, { c: 50, s: 36, r: 14, l: 18, g: 5, k: 5, b: 3 }] };
@@ -11102,6 +11112,7 @@ const GR_RULES = {
   lights() { const o = []; for (const s of slots) if (s.kind === 'tower' && s.xl >= 3 && s.hp > 0) o.push([s.x, 380, 300]); return o; },   // the last archer-boat level hangs out lanterns: lit up to about four buildings away
   drawWorld() { for (const s of slots) if (s.kind === 'claw' && s.cb) for (const b of s.cb) grClawBarge(s, b); },
   wasWall: s => grWasWall(s), lhFade: 600,   // the lighthouse's light fades out over about a stretch and a half
+  guardK: { n: 1.5, small: 2, boss: 3, rate: 2 },   // the guardian fights are much harder here: 1.5x the ships, 2x the small ones, the guardian 3x the health and sending its crews out twice as fast
   edK: 0.66, salWood: true, crewHome: true, treeE: true,   // (Dec 2026: the enemies are back, but each night grows harder at only two thirds of the usual pace)
   stocked: s => s.lvl > 0 && (!!(GR_PROD[s.kind] && !GR_PROD[s.kind].svc) || !!GR_EXTRA[s.kind]) && Object.keys(s.stock).every(k => !s.stock[k] || (R[k] || 0) < (k === 'l' ? 99 : grCap())),   // a hauler fetches a producer's goods while the warehouse has room for them
   feeds() { const o = []; for (const s of slots) if (s.lvl > 0 && s.wm > 0) { const inp = grInputs(s), inv = grInv(s); for (const k in inp) if ((inv[k] || 0) <= GR_IN_CAP - 10) o.push({ s, k, n: GR_IN_CAP - (inv[k] || 0) }); } return o; },
@@ -11123,7 +11134,7 @@ const GR_RULES = {
       if (key && beyond('tower') && beyond('wall')) a[key] = act('house', GR_COSTS.house[1], 3, () => { G.troops = G.troops.filter(t => t.slot !== o); o.kind = 'house'; o.lvl = 1; o.boats = []; o.hp = maxHp(o); o.stock = {}; snd('build'); }); }
     if (o.kind === 'barr' && o.lvl > 0 && !a.r) a.r = fleetAct();
     if (o.kind === 'lh' && o.lvl >= 3 && !G.final && a.space && !a.space.why && !slots.some(h => h.villa)) a.space.why = 'villa';   // and the Great Light needs a villa
-    if (o.kind === 'temple' && o.lvl >= 3 && !o.wc && G.final && !o.order) a.space = act('up', GR_WC_COST, 20, () => { o.wc = true; o.flash = 0.6; spark(o.x, 60, 30, K.gold); banner('The war council', 'The strategoi gather at the temple.'); snd('build'); });   // after the Great Light, a temple at its last level can become the war council
+    if (o.kind === 'temple' && o.lvl >= 3 && !o.wc && G.final && !o.order && !slots.some(t => t.wc || (t.kind === 'temple' && t.order && t !== o))) a.space = act('up', GR_WC_COST, 20, () => { o.wc = true; o.flash = 0.6; spark(o.x, 60, 30, K.gold); banner('The war council', 'The strategoi gather at the temple.'); snd('build'); });   // after the Great Light, one temple at its last level can become the war council (only one)
     if (o.kind === 'temple' && o.wc) { const nx = k => [4, 5, 6].find(n => !G.tech[k + n]);
       for (const [key, k] of [['q', 'wf'], ['r', 'wb']]) { const n = nx(k); if (n) a[key] = act(k === 'wf' ? 'shield' : 'snipe', GR_WC_TECH[k][n - 4], 10 + (n - 4) * 5, () => { G.tech[k + n] = true; banner(k === 'wf' ? 'Fence, level ' + n : 'Archer boat, level ' + n, 'The war council has the plans ready.'); snd('bell'); }); } }   // three plans for the fences (Q) and three for the archer boats (E), each opening the next level
     if ((o.kind === 'wall' || o.kind === 'tower') && o.lvl >= 3 && (o.xl || 0) < 3 && !o.order && slots.some(t => t.wc)) { const n = (o.xl || 0) + 4, ok = !!G.tech[(o.kind === 'wall' ? 'wf' : 'wb') + n], key = ['r', 'e', 'q', 'space'].find(k => !a[k]);   // the next level, once the war council has its plans
@@ -11140,7 +11151,7 @@ const GR_RULES = {
         if (!Object.keys(nd).every(k => freeR(k) >= nd[k]) || (L === 2 && !grNear(s, 'tavern')) || (L === 3 && !grNear(s, 'temple'))) break;
         for (const k in nd) R[k] -= nd[k]; m = L; }
       s.metL = m; s.metOk = m >= s.lvl; s.pay = m || (fed && Math.random() < 0.5 ? 1 : 0); }   // a house that had only its fish still pays 1 drachma half the mornings
-    for (const s of slots) if (s.kind === 'house' && s.lvl > 0 && !s.merged) { let m = s.pay; if (s.villa) { const b = slots.find(o => o.merged && o.kind === 'house' && Math.abs(o.x - s.vb) < 1); m += (b ? b.pay : 0) + (s.metOk && (!b || b.metOk) ? 1 : 0); }   // a villa pays for both its halves, plus 1 when fully supplied
+    for (const s of slots) if (s.kind === 'house' && s.lvl > 0 && !s.merged) { let m = s.pay; if (s.villa) { const b = slots.find(o => o.merged && o.kind === 'house' && Math.abs(o.x - s.vb) < 1); m += (b ? b.pay : 0) + (s.metOk && (!b || b.metOk) ? (G.tech.patron ? 3 : 1) : 0); }   // a villa pays for both its halves, plus 1 when fully supplied
       n += m; addText(s.villa ? (s.x + s.vb) / 2 : s.x, sh(s) + 22, '+' + m, m ? K.gold : '#a0a0a0'); }
     if (n) { const room = Math.max(0, G.coinCap - G.coins), p = Math.min(n, room); if (p) gainCoins(p); if (n > p && G.tree.d >= 3) { const b = Math.min(n - p, GR_BANK_CAP - (G.bank || 0)); G.bank = (G.bank || 0) + b; if (b) addText(CX + GR_BANK_X, waterY - 46, '+' + b + ' in the bank', K.gold); } }   // the tax goes into the purse; with the bank built, what the purse cannot hold goes to the bank at the lighthouse (up to 100)
   },
@@ -11179,6 +11190,8 @@ const GR_RULES = {
       }
       const ex = GR_EXTRA[s.kind];
       if (ex && s.lvl > 0 && s.wm > 0 && day) { s.pc2 = (s.pc2 || 0) - dt * Math.max(0, s.wm - (s.away || 0)) * (s.kind === 'spin' && G.tech.loom ? 1.25 : 1) * GR_DAYF; if (s.pc2 <= 0) { const inp = ex.inp, inv = grInv(s); if (Object.keys(inp).every(k => (inv[k] || 0) >= inp[k]) && (s.stock[ex.out] || 0) < GR_OUT_CAP) { for (const k in inp) inv[k] -= inp[k]; s.stock[ex.out] = (s.stock[ex.out] || 0) + 1; addText(s.x, sh(s) + 30, '+1', K.lamp); s.pc2 = ex.t[Math.min(2, s.lvl - 1)]; } else s.pc2 = 2; } }
+      const e2 = GR_EXTRA2[s.kind];
+      if (e2 && s.lvl > 0 && s.wm > 0 && day) { s.pc3 = (s.pc3 || 0) - dt * Math.max(0, s.wm - (s.away || 0)) * GR_DAYF; if (s.pc3 <= 0) { const inv = grInv(s); if (Object.keys(e2.inp).every(k => (inv[k] || 0) >= e2.inp[k]) && (s.stock[e2.out] || 0) < GR_OUT_CAP) { for (const k in e2.inp) inv[k] -= e2.inp[k]; s.stock[e2.out] = (s.stock[e2.out] || 0) + 1; addText(s.x, sh(s) + 38, '+1', K.lamp); s.pc3 = e2.t[Math.min(2, s.lvl - 1)]; } else s.pc3 = 2; } }   // a third, slower job: the workshop twists rope from sea grass
       if (s.kind === 'claw') grClawBarges(s, dt);
       if (s.kind === 'wall' && s.xl >= 3 && s.hp > 0) { s.bcd = (s.bcd || 2) - dt * (G.cheat ? 5 : 1) * atkM(); s.bf = Math.max(0, (s.bf || 0) - dt);
         if (s.bcd <= 0) { const t = nearest(s.x, GR_BAL.reach); if (t) { s.baim = Math.sign(t.x - s.x) || 1; s.bf = 0.3; shoot(s.x, SH.wall[3] + s.xl * 5 + 10, t, GR_BAL.dmg, 'sniper'); G.arrows[G.arrows.length - 1].sn = true; snd('thud', s.x, 90); s.bcd = GR_BAL.cd * jit(); } else s.bcd = 0.4; } }   // the claw yard sends its claw barges to the front fence
@@ -11200,9 +11213,9 @@ const GR_ENC = [
   { gr: true, n: 'Claw yard', k: 'claw', b: 'Only in Ancient Greece. A yard that builds claws of Archimedes on rafts: one claw barge for each level. The barges row slowly out to the outermost fence standing on their side and wait just behind it. When a ship comes in reach, the claw swings out and comes down on it: a heavy blow, but only every seven or eight seconds, and half as hard against the big ships.', lv: [] },
   { gr: true, n: 'Lighthouse lessons', k: 'lh', b: 'Only in Ancient Greece. Once the lighthouse is at its third level it teaches two lines of lessons. The bank: a larger purse (15 more drachmae), a treasury (25 more), and at last the bank itself, beside the lighthouse: from then on the part of the houses\' tax that does not fit in your purse goes into the bank (up to 100 drachmae), and when you sail past the lighthouse it spits the coins out onto the sea for you to pick up, as many as your purse can hold. The porters: quick dockhands (haulers 20% faster), the porters\' guild (3 more haulers who need no crew) and yokes (a hauler carries 2 goods at once to a building site). With all six, the Great Light can be built.', lv: [] },
   { gr: true, n: 'Woodcutter', k: 'sal', b: 'Only in Ancient Greece. Its woodcutters row to the wooded islet nearest the hut and fell pines for timber (sometimes bringing sea grass too). The woods hold 750 timber and grow back 30 every morning (50 with the forester from the academy); a bare islet is replanted after three mornings. Each level adds a boat.', lv: [] },
-  { gr: true, n: 'Academy', k: 'acad', b: 'In Ancient Greece the academy has six levels (two for each level of the lighthouse) and teaches the town\'s crafts, two at each level: the plough (wheat farms 25% faster) and shears (sheep farms 25% faster); the oven (+1 bread a batch) and the cask (+1 beer); the loom (weavers 25% faster) and the screw press (+1 olive oil); papyrus (paper mills 25% faster) and amphorae (room for 25 more of every good); scribes (+1 book) and the hearth (taverns reach 1 stretch further); the forester (the woods grow back 50 a morning instead of 30) at level 2; at last the oracle (temples reach 1 stretch further). The old boat lessons are still taught too.', lv: [] },
+  { gr: true, n: 'Academy', k: 'acad', b: 'In Ancient Greece the academy has six levels (two for each level of the lighthouse) and teaches the town\'s crafts, two at each level: the plough (wheat farms 25% faster) and shears (sheep farms 25% faster); the oven (+1 bread a batch) and the cask (+1 beer); the loom (weavers 25% faster) and the screw press (+1 olive oil); papyrus (paper mills 25% faster) and amphorae (room for 25 more of every good); scribes (+1 book) and the hearth (taverns reach 1 stretch further); patronage at level 5 (a fully supplied villa pays 3 drachmae extra instead of 1); the forester (the woods grow back 50 a morning instead of 30) at level 2; at last the oracle (temples reach 1 stretch further). The old boat lessons are still taught too.', lv: [] },
   { gr: true, n: 'Weaver', k: 'spin', b: 'Only in Ancient Greece. Besides hemp rope, its weavers make fine clothes from wool. Level 3 houses need fine clothes each morning.', lv: [] },
-  { gr: true, n: 'Workshop', k: 'shop', b: 'Only in Ancient Greece, at the old tanner\'s place. It makes rods from timber, and sails from sea grass.', lv: [] },
+  { gr: true, n: 'Workshop', k: 'shop', b: 'Only in Ancient Greece, at the old tanner\'s place. It makes rods from timber, sails from sea grass, and now and then a coil of rope from sea grass too.', lv: [] },
   { gr: true, n: 'Wheat farm', k: 'wheat', b: 'Only in Ancient Greece. Its farmhands grow and thresh wheat: the grain the bakery and the brewery need.', lv: [] },
   { gr: true, n: 'Sheep farm', k: 'sheep', b: 'Only in Ancient Greece. Shepherds keep a flock in a stone fold and shear it: wool for the bookbinder.', lv: [] },
   { gr: true, n: 'Bakery', k: 'bakery', b: 'Only in Ancient Greece. Bakers turn 2 wheat into bread in a domed clay oven. The tavern and the temple take bread.', lv: [] },
@@ -11233,7 +11246,7 @@ function grRulesOn() {
   SH.olive = [8, 24, 28]; SH.claw = [8, 44, 52, 60]; SH.house = [8, 24, 34, 40];
   for (const tab of [T1_COSTS, COSTS]) { if (!('__grAcad' in tab)) tab.__grAcad = tab.acad; Object.assign(tab, JSON.parse(JSON.stringify(GR_COSTS))); }   // (the academy's own three levels come back when the pack is switched off)
   if (!('__grAcad' in SH)) SH.__grAcad = SH.acad; SH.acad = [8, 26, 32, 38, 38, 38, 38];
-  if (!TECH.some(t => t.gr)) { TECH.__gr = TECH.slice(); const keep = TECH.filter(t => t.at !== 'acad' || GR_TECH_KEEP.includes(t.id)); TECH.length = 0; TECH.push(...keep, ...GR_TECH); }
+  if (!TECH.some(t => t.gr)) { TECH.__gr = TECH.slice(); const keep = TECH.filter(t => t.at !== 'acad' || GR_TECH_KEEP.includes(t.id)).map(t => t.at === 'acad' ? Object.assign({}, t, { c: grLessWood(t.c) }) : t); TECH.length = 0; TECH.push(...keep, ...GR_TECH); }   // (the old boat lessons cost less timber here too)
   if (!GR_ENC_OLD.length) for (const k of ['acad', 'sal']) { const i = ENC.findIndex(e => e.k === k && !e.gr && !e.t2); if (i >= 0) GR_ENC_OLD.push([i, ENC.splice(i, 1)[0]]); }   // the pack's own academy and woodcutter pages stand in for these
   for (const tab of [T1_NAMES, NAMES]) { tab.olive = 'olive press'; tab.claw = 'claw yard'; tab.house = 'house'; tab.villa = 'villa'; Object.assign(tab, GR_NEW); if (!tab.__grSpin) { tab.__grSpin = [tab.spin, tab.shop]; } tab.spin = 'weaver'; tab.shop = 'workshop'; if (!tab.__grHarp) tab.__grHarp = [tab.harp]; tab.harp = 'phalanx hut'; }
   if (!ENC.some(e => e.gr)) { const at = ENC.findIndex(e => e.k === 'gun') + 1; ENC.splice(at, 0, ...GR_ENC); }   // the pack's own pages in the book (only while it runs)
